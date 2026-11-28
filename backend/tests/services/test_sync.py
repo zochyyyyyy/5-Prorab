@@ -78,7 +78,14 @@ class FakeExtractor:
             n, name, lab, pts = SUBMISSIONS[path]
             lab = self.lab.get(n, lab)
             raw = f"pred začatím {lab}. cvičenia"
-            return [item(f"{n}. odovzdávka - {name}", f"Termín: {raw}", raw, pts, source)]
+            # like the live model on bp-1: the number is only in the page title
+            title = f"odovzdávka - {name}" if n == 1 else f"{n}. odovzdávka - {name}"
+            return [item(title, f"Termín: {raw}", raw, pts, source)]
+        if path == "labs/09.html":  # in-class exercises the live model listed anyway
+            return [
+                item("Úloha 2.1 – označenie obrazoviek", "Úloha 2.1", None, None, source, 0.3),
+                item("Úloha 7.2 – komponenty", "Úloha 7.2", None, None, source, 0.3),
+            ]
         return []
 
 

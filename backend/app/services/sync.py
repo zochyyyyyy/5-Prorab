@@ -24,7 +24,7 @@ from app.core.constants import EXTRACT_WORKERS, MISSING_SYNCS_BEFORE_REMOVAL
 from app.domain.deadlines import resolve
 from app.domain.diff import diff_task
 from app.domain.matching import assign_identities
-from app.domain.merge import Candidate, merge_group
+from app.domain.merge import Candidate, actionable, merge_group
 from app.domain.semester import Semester
 from app.services import tasks as task_views
 from app.storage.db import connect, loads, transaction
@@ -168,7 +168,9 @@ def _candidates(
                 reference,
                 settings.labs.get(course),
             )
-            out.append(Candidate(source["id"], doc["url"], course, item, resolution))
+            cand = Candidate(source["id"], doc["url"], course, item, resolution, doc["title"])
+            if source["type"] != "course_page" or actionable(cand):
+                out.append(cand)
     return out, fresh
 
 
@@ -192,8 +194,7 @@ def _apply(
                 "course": c.course_code,
                 "kind": c.item.get("kind") or "other",
                 "title": c.item.get("title") or "",
-                "context": [c.item.get("description") or ""]
-                + [e.get("quote") or "" for e in c.item.get("evidence") or []],
+                "context": c.context,
             }
             for c in candidates
         ],
