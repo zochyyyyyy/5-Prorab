@@ -21,8 +21,9 @@ class Settings:
     database_path: Path
     profile: dict
     courses: tuple[str, ...] = ("UX",)
-    crawl_on_start: bool = True
+    crawl_enabled: bool = True
     crawl_interval_s: int = 6 * 3600
+    ai_navigation: bool = True
     discord_webhook_url: str | None = None
 
     @property
@@ -59,7 +60,8 @@ def load_settings() -> Settings:
         database_path=database_path(os.getenv("DATABASE_URL")),
         profile=load_profile(profile_path),
         courses=tuple(c.strip() for c in (os.getenv("COURSES") or "UX").split(",") if c.strip()),
-        crawl_on_start=_flag("CRAWL_ON_START", True),
+        crawl_enabled=_flag("CRAWL_ENABLED", True),
         crawl_interval_s=int(os.getenv("CRAWL_INTERVAL_S") or 6 * 3600),
+        ai_navigation=_flag("AI_NAVIGATION", True),
         discord_webhook_url=os.getenv("DISCORD_WEBHOOK_URL") or None,
     )

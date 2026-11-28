@@ -1,4 +1,5 @@
 import logging
+import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -11,27 +12,49 @@ from app.api.health import API_VERSION
 from app.config import Settings, load_settings
 from app.store import repos
 from app.store.db import connect, init_db
+from app.sync.crawl_jobs import CrawlScheduler
+from app.sync.pipeline import SyncInProgress, run_sync
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+log = logging.getLogger(__name__)
 
 CORS_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:8080"]
+
+
+def _sync_after_crawl(settings: Settings, source_ids: list[str]) -> None:
+    """Fresh pages become tasks without anyone clicking Sync."""
+    for attempt in range(3):
+        try:
+            run_sync(settings, source_ids)
+            return
+        except SyncInProgress:
+            time.sleep(2 * (attempt + 1))
+    log.warning("sync after crawl skipped: another sync kept running")
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or load_settings()
 
     @asynccontextmanager
-    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         init_db(settings.database_path)
         conn = connect(settings.database_path)
         try:
             repos.ensure_course_sources(conn, settings.profile, list(settings.courses))
         finally:
             conn.close()
+        crawler = None
+        if settings.crawl_enabled:
+            crawler = CrawlScheduler(settings, lambda ids: _sync_after_crawl(settings, ids))
+            crawler.start()
+        app.state.crawler = crawler
         yield
+        if crawler is not None:
+            crawler.stop()
 
     app = FastAPI(title=f"{settings.app_name} API", version=API_VERSION, lifespan=lifespan)
     app.state.settings = settings
+    app.state.crawler = None
     app.add_middleware(
         CORSMiddleware, allow_origins=CORS_ORIGINS, allow_methods=["*"], allow_headers=["*"]
     )

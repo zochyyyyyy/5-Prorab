@@ -14,7 +14,8 @@ def settings(tmp_path: Path) -> Settings:
         app_name="EasySchool",
         database_path=tmp_path / "test.db",
         profile=load_profile(DEFAULT_PROFILE),
-        crawl_on_start=False,
+        crawl_enabled=False,
+        ai_navigation=False,
     )
 
 

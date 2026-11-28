@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="sk">
+  <head>
+    <title>Web — Používateľské rozhrania a používateľský zážitok</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,700;1,400;1,700&family=Fira+Mono:wght@400;700&display=swap">
+    <link rel="stylesheet" type="text/css" href="../styles/light.css">
+    <meta name="it4kt-course-root" content=".." />
+
+
+
+
+
+
+
+  <script defer data-domain="ux.kurzy.kpi.fei.tuke.sk" src="https://plausible.kpi.fei.tuke.sk/js/script.js"></script>
+
+
+<!-- MathJax -->
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$','$']],
+    displayMath: [['$$','$$']],
+    tags: 'ams'
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js">
+</script>
+
+<!-- highlight.js -->
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0//styles/atom-one-light.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0//highlight.min.js"></script>
+
+
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0//languages/latex.min.js"></script>
+
+
+
+<!-- Objectives badges -->
+<link rel="stylesheet" href="../styles/tippy-light-border.css">
+<link rel="stylesheet" href="../styles/collapsible.css">
+<script defer src="../styles/tippy.all.min.js"></script>
+<script defer src="../styles/objectives.js"></script>
+<script defer src="../styles/collapsible.js"></script>
+<script>
+  it4ktTranslations = {
+    step: "krok",
+    steps: "kroky",
+    objectives: "ciele",
+    objective: "cieľ"
+}
+</script>
+
+<!-- Language picker -->
+<script defer src="../styles/language-picker.js"></script>
+
+<!-- Common initialization code -->
+<script defer src="../styles/common.js"></script>
+
+    <script defer src="../styles/light.js"></script>
+    <script defer src="../styles/medium-zoom.min.js"></script>
+  </head>
+  <body>
+    <div id="page" class="page">
+      <header class="page__header header">
+        <div class="course-title header__title">
+          <a class="course-title__link" href="..">Používateľské rozhrania a používateľský zážitok</a>
+        </div>
+
+        <a id="menu-toggle" class="page__toggle header__menu-button menu-button" href="#course-menu">
+          <svg class="icon icon--large">
+            <use xlink:href="../styles/feather-sprite.svg#menu"/>
+          </svg>
+        </a>
+
+        <div class="actions header__actions page__menu">
+          <span class="overviews">
+            <a class="actions__link actions__link--icon"
+               href="../overview.html"
+               title="Prehľad predmetu">
+              <svg class="icon">
+                <use xlink:href="../styles/feather-sprite.svg#calendar"/>
+              </svg>
+            </a>
+            <a class="actions__link actions__link--icon"
+               href="../objectives_overview.html"
+               title="Zoznam všetkých cieľov">
+              <svg class="icon icon">
+                <use xlink:href="../styles/feather-sprite.svg#check-circle"/>
+              </svg>
+            </a>
+          </span>
+          
+        </div>
+
+
+      </header>
+      <nav id="course-menu" class="page__sidebar page__menu">
+        
+
+<ul class="menu">
+  
+    <li>
+      
+        
+  
+    <a class="menu__item menu__link" href="../index.html"
+      >
+  
+    
+    <span class="menu__label">Informácie o predmete
+      
+    </span>
+  
+    </a>
+  
+
+      
+    </li>
+  
+    <li>
+      
+        
+  
+    <a class="menu__item menu__link" href="../ai.html"
+      >
+  
+    
+    <span class="menu__label">Pravidlá používania generatívnej AI
+      
+    </span>
+  
+    </a>
+  
+
+      
+    </li>
+  
+    <li>
+      
+        
+  
+    <a class="menu__item menu__link" href="../topics.html"
+      >
+  
+    
+    <span class="menu__label">Zoznam alternatívnych tém
+      
+    </span>
+  
+    </a>
+  
+
+      
+    </li>
+  
+    <li>
+      
+        <div class="menu__subtitle">Cvičenia</div>
+        <ul class="menu__submenu">
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link" href="../labs/01.html"
+      >
+  
+    
+      <span class="menu__week" title="1. týždeň">1</span>
+    
+    <span class="menu__label">Úvod do základov UX
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link" href="../labs/02.html"
+      >
+  
+    
+      <span class="menu__week" title="2. týždeň">2</span>
+    
+    <span class="menu__label">Výskum UX
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link" href="../labs/03.html"
+      >
+  
+    
+      <span class="menu__week" title="3. týždeň">3</span>
+    
+    <span class="menu__label">Konceptuálny model
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link" href="../labs/04.html"
+      >
+  
+    
+      <span class="menu__week" title="4. týždeň">4</span>
+    
+    <span class="menu__label">Scenáre použitia
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link" href="../labs/05.html"
+      >
+  
+    
+      <span class="menu__week" title="5. týždeň">5</span>
+    
+    <span class="menu__label">Papierový prototyp
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link" href="../labs/06.html"
+      >
+  
+    
+      <span class="menu__week" title="6. týždeň">6</span>
+    
+    <span class="menu__label"><i>High Fidelity</i> Prototypovanie I
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link" href="../labs/07.html"
+      >
+  
+    
+      <span class="menu__week" title="7. týždeň">7</span>
+    
+    <span class="menu__label"><i>High Fidelity</i> Prototypovanie II
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link" href="../labs/08.html"
+      >
+  
+    
+      <span class="menu__week" title="8. týždeň">8</span>
+    
+    <span class="menu__label">Vyhodnotenie digitálneho prototypu
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link" href="../labs/09.html"
+      >
+  
+    
+      <span class="menu__week" title="9. týždeň">9</span>
+    
+    <span class="menu__label">Finálny prototyp v Reacte
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link" href="../labs/12.html"
+      >
+  
+    
+      <span class="menu__week" title="12. týždeň">12</span>
+    
+    <span class="menu__label">Odovzdanie finálneho projektu
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+        </ul>
+      
+    </li>
+  
+    <li>
+      
+        <div class="menu__subtitle">Zadania</div>
+        <ul class="menu__submenu">
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link" href="../assignments/bp.html"
+      >
+  
+    
+      <span class="menu__week" title="1. týždeň">1</span>
+    
+    <span class="menu__label">Zadanie
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link" href="../assignments/bp-1-figjam.html"
+      >
+  
+    
+      <span class="menu__week" title="5. týždeň">5</span>
+    
+    <span class="menu__label">1. odovzdávka - Výskum, návrh a papierový prototyp
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link" href="../assignments/bp-2-prototyp.html"
+      >
+  
+    
+      <span class="menu__week" title="9. týždeň">9</span>
+    
+    <span class="menu__label">2. odovzdávka - Testovanie a digitálny prototyp
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link" href="../assignments/bp-3-html.html"
+      >
+  
+    
+      <span class="menu__week" title="12. týždeň">12</span>
+    
+    <span class="menu__label">3. odovzdávka – Implementovaný prototyp a reflexia
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+        </ul>
+      
+    </li>
+  
+    <li>
+      
+        <div class="menu__subtitle">Prednášky</div>
+        <ul class="menu__submenu">
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link" href="01.html"
+      >
+  
+    
+      <span class="menu__week" title="1. týždeň">1</span>
+    
+    <span class="menu__label">Úvod, základné princípy
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link" href="02.html"
+      >
+  
+    
+      <span class="menu__week" title="2. týždeň">2</span>
+    
+    <span class="menu__label">Používateľské rozhrania a ich história
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link" href="03.html"
+      >
+  
+    
+      <span class="menu__week" title="3. týždeň">3</span>
+    
+    <span class="menu__label">Návrh centrovaný na používateľa <br/> Konceptuálny model
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link" href="04.html"
+      >
+  
+    
+      <span class="menu__week" title="4. týždeň">4</span>
+    
+    <span class="menu__label">Princípy a pravidlá pre dobré UX
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link" href="05.html"
+      >
+  
+    
+      <span class="menu__week" title="5. týždeň">5</span>
+    
+    <span class="menu__label">Dizajnové myslenie, analýza, prototypovanie
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link" href="06.html"
+      >
+  
+    
+      <span class="menu__week" title="6. týždeň">6</span>
+    
+    <span class="menu__label">Vyhodnotenie použiteľnosti, zber dát, meranie výkonu používateľa
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link" href="07.html"
+      >
+  
+    
+      <span class="menu__week" title="7. týždeň">7</span>
+    
+    <span class="menu__label">Návrh rozloženia
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link" href="08-unix.html"
+      >
+  
+    
+      <span class="menu__week" title="8. týždeň">8</span>
+    
+    <span class="menu__label">Použivateľské rozhrania systému Unix
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link is-active" href="09-web.html"
+      >
+  
+    
+      <span class="menu__week" title="9. týždeň">9</span>
+    
+    <span class="menu__label">Web
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+        </ul>
+      
+    </li>
+  
+    <li>
+      
+        <div class="menu__subtitle">Online zdroje</div>
+        <ul class="menu__submenu">
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link" href="../online-resources/domenova-analyza.html"
+      >
+  
+    
+    <span class="menu__label">Doménová analýza, Konceptuálny model
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link" href="../online-resources/mini-videa.html"
+      >
+  
+    
+    <span class="menu__label">Mini-videá a tutoriály
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+        </ul>
+      
+    </li>
+  
+    <li>
+      
+        
+  
+    <a class="menu__item menu__link" href="https://moodle.fei.tuke.sk/course/view.php?id=98"
+      target="_blank">
+  
+    
+    <span class="menu__label">Moodle
+      
+        <svg class="icon icon--inline"><use xlink:href="../styles/feather-sprite.svg#external-link"/></svg>
+      
+    </span>
+  
+    </a>
+  
+
+      
+    </li>
+  
+    <li>
+      
+        
+  
+    <a class="menu__item menu__link" href="https://teams.microsoft.com/l/team/19%3AjZa7lCUq7zBQtte52Or5UBS35MTVEucveeYrn25RWg81%40thread.tacv2/conversations?groupId=50f462e4-c79b-4c85-be49-ee398dc67d4e&tenantId=1c9f27ef-fee6-45f4-9a64-255a8c8e25a5"
+      target="_blank">
+  
+    
+    <span class="menu__label">Teams skupina
+      
+        <svg class="icon icon--inline"><use xlink:href="../styles/feather-sprite.svg#external-link"/></svg>
+      
+    </span>
+  
+    </a>
+  
+
+      
+    </li>
+  
+</ul>
+      </nav>
+      <main class="page__content content">
+        
+          <h1 class="scenario-title">
+            
+    Web
+
+          </h1>
+        
+        
+    <div class="page-contents">
+            
+<section class="section section--section">
+            <h2 class="section__header" id="section-temy">Témy</h2>
+            <ol>
+<li>Základy použitia HTML a CSS pre realizáciu používateľských rozhraní.</li>
+<li>Prístupnosť</li>
+<li>CSS Layout</li>
+<li>Responzívny dizajn</li>
+<li>Modularita CSS</li>
+<li>CSS preprocesory a rámce</li>
+</ol>
+        </section>
+<section class="section section--section">
+            <h2 class="section__header" id="section-prezentacia">Prezentácia</h2>
+            <ul>
+<li><a href="../slides-2026/09-html.html">Prezentácia - Základy HTML</a></li>
+<li><a href="../slides-2026/09-css.html">Prezentácia - Prístupnosť a CSS</a>.</li>
+</ul>
+        </section>
+<section class="section section--section">
+            <h2 class="section__header" id="section-ilustracny-projekt">Ilustračný projekt</h2>
+            <p>Hotové riešenie nájdete v GIT repozitári: https://git.kpi.fei.tuke.sk/kpi/guis/html-css-2023</p>
+        </section>
+<section class="section section--resources">
+            <h2 class="section__header" id="section-resources">Zdroje</h2>
+            <ul>
+<li>Two-Bit History: <a href="https://twobithistory.org/2018/06/10/birth-of-the-web.html">The World Wide Web and Its Inventor</a></li>
+<li>MDN: <a href="https://developer.mozilla.org/en-US/docs/Web/HTML">HTML: HyperText Markup Language</a></li>
+<li>MDN: <a href="https://developer.mozilla.org/en-US/docs/Web/CSS">CSS: Cascading Style Sheets</a></li>
+<li>MDN: <a href="https://developer.mozilla.org/en-US/docs/Web/Accessibility">Accessibility</a></li>
+<li>MDN: <a href="https://developer.mozilla.org/en-US/docs/Learn/CSS/CSS_layout">CSS layout</a></li>
+<li>CSS-Tricks: <a href="https://css-tricks.com/snippets/css/a-guide-to-flexbox/">A Complete Guide to Flexbox</a></li>
+<li>CSS-Tricks: <a href="https://css-tricks.com/snippets/css/complete-guide-grid/">A Complete Guide to CSS Grid</a></li>
+<li>Harry Roberts: <a href="https://csswizardry.com/2013/01/mindbemding-getting-your-head-round-bem-syntax/">MindBEMding – getting your head 'round BEM syntax</a></li>
+</ul>
+        </section>
+<section class="section section--additional-resources">
+            <h2 class="section__header" id="section-additional-resources">Doplňujúce zdroje</h2>
+            <ul>
+<li><a href="https://dougengelbart.org/content/view/209/">Doug's Great Demo: 1968 </a></li>
+<li><a href="https://www.youtube.com/watch?v=FquNpWdf9vg">The Computer Chronicles - Hypercard (1987)</a> (YouTube)</li>
+<li>Ars Technica: <a href="https://arstechnica.com/gadgets/2019/05/25-years-of-hypercard-the-missing-link-to-the-web/">30-plus years of HyperCard, the missing link to the Web</a></li>
+<li><a href="https://html.spec.whatwg.org/">HTML Standard</a></li>
+<li><a href="https://www.w3.org/Style/CSS20/history.html">A brief history of CSS until 2016</a></li>
+<li><a href="http://daveshea.com/projects/zen/">CSS Zen Garden</a></li>
+<li>CSS-Tricks: <a href="https://css-tricks.com/css-is-awesome/">CSS is Awesome</a></li>
+<li>Artemy Lebedev: <a href="https://www.artlebedev.com/mandership/83/">Secrets of good hypertext</a></li>
+<li>NNgroup: <a href="https://www.nngroup.com/articles/writing-links/">Writing Hyperlinks: Salient, Descriptive, Start with Keyword</a></li>
+<li>Smashing Magazine: <a href="https://www.smashingmagazine.com/2022/11/guide-keyboard-accessibility-html-css-part1/">A Guide To Keyboard Accessibility: HTML And CSS (Part 1)</a></li>
+</ul>
+        </section>
+<section class="section section--section">
+            <h2 class="section__header" id="section-video-zaznam">Video záznam</h2>
+            <ul>
+<li><a href="https://www.youtube.com/watch?v=gJtDnXbWFf0">Základy HTML</a></li>
+<li><a href="https://www.youtube.com/watch?v=d5SwpVlvf4I&amp;list=PLsgDYGdo42kcISeLKnisdpwCb8QTNy_I4&amp;index=9">Prístupnosť a CSS</a></li>
+</ul>
+        </section>
+
+        </div>
+
+      </main>
+      <div class="page__footer footer">
+        © Copyright 2026
+        <a href="https://www.kpi.fei.tuke.sk/">KPI FEI TUKE</a>
+        
+      </div>
+    </div>
+  </body>
+</html>
