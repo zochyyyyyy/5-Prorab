@@ -1,0 +1,13 @@
+{
+  "name": "EasySchool — your school week",
+  "short_name": "EasySchool",
+  "description": "Your school tasks, deadlines and original sources in one clear overview.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f8f4",
+  "theme_color": "#17382e",
+  "icons": [
+    { "src": "/radar.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

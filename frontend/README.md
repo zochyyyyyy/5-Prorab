@@ -1,41 +1,59 @@
-# Prorab – frontend
+# EasySchool frontend
 
-React + Vite + TypeScript + Tailwind CSS v4. Talks to the backend described in `../CONTRACT.md`.
+Dmytro's frontend for team Prorab. Active implementation: `src/radar/`.
+The component namespace remains `radar` for compatibility; the product is EasySchool.
 
-## Run
+## Run and review
 
-```powershell
-cd frontend
-npm install
-npm run dev        # http://localhost:5173
+Node.js 22.17+ recommended (tests use native TypeScript stripping).
+
+```sh
+npm ci
+npm run dev
 ```
 
-The dev server proxies `/api` → `http://localhost:8000` (start the backend with
-`uvicorn app.main:app --reload` in `backend/`).
+Open http://localhost:5173. On Windows, `Open-EasySchool.cmd` starts a loopback-only preview.
+Use `?demo=1` to explicitly open the interactive synthetic workspace. The banner stays visible.
+The app also opens the labelled demo when a compatible v2 backend is unavailable at startup.
+Click Connect live workspace to retry. Once live, failed writes never fall back to demo.
 
-**Mock mode:** if the backend is not reachable (`GET /api/health` fails), the app automatically
-uses built-in sample data, shown as the "Mock data" badge in the header (click it to re-check).
-To force mock mode, create `frontend/.env.local` with `VITE_USE_MOCK=true` (see `.env.example`).
+## Implemented
 
-## Scripts
+- Weekly board, day/course/search/status filters, task review and manual correction.
+- Original source quotes, quote-match indicators, uncertainty acknowledgement.
+- Deadline conflicts require choosing a source before confirmation; unknown dates block confirmation.
+- Changes feed, source management, course points and exam-term information.
+- Reminder rules, per-course exceptions, quiet hours, weekly digest and explicit notification test.
+- Calendar export of confirmed tasks; blocked when confirmed tasks contain conflicts or missing dates.
+- Hassle Receipt with measured/estimated/simulated labels; demo figures are explicitly simulated.
+- Installable app manifest and generated service worker; static UI only, no API response caching.
+- Demo reset/persistence, partial-read errors and no automatic write retries.
 
-| Command                | What                                     |
-| ---------------------- | ---------------------------------------- |
-| `npm run dev`          | dev server with HMR + `/api` proxy       |
-| `npm run build`        | type-check + production build to `dist/` |
-| `npm run preview`      | serve the built `dist/`                  |
-| `npm run lint`         | oxlint                                   |
-| `npm run format`       | Prettier write                           |
-| `npm run format:check` | Prettier check                           |
+## Contract and boundaries
 
-## Structure
+HTTP calls follow `../CONTRACT.md` v2. Vite proxies `/api` to localhost:8000.
+The frontend never calls PERUN or private university portals directly and contains no API keys.
+Evidence is rendered as plain React text. Public-source input rejects credentials, secret query
+parameters and obvious private/local targets; backend SSRF/DNS/redirect validation is still required.
+Production CSP permits same-origin API connections. Server authentication/authorization, security
+headers such as frame-ancestors, rate limits and notification delivery remain backend/deployment duties.
+No real student accounts are connected. The old document-prototype components remain unmounted.
 
+## Validation
+
+```sh
+npm test
+npm run lint
+npm run format:check
+npm run build
+npm audit
 ```
-src/
-  api/types.ts      types 1:1 with CONTRACT.md
-  api/client.ts     typed fetch functions for every endpoint + mock fallback
-  api/mock.ts       in-memory mock backend with synthetic data
-  components/       Header, DocumentPanel, TaskForm, ResultView, FieldsTable,
-                    MissingList, SourcesList, ChatPanel, Markdown, ui
-  App.tsx           layout + state
-```
+
+The build generates `dist/sw.js`; do not commit dist or node_modules. A compatible transitive
+CSS-parser override fixes the inherited typography dependency advisory without downgrading Tailwind.
+
+## Review handoff
+
+Done: EasySchool frontend and v2 client, synthetic walkthrough, explicit review safeguards and PWA shell.
+Next: Vlad reviews this frontend-only branch, then verifies it against the integrated backend/simulator.
+Live backend integration is not claimed by the standalone demo. Web push is explicitly unavailable.

@@ -1,0 +1,125 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {
+  addDays,
+  demoCalendar,
+  fromLocalInput,
+  inWeek,
+  localDate,
+  publicCourseUrl,
+  safeUrl,
+  weekStart,
+} from '../src/radar/domain.ts'
+import { createFixtures } from '../src/radar/fixtures.ts'
+import { createDemoApi } from '../src/radar/demo.ts'
+
+const now = new Date('2026-11-28T14:00:00Z')
+
+test('Bratislava dates keep the local date and correct winter/summer offset', () => {
+  assert.equal(fromLocalInput('2026-12-03T23:59'), '2026-12-03T23:59:00+01:00')
+  assert.equal(fromLocalInput('2026-07-03T23:59'), '2026-07-03T23:59:00+02:00')
+  assert.equal(localDate('2026-11-29T23:30:00Z'), '2026-11-30')
+  assert.equal(fromLocalInput(''), null)
+  assert.throws(() => fromLocalInput('2027-03-28T02:30'), /does not exist/)
+  assert.throws(() => fromLocalInput('2026-02-31T10:00'))
+})
+
+test('week navigation handles weekends and year boundaries in school timezone', () => {
+  assert.equal(weekStart(now), '2026-11-30')
+  assert.equal(weekStart(now, false), '2026-11-23')
+  assert.equal(weekStart(new Date('2026-11-29T10:00:00Z')), '2026-11-30')
+  assert.equal(addDays('2026-12-28', 7), '2027-01-04')
+  const task = createFixtures(now).tasks[0]
+  assert.equal(inWeek(task, '2026-11-30'), true)
+  assert.equal(inWeek(task, '2026-12-07'), false)
+})
+
+test('source links reject scripts and embedded credentials; public inputs reject private targets', () => {
+  for (const url of [
+    'javascript:alert(1)',
+    'data:text/html,hello',
+    'https://user:password@example.com',
+  ])
+    assert.equal(safeUrl(url), null)
+  for (const url of [
+    'http://127.0.0.1/a',
+    'http://2130706433/a',
+    'http://192.168.1.1',
+    'http://10.0.0.2',
+    'http://172.20.0.1',
+    'http://localhost',
+    'http://site.local',
+    'http://[::1]',
+    'https://example.com/?token=secret',
+  ])
+    assert.equal(publicCourseUrl(url), null)
+  assert.equal(
+    publicCourseUrl('https://kurzy.kpi.fei.tuke.sk/kp/pages/info.html'),
+    'https://kurzy.kpi.fei.tuke.sk/kp/pages/info.html',
+  )
+  assert.ok(safeUrl('http://localhost:8100/mail/#msg-12'))
+})
+
+test('conflicted tasks require a source choice before confirmation; calendar excludes unreviewed work', async () => {
+  const api = createDemoApi({ now, storage: null, delay: 0 })
+  await assert.rejects(api.patchTask('demo_rest', { status: 'confirmed' }), /Resolve/)
+  await assert.rejects(api.resolveConflict('demo_rest', 'wrong-source'), /Choose/)
+  const resolved = await api.resolveConflict('demo_rest', 'src_mail')
+  assert.equal(resolved.conflict, null)
+  assert.equal(resolved.status, 'proposed')
+  assert.ok(!resolved.flags.includes('conflict'))
+  await api.patchTask('demo_rest', { status: 'confirmed' })
+  const ics = await (await api.calendar()).text()
+  assert.match(ics, /demo_rest@radar-demo/)
+  assert.doesNotMatch(ics, /demo_ui@radar-demo/)
+  assert.doesNotMatch(ics, /demo_lab@radar-demo/)
+})
+
+test('calendar escapes injected fields instead of creating new calendar properties', () => {
+  const task = createFixtures(now).tasks.find((task) => task.status === 'confirmed')!
+  task.title = 'A\r\nATTENDEE:someone@example.com;extra,part'
+  const calendar = demoCalendar([task], now)
+  assert.ok(calendar.includes('A\\nATTENDEE:someone@example.com\\;extra\\,part'))
+  assert.ok(!calendar.includes('\r\nATTENDEE:'))
+  task.flags.push('conflict')
+  assert.ok(!demoCalendar([task], now).includes('BEGIN:VEVENT'))
+})
+
+test('demo sync preserves tasks after a source failure and records a real sample change', async () => {
+  const api = createDemoApi({ now, storage: null, delay: 0 })
+  const before = await api.tasks()
+  const sync = await api.sync()
+  assert.equal(sync.changed, 1)
+  assert.equal(sync.sources.filter((source) => source.status === 'error').length, 1)
+  assert.equal((await api.tasks()).length, before.length)
+  assert.equal((await api.changes())[0].kind, 'deadline_changed')
+  assert.equal((await api.sync()).changed, 0)
+  assert.equal(
+    (await api.receipt()).items.every((item) => item.kind === 'simulated'),
+    true,
+  )
+})
+
+test('demo state persists locally and does not modify exported objects by reference', async () => {
+  const saved = new Map<string, string>()
+  const storage = {
+    getItem: (key: string) => saved.get(key) ?? null,
+    setItem: (key: string, value: string) => {
+      saved.set(key, value)
+    },
+  }
+  const api = createDemoApi({ now, storage, delay: 0 })
+  const tasks = await api.tasks()
+  tasks[0].title = 'Local accidental mutation'
+  assert.notEqual((await api.tasks())[0].title, tasks[0].title)
+  await api.patchTask('demo_ui', { title: 'My reviewed title' })
+  const reopened = createDemoApi({ now, storage, delay: 0 })
+  assert.equal((await reopened.task('demo_ui')).title, 'My reviewed title')
+  const settings = await reopened.reminders()
+  settings.quiet_hours.from = '21:00'
+  await reopened.saveReminders(settings)
+  assert.equal(
+    (await createDemoApi({ now, storage, delay: 0 }).reminders()).quiet_hours.from,
+    '21:00',
+  )
+})
