@@ -7,9 +7,13 @@ services:
       dockerfile: docker/simulator.Dockerfile
     ports:
       - "8100:8100"
+    env_file:
+      - path: .env
+        required: false
     environment:
       TZ: Europe/Bratislava
       SIM_MOODLE_TOKEN: ${SIM_MOODLE_TOKEN:-demo-moodle-token}
+      SIM_NOW: ${SIM_NOW:-}
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8100/health')"]
       interval: 10s
@@ -28,6 +32,7 @@ services:
     environment:
       TZ: Europe/Bratislava
       SIM_BASE_URL: http://simulator:8100
+      SIM_PUBLIC_URL: ${SIM_PUBLIC_URL:-http://localhost:8100}
       SIM_MOODLE_TOKEN: ${SIM_MOODLE_TOKEN:-demo-moodle-token}
       DATABASE_URL: sqlite:////data/easyschool.db
     volumes:
