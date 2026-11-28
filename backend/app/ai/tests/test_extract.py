@@ -149,6 +149,34 @@ def test_items_without_deadline_are_not_merged():
     assert len(extract_mod.build_items(raw, KP_TEXT, SOURCE, REF)) == 2
 
 
+COURSES = [
+    {"code": "UX", "name": "Používateľské rozhrania a používateľský zážitok"},
+    {"code": "ISI", "name": "Inteligentné systémy v informatike"},
+    {"code": "SMART-IoT", "name": "Internet vecí a chytré zariadenia"},
+]
+
+
+def test_resolve_course_variants():
+    r = extract_mod.resolve_course
+    assert r("ux", None, "", COURSES) == ("UX", COURSES[0]["name"])
+    assert r(None, "Internet vecí a chytré zariadenia", "", COURSES)[0] == "SMART-IoT"
+    assert r(None, "ISI – bonusové zadanie", "", COURSES)[0] == "ISI"
+    text = "Predmet: UX – posun termínu\n\nOdovzdajte do piatka."
+    assert r(None, None, text, COURSES)[0] == "UX"
+    both = "UX aj ISI majú termín"
+    assert r(None, None, both, COURSES) == (None, None)  # ambiguous -> no guess
+    assert r("ZAP", "Programovanie", "ZAP", COURSES) == ("ZAP", "Programovanie")  # unknown stays
+    assert r("UX", None, "", None) == ("UX", None)  # no course list -> unchanged
+
+
+def test_unknown_deadline_is_uncertain_even_with_high_confidence():
+    text = "Presný termín prezentácie upresním neskôr."
+    raw = [{"kind": "other", "title": "Prezentácia", "quote": text, "confidence": 1.0}]
+    (item,) = extract_mod.build_items(raw, text, SOURCE, REF)
+    assert item.deadline is None and item.confidence == 0.7
+    assert item.flags == ["uncertain"]
+
+
 class FakeClient:
     def __init__(self, content: str, reject: tuple[str, ...] = ()):
         self.calls = 0
