@@ -125,10 +125,13 @@ def test_refresh_course_pages_reports_each_page(dirs, monkeypatch):
 
     monkeypatch.setattr(pages, "urlopen", fake_urlopen)
     monkeypatch.setattr(refresh, "extract", lambda text, source, reference=None: [source["id"]])
+    monkeypatch.setattr(refresh, "extract_pass_rules", lambda text, code: f"rules:{code}")
     entries = [{"code": "KP", "name": "Komponentové", "url": ok_url}, {"code": "X", "url": bad_url}]
     ok, bad = refresh.refresh_course_pages(entries)
     assert ok["status"] == "ok" and ok["items"] == ["src_kp"] and ok["first_seen"]
+    assert ok["pass_rules"] == "rules:KP"
     assert bad["status"] == "error" and "offline" in bad["error"] and bad["items"] == []
+    assert bad["pass_rules"] is None
 
 
 def test_profile_lists_real_course_pages():

@@ -20,18 +20,25 @@ of the same mail when its kind is allowed; then deadline (local minutes), course
 `uncertain` flag are checked. Extra predictions are false positives unless the mail allows that
 kind as optional.
 
-## Latest result – measured on simulated mails (2026-11-28, gpt-oss-120b, effort low, 3 runs)
+## Latest result – measured on simulated mails (2026-11-28 17:00, gpt-oss-120b, effort low, 3 runs)
 
 | Metric | Value |
 |---|---|
 | Recall (obligations found) | 1.0 (12/12) in 3/3 runs |
 | Precision (no invented items) | 1.0 (0 false positives) in 3/3 runs |
 | Deadline correct | 1.0 |
-| Course correct | 0.909 (msg-029 "Osnova bakalárskej práce" not mapped to BProj) |
+| Course correct | 1.0 (was 0.909 before the title word-stem fallback for msg-029) |
 | Unknown date flagged `uncertain` | 1.0 |
 | Noise mails with no false item | 17/17 |
-| Quotes verified verbatim in code | 0.93–1.0 |
-| Latency per mail | 0.7 s mean (8.9 s in one run under PERUN load) |
+| Quotes verified verbatim in code | 1.0 |
+| Latency per mail | 0.7 s mean (4.8–8.9 s in single runs under PERUN load) |
+
+## Credit rules ("Will I pass?") – real course pages, measured 2026-11-28
+
+`python -m app.ai.pass_rules` on `snapshots/`: KP, DBS and UX all 21/40 points with the correct
+split (KP 3×10 + activity 10, DBS assignment 27 + test 13, UX assignment 30 + activity 10),
+quotes verified, all code checks passed; UX overview (no rules) -> none. Missed: UX exam
+"max. 60 bodov" (`exam_points_max` stays null).
 
 Cases covered: deadline conflict (teacher mail vs Moodle reminder), relative deadline
 ("do budúceho cvičenia"), week-number deadline ("do konca 13. týždňa"), date announced later,

@@ -109,13 +109,23 @@ def _courses_block(courses: list[dict] | None) -> str:
     return "\n".join(f"{c['code']} = {c.get('name') or ''}".rstrip() for c in courses)
 
 
+def _stems(text: str) -> set[str]:
+    """First 6 letters of each word with 6+ letters (Slovak inflection: bakalársky/bakalárskej)."""
+    return {w[:6] for w in re.findall(r"[a-z]{6,}", normalize(text))}
+
+
 def resolve_course(
-    code: str | None, name: str | None, text: str, courses: list[dict] | None
+    code: str | None,
+    name: str | None,
+    text: str,
+    courses: list[dict] | None,
+    title: str | None = None,
 ) -> tuple[str | None, str | None]:
     """Map the model's course guess (or the text itself) to one of the student's known courses.
 
     Deterministic, so a course is never invented: model code -> model name -> code inside the
-    model's strings -> the only course the source text mentions. Unknown courses stay as given.
+    model's strings -> the only course the source text mentions -> the only course whose name
+    shares a word stem with the item title. Unknown courses stay as given.
     """
     if not courses:
         return code, name
@@ -145,12 +155,39 @@ def resolve_course(
     ]
     if len(mentioned) == 1:
         return pick(mentioned[0])
+    title_stems = _stems(title or "")
+    by_stem = [c for c in courses if title_stems & _stems(c.get("name") or "")]
+    if len(by_stem) == 1:
+        return pick(by_stem[0])
     return code, name
 
 
-def _call_model(text: str, source: dict, reference: date) -> str:
-    # short timeout + few retries: one slow source must not stall the whole sync
+def complete_json(messages: list[dict]) -> str:
+    """One JSON-mode chat completion with the extraction model (fast, short timeout).
+
+    A model may reject an optional parameter (JSON mode, reasoning effort): it is dropped and
+    the request retried. Short timeout + few retries: one slow source must not stall a sync.
+    """
     client = get_client().with_options(timeout=EXTRACT_TIMEOUT_S, max_retries=EXTRACT_RETRIES)
+    kwargs = {"model": get_extract_model(), "messages": messages, "temperature": 0.1}
+    optional = {"response_format": {"type": "json_object"}}
+    effort = get_extract_effort()
+    if effort:
+        optional["reasoning_effort"] = effort
+    while True:
+        try:
+            resp = client.chat.completions.create(**kwargs, **optional)
+            break
+        except Exception as exc:
+            rejected = next((name for name in optional if name in str(exc)), None)
+            if rejected is None:
+                raise
+            log.warning("%s rejected by %s, retrying without it", rejected, kwargs["model"])
+            optional.pop(rejected)
+    return resp.choices[0].message.content or ""
+
+
+def _call_model(text: str, source: dict, reference: date) -> str:
     messages = [
         {"role": "system", "content": prompts.EXTRACT_SYSTEM},
         {
@@ -164,22 +201,7 @@ def _call_model(text: str, source: dict, reference: date) -> str:
             ),
         },
     ]
-    kwargs = {"model": get_extract_model(), "messages": messages, "temperature": 0.1}
-    optional = {"response_format": {"type": "json_object"}}
-    effort = get_extract_effort()
-    if effort:
-        optional["reasoning_effort"] = effort
-    while True:
-        try:
-            resp = client.chat.completions.create(**kwargs, **optional)
-            break
-        except Exception as exc:  # a model may reject an optional param -> drop it and retry
-            rejected = next((name for name in optional if name in str(exc)), None)
-            if rejected is None:
-                raise
-            log.warning("%s rejected by %s, retrying without it", rejected, kwargs["model"])
-            optional.pop(rejected)
-    return resp.choices[0].message.content or ""
+    return complete_json(messages)
 
 
 def build_items(raw_items: list, text: str, source: dict, reference: date) -> list[Item]:
@@ -223,6 +245,7 @@ def build_items(raw_items: list, text: str, source: dict, reference: date) -> li
             _s(raw.get("course_name")) or source.get("course_name"),
             text,
             source.get("courses"),
+            title=title,
         )
 
         key = (kind, title.lower(), deadline)
