@@ -2,11 +2,13 @@
 
 import json
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import urlsplit
 
 from dotenv import load_dotenv
+
+from app.domain.deadlines import parse_lab_slots
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 REPO_ROOT = BACKEND_DIR.parent
@@ -27,6 +29,7 @@ class Settings:
     ai_navigation: bool = True
     discord_webhook_url: str | None = None
     extra_course_hosts: tuple[str, ...] = ()
+    labs: dict = field(default_factory=dict)  # course code -> LabSlot (STUDENT_LABS)
 
     @property
     def fetch_policy(self) -> dict:
@@ -79,4 +82,5 @@ def load_settings() -> Settings:
         extra_course_hosts=tuple(
             h.strip() for h in (os.getenv("EXTRA_COURSE_HOSTS") or "").split(",") if h.strip()
         ),
+        labs=parse_lab_slots(os.getenv("STUDENT_LABS") or ""),
     )

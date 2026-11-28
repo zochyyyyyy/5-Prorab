@@ -192,6 +192,27 @@ def forget_unvisited(conn: sqlite3.Connection, source_id: str, visited: set[str]
     return len(gone)
 
 
+# ---------------------------------------------------------------- extractions
+
+
+def get_extraction(conn: sqlite3.Connection, source_id: str, url: str) -> sqlite3.Row | None:
+    return conn.execute(
+        "SELECT * FROM extractions WHERE source_id = ? AND url = ?", (source_id, url)
+    ).fetchone()
+
+
+def save_extraction(
+    conn: sqlite3.Connection, source_id: str, url: str, content_hash: str, items: list[dict]
+) -> None:
+    conn.execute(
+        "INSERT INTO extractions (source_id, url, content_hash, items, extracted_at)"
+        " VALUES (?, ?, ?, ?, ?) ON CONFLICT (source_id, url) DO UPDATE SET"
+        " content_hash = excluded.content_hash, items = excluded.items,"
+        " extracted_at = excluded.extracted_at",
+        (source_id, url, content_hash, dumps(items), clock.iso(clock.now())),
+    )
+
+
 # ---------------------------------------------------------------- settings
 
 
@@ -344,6 +365,40 @@ def get_task(conn: sqlite3.Connection, task_id: str, now: datetime | None = None
         return None
     unseen = unseen_kinds(conn).get(task_id, set())
     return present_task(row, unseen, get_reminder_settings(conn), now or clock.now())
+
+
+def insert_task(
+    conn: sqlite3.Connection,
+    task_id: str,
+    identity: str,
+    data: dict,
+    source_ids: list[str],
+    now: str,
+) -> None:
+    conn.execute(
+        "INSERT INTO tasks (id, identity, source_ids, data, created_at, updated_at)"
+        " VALUES (?, ?, ?, ?, ?, ?)",
+        (task_id, identity, dumps(source_ids), dumps(data), now, now),
+    )
+
+
+def update_task_from_sources(
+    conn: sqlite3.Connection, task_id: str, data: dict, source_ids: list[str], now: str | None
+) -> None:
+    """New source data for a task; `now` is None when nothing visible changed."""
+    sql = "UPDATE tasks SET data = ?, source_ids = ?, missing_syncs = 0, removed_at = NULL"
+    args: list = [dumps(data), dumps(source_ids)]
+    if now is not None:
+        sql += ", updated_at = ?"
+        args.append(now)
+    conn.execute(sql + " WHERE id = ?", [*args, task_id])
+
+
+def mark_task_missing(conn: sqlite3.Connection, task_id: str, missing: int, removed_at: str | None):
+    conn.execute(
+        "UPDATE tasks SET missing_syncs = ?, removed_at = ? WHERE id = ?",
+        (missing, removed_at, task_id),
+    )
 
 
 def update_task_user_state(
