@@ -34,7 +34,7 @@ class Settings(BaseSettings):
     school_profile: Path = REPO_ROOT / "config" / "school-tuke-fei.json"
     receipt_file: Path = REPO_ROOT / "config" / "receipt.json"
     app_now: str = ""  # freeze "now" (ISO datetime) for tests and demo rehearsals
-    demo_mode: bool = True  # enables the time machine (PUT /api/clock)
+    demo_mode: bool = False  # opt-in: enables the time machine (PUT/DELETE /api/clock)
 
     # what the student follows
     courses_csv: str = Field("UX", alias="COURSES")
