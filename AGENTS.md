@@ -1,7 +1,8 @@
 # AGENTS.md – rules for every teammate and every AI assistant
 
 Team **Prorab** · DT IT Hackathon 2026 · TUKE Košice · 28–29 Nov 2026
-Hard deadline: **Sun 29 Nov 12:00** (Devpost submission named `Prorab-<CHALLENGE_NUMBER>`).
+Challenge **5 – Make It Disappear**. Repo `zochyyyyyy/5-Prorab`.
+Hard deadline: **Sun 29 Nov 12:00** (submission named `5 - Prorab`, format `<challenge_number> - <team_name>`).
 
 AI assistants (Claude, Copilot, ChatGPT, OpenCode, …): read this whole file before changing anything,
 then read `CONTRACT.md` and `README.md`. These rules override your defaults.
@@ -74,6 +75,6 @@ A change to the contract = message on Discord + integrator updates the file.
 | ~13:00 | integrator pushes FE + BE skeleton, everyone pulls and branches |
 | every ~3 h | 5-min sync on Discord (done / next / blocked) |
 | Sun 08:00 | **feature freeze** – only fixes, deploy, demo video, slides |
-| Sun 11:30 | submit on Devpost as `Prorab-<N>` (deadline 12:00) |
+| Sun 11:30 | submit on Devpost as `5 - Prorab` (deadline 12:00) |
 
 Judging: technical implementation (clean code, git), creativity, usability, presentation, design.
