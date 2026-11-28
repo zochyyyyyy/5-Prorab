@@ -16,6 +16,7 @@ import sys
 from datetime import date
 
 from app.ai import pages
+from app.ai.client import AIUnavailable
 from app.ai.extract import Item, extract
 from app.ai.pass_rules import extract_pass_rules
 
@@ -66,19 +67,23 @@ def refresh_course_pages(
             "course_name": entry.get("name"),
             "courses": courses,
         }
-        items: list[Item] = extract(page.text, source, reference)
-        rules = extract_pass_rules(page.text, code) if with_pass_rules else None
+        status, error = page.status, page.error
+        try:
+            items: list[Item] = extract(page.text, source, reference)
+        except AIUnavailable as exc:  # PERUN down: page text is fine, extraction is not
+            items, status, error = [], "error", str(exc)
+        rules = extract_pass_rules(page.text, code) if with_pass_rules else None  # regex fallback
         results.append(
             result
             | {
-                "status": page.status,
+                "status": status,
                 "changed": check.changed,
                 "first_seen": check.first_seen,
                 "fetched": check.fetched,
                 "added_lines": check.added_lines,
                 "removed_lines": check.removed_lines,
                 "fetched_at": page.fetched_at,
-                "error": page.error,
+                "error": error,
                 "items": items,
                 "pass_rules": rules,
             }
