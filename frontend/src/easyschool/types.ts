@@ -121,6 +121,12 @@ export interface Health {
   simulator: string
   now?: string
 }
+export interface ClockStatus {
+  now: string
+  teaching_week: number | null
+  planning_week: number | null
+  weeks: number
+}
 export interface Workspace {
   tasks: Task[]
   sources: Source[]
@@ -148,4 +154,6 @@ export interface EasySchoolApi {
   receipt(): Promise<Receipt>
   notify(): Promise<{ sent: boolean }>
   calendar(): Promise<Blob>
+  /** Teaching week from the backend clock; the demo has none. */
+  clock?(): Promise<ClockStatus>
 }

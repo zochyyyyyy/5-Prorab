@@ -155,6 +155,44 @@ export function inWeek(task: Task, start: string) {
   const date = localDate(task.deadline)
   return date >= start && date < addDays(start, 7)
 }
+export interface WeekPlan {
+  due: Task[]
+  coming: Task[]
+  decide: Task[]
+  overdue: Task[]
+}
+/** The week at a glance: due in the week, the two weeks after it, what has no date or has a
+ * conflict, and what is past but still open. Done and dismissed tasks are left out. */
+export function weekPlan(tasks: Task[], start: string): WeekPlan {
+  const open = sortTasks(tasks.filter((t) => !['done', 'dismissed'].includes(t.status)))
+  const day = (t: Task) => (t.deadline ? localDate(t.deadline) : null)
+  const end = addDays(start, 7)
+  const horizon = addDays(start, 21)
+  const settled = (t: Task) => !t.flags.includes('conflict') && !t.conflict
+  return {
+    due: open.filter((t) => settled(t) && day(t) !== null && day(t)! >= start && day(t)! < end),
+    coming: open.filter(
+      (t) => settled(t) && day(t) !== null && day(t)! >= end && day(t)! < horizon,
+    ),
+    decide: open.filter((t) => !t.deadline || !settled(t)),
+    overdue: open.filter((t) => settled(t) && day(t) !== null && day(t)! < start),
+  }
+}
+/** "Teaching week 11 of 13" for the shown week, from the backend clock. */
+export function teachingWeekLabel(
+  clock: { planning_week: number | null; weeks: number } | null,
+  shownWeek: string,
+  currentWeek: string,
+) {
+  if (!clock?.planning_week) return null
+  const shift = Math.round(
+    (Date.parse(`${shownWeek}T12:00:00Z`) - Date.parse(`${currentWeek}T12:00:00Z`)) / 604800000,
+  )
+  const number = clock.planning_week + shift
+  if (number < 1) return 'Before the semester'
+  if (number > clock.weeks) return 'Exam period'
+  return `Teaching week ${number} of ${clock.weeks}`
+}
 export function sortTasks(tasks: Task[]) {
   return [...tasks].sort(
     (a, b) =>
