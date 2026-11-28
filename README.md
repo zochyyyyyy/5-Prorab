@@ -31,7 +31,7 @@ docker compose up --build
 **Without Docker:** `powershell -ExecutionPolicy Bypass -File .\run.ps1` (Windows) or `./run.sh`
 (macOS/Linux). The app then runs at http://localhost:5173.
 
-Requirements: Python 3.11+, Node.js 20+, or Docker Desktop. LLM calls go to the PERUN supercomputer
+Requirements: Python 3.11+, Node.js 22+, or Docker Desktop. LLM calls go to the PERUN supercomputer
 (OpenAI-compatible API, key from the hackathon portal).
 
 ## What is real and what is simulated
@@ -42,14 +42,28 @@ Judges asked us to be explicit, so here it is:
 |---|---|---|
 | Public course pages (kurzy.kpi.fei.tuke.sk) | **REAL** | fetched live and politely, cached as a fallback for the demo |
 | AI extraction (PERUN models) | **REAL** | quotes are verified against the source text by code |
-| Deadline resolution, merging, conflicts, reminders, calendar | **REAL** | our own logic, covered by tests |
+| Deadline resolution, merging, conflicts, reminders, calendar | **REAL** (our own logic) | being built in `backend/` during the hackathon – see the status table below |
 | Moodle | **SIMULATED** | `simulator/` exposes a Moodle Web Services-shaped API; a real Moodle needs only a URL + token |
 | MAIS (study system, exam terms, grades) | **SIMULATED** | MAIS has no public API and is behind login |
 | School mailbox / Teams notifications | **SIMULATED** | synthetic messages – no real personal data |
 | Timetable | **SIMULATED** | iCal feed of the persona's week |
-| Student persona and all personal data | **SYNTHETIC** | fictional names, fictional teachers |
+| Student persona and all simulated people | **SYNTHETIC** | fictional student, teachers and mails (`@tuke-sim.sk`) |
 
-Everything simulated carries a visible **SIMULATION** badge. The simulator control panel lets us change
+Real course pages are public web pages and can mention real staff; we use them only to find
+deadlines and never store or show contact details. Everything simulated carries a visible
+**SIMULATION** badge.
+
+## Status (updated during the hackathon)
+
+| Part | State |
+|---|---|
+| Simulator (Moodle, MAIS, mail, timetable, admin panel) | done, 71 tests |
+| AI extraction, quote verification, week-number deadlines, course pages | done, tests in `backend/app/ai/tests` |
+| Frontend (all CONTRACT v2 screens, demo data fallback) | done, tests in `frontend/tests` |
+| Backend engine implementing CONTRACT v2 (`/api/sync`, `/api/tasks`, …) | in progress |
+| End-to-end flow simulator → backend → frontend | after the backend engine lands |
+
+The frontend shows built-in demo data until the backend reports API version 0.2. The simulator control panel lets us change
 a deadline live during the demo to show how EasySchool reacts.
 
 ## Architecture
