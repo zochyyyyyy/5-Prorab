@@ -69,32 +69,52 @@ class Fetcher:
             headers["If-None-Match"] = etag
         if last_modified:
             headers["If-Modified-Since"] = last_modified
+        if not allowed(url):
+            return FetchResult(url, 0, error="outside the course site")
         for _ in range(MAX_REDIRECTS + 1):
             self._wait_turn(urlsplit(url).netloc)
             try:
-                resp = self._client.get(url, headers=headers)
+                result, target = self._get(url, headers, etag, last_modified)
             except httpx.HTTPError as exc:
                 return FetchResult(url, 0, error=f"{type(exc).__name__}: {exc}")
+            if target is None:
+                return result
+            if not allowed(target):
+                return FetchResult(url, 0, error=f"redirect outside the course site: {target}")
+            url = target
+        return FetchResult(url, 0, error="too many redirects")
+
+    def _get(
+        self, url: str, headers: dict, etag: str | None, last_modified: str | None
+    ) -> tuple[FetchResult, str | None]:
+        """One request; the body is streamed and cut off at MAX_BYTES. Returns (result, None)
+        or (placeholder, redirect target)."""
+        with self._client.stream("GET", url, headers=headers) as resp:
             if resp.status_code == 304:
-                return FetchResult(url, 304, etag=etag, last_modified=last_modified)
+                return FetchResult(url, 304, etag=etag, last_modified=last_modified), None
             if resp.status_code in REDIRECTS:
-                target = urljoin(url, resp.headers.get("location", ""))
-                if not allowed(target):
-                    return FetchResult(url, 0, error=f"redirect outside the course site: {target}")
-                url = target
-                continue
+                return FetchResult(url, 0), urljoin(url, resp.headers.get("location", ""))
             if resp.status_code != 200:
-                return FetchResult(url, 0, error=f"HTTP {resp.status_code}")
+                return FetchResult(url, 0, error=f"HTTP {resp.status_code}"), None
             ctype = resp.headers.get("content-type", "")
             if "html" not in ctype:
-                return FetchResult(url, 0, error=f"not an HTML page ({ctype or 'no type'})")
-            if len(resp.content) > MAX_BYTES:
-                return FetchResult(url, 0, error="page too large")
-            return FetchResult(
-                url,
-                200,
-                html=resp.content.decode(resp.encoding or "utf-8", errors="replace"),
-                etag=resp.headers.get("etag"),
-                last_modified=resp.headers.get("last-modified"),
+                return FetchResult(url, 0, error=f"not an HTML page ({ctype or 'no type'})"), None
+            declared = resp.headers.get("content-length", "")
+            if declared.isdigit() and int(declared) > MAX_BYTES:
+                return FetchResult(url, 0, error="page too large"), None
+            body = bytearray()
+            for chunk in resp.iter_bytes():
+                body += chunk
+                if len(body) > MAX_BYTES:
+                    return FetchResult(url, 0, error="page too large"), None
+            html = bytes(body).decode(resp.encoding or "utf-8", errors="replace")
+            return (
+                FetchResult(
+                    url,
+                    200,
+                    html=html,
+                    etag=resp.headers.get("etag"),
+                    last_modified=resp.headers.get("last-modified"),
+                ),
+                None,
             )
-        return FetchResult(url, 0, error="too many redirects")

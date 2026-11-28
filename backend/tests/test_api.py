@@ -13,7 +13,8 @@ def test_ux_source_is_seeded(client):
 
 def test_add_and_delete_source(client):
     r = client.post(
-        "/api/sources", json={"type": "course_page", "name": "KP", "url": "https://x.sk/kp/"}
+        "/api/sources",
+        json={"type": "course_page", "name": "KP", "url": "https://kurzy.kpi.fei.tuke.sk/kp/"},
     )
     assert r.status_code == 201
     sid = r.json()["id"]

@@ -57,7 +57,13 @@ def crawl_all(
                 continue
             now = clock.now()
             stats = crawl_source(
-                conn, source, fetcher, navigator, semester.current_week(now), now.date()
+                conn,
+                source,
+                fetcher,
+                navigator,
+                semester.current_week(now),
+                now.date(),
+                settings.course_hosts,
             )
             has_pages = bool(repos.relevant_documents(conn, source["id"]))
             if stats.failed and not has_pages:

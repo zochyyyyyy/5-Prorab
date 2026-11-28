@@ -12,7 +12,7 @@ from app import clock
 from app.sources.course_site.fetcher import Fetcher
 from app.sources.course_site.html import Link, Page, parse_page
 from app.sources.course_site.navigation import Navigator, choose
-from app.sources.course_site.scope import in_scope, normalize, site_root
+from app.sources.course_site.scope import allowed_start_url, in_scope, normalize, site_root
 from app.store import repos
 from app.store.db import loads, transaction
 
@@ -53,10 +53,13 @@ def crawl_source(
     navigator: Navigator | None,
     week: int | None,
     today: date,
+    allowed_hosts: set[str],
     max_pages: int = MAX_PAGES,
     max_depth: int = MAX_DEPTH,
 ) -> CrawlStats:
     sid, start = source["id"], normalize(source["url"])
+    if allowed_start_url(start, allowed_hosts) is not None:
+        return CrawlStats(sid, failed=1, errors=[f"{start}: not an allowed course site"])
     root = site_root(start)
     course = source["course_code"] or source["name"]
     stats = CrawlStats(sid)

@@ -15,6 +15,7 @@ from app.store.db import connect
 from tests.ux_site import ROOT, UxSite, fixture_html
 
 INDEX = ROOT + "index.html"
+SITE = site_root(INDEX)
 
 
 class FakeTime:
@@ -44,7 +45,7 @@ def fetcher_for(site: UxSite, interval: float = 10) -> tuple[Fetcher, FakeTime]:
 
 def test_scope():
     root = site_root(INDEX)
-    assert root == ROOT
+    assert str(root) == ROOT
     assert in_scope(ROOT + "labs/09.html", root)
     assert not in_scope("https://kurzy.kpi.fei.tuke.sk/kp/index.html", root)
     assert not in_scope("https://moodle.fei.tuke.sk/course/view.php?id=98", root)
@@ -72,7 +73,7 @@ def test_parse_assignment_page_text():
 
 def test_keyword_choices_follow_assignments_and_nearby_labs():
     page = parse_page(fixture_html("index.html"), INDEX)
-    links = [li for li in page.links if in_scope(li.url, ROOT)]
+    links = [li for li in page.links if in_scope(li.url, SITE)]
     chosen = {c.link.url[len(ROOT) :]: c.priority for c in keyword_choices(links, week=11)}
     assert chosen["assignments/bp-3-html.html"] == 1
     assert chosen["assignments/bp-1-figjam.html"] == 1, "week badge of an assignment is no filter"
@@ -84,7 +85,7 @@ def test_keyword_choices_follow_assignments_and_nearby_labs():
 
 def test_navigator_choice_is_topped_up_by_keywords():
     page = parse_page(fixture_html("index.html"), INDEX)
-    links = [li for li in page.links if in_scope(li.url, ROOT)]
+    links = [li for li in page.links if in_scope(li.url, SITE)]
     lab9 = next(i for i, li in enumerate(links) if li.url.endswith("labs/09.html"))
 
     def navigator(title, text, listing, course, today, week):
@@ -110,7 +111,7 @@ def test_navigator_output_is_validated():
 def test_fetcher_waits_between_requests_and_sends_validators():
     site = UxSite()
     fetcher, fake = fetcher_for(site)
-    allowed = lambda u: in_scope(u, ROOT)  # noqa: E731
+    allowed = lambda u: in_scope(u, SITE)  # noqa: E731
     first = fetcher.fetch(INDEX, allowed)
     second = fetcher.fetch(ROOT + "labs/09.html", allowed, last_modified=first.last_modified)
     assert first.status == 200 and second.status == 304
@@ -127,7 +128,7 @@ def test_fetcher_rejects_redirect_outside_scope_and_non_html():
     f = Fetcher(
         "t", 0, transport=httpx.MockTransport(handler), sleep=fake.sleep, monotonic=fake.monotonic
     )
-    allowed = lambda u: in_scope(u, ROOT)  # noqa: E731
+    allowed = lambda u: in_scope(u, SITE)  # noqa: E731
     assert "outside" in f.fetch(ROOT + "away.html", allowed).error
     assert "not an HTML page" in f.fetch(ROOT + "doc.html", allowed).error
 
