@@ -3,17 +3,15 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from app.config import DEFAULT_PROFILE, Settings, load_profile
+from app.core.config import Settings
 from app.main import create_app
-from app.store.db import connect
+from app.storage.db import connect
 
 
 @pytest.fixture
 def settings(tmp_path: Path) -> Settings:
     return Settings(
-        app_name="EasySchool",
-        database_path=tmp_path / "test.db",
-        profile=load_profile(DEFAULT_PROFILE),
+        database_url=f"sqlite:///{tmp_path / 'test.db'}",
         crawl_enabled=False,
         ai_navigation=False,
     )

@@ -6,8 +6,9 @@ from types import SimpleNamespace
 import pytest
 
 from app.ai import extract as extract_mod
-from app.ai import pages, refresh, warmup
+from app.ai import pages, refresh
 from app.ai.client import AIUnavailable
+from app.ai.tools import warmup
 
 ITEMS = {
     "items": [

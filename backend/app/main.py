@@ -6,19 +6,17 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app import api
-from app.api.errors import register_error_handlers
-from app.api.health import API_VERSION
-from app.config import Settings, load_settings
-from app.store import repos
-from app.store.db import connect, init_db
-from app.sync.crawl_jobs import CrawlScheduler
-from app.sync.pipeline import SyncInProgress, run_sync
+from app.api import router
+from app.core.config import Settings
+from app.core.constants import API_VERSION, CORS_ORIGINS
+from app.core.errors import register_error_handlers
+from app.services.scheduler import CrawlScheduler
+from app.services.sync import SyncInProgress, run_sync
+from app.storage.db import connect, init_db
+from app.storage.repositories import sources as sources_repo
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger(__name__)
-
-CORS_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:8080"]
 
 
 def _sync_after_crawl(settings: Settings, source_ids: list[str]) -> None:
@@ -33,14 +31,14 @@ def _sync_after_crawl(settings: Settings, source_ids: list[str]) -> None:
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
-    settings = settings or load_settings()
+    settings = settings or Settings()
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         init_db(settings.database_path)
         conn = connect(settings.database_path)
         try:
-            repos.ensure_course_sources(conn, settings.profile, list(settings.courses))
+            sources_repo.ensure_course_pages(conn, settings.profile, settings.courses)
         finally:
             conn.close()
         crawler = None
@@ -59,7 +57,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         CORSMiddleware, allow_origins=CORS_ORIGINS, allow_methods=["*"], allow_headers=["*"]
     )
     register_error_handlers(app)
-    app.include_router(api.router)
+    app.include_router(router)
     return app
 
 

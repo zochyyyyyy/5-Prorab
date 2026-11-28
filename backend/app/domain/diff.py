@@ -1,6 +1,6 @@
 """What changed in one task between two syncs (CONTRACT.md Change)."""
 
-from app import clock
+from app.core import clock
 
 WATCHED = ("title", "submit_where", "points_max", "deliverable")
 

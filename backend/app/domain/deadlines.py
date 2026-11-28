@@ -11,7 +11,7 @@ import re
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 
-from app import clock
+from app.core import clock
 from app.domain.semester import Semester
 
 END_OF_DAY = time(23, 59)

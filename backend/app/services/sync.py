@@ -1,0 +1,313 @@
+"""Sync: what the sources say -> tasks, changes and source statuses. One sync at a time.
+
+    crawled pages -> AI extraction (only for pages whose text changed) -> deadlines resolved
+    from the semester calendar -> same obligation matched across pages -> merged -> compared
+    with the stored task -> changes
+
+A source that fails keeps its previous results, and tasks disappear only after their healthy
+sources stopped mentioning them twice in a row.
+"""
+
+import hashlib
+import logging
+import sqlite3
+import threading
+import time
+from collections import defaultdict
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date
+
+from app.core import clock
+from app.core.config import Settings
+from app.core.constants import EXTRACT_WORKERS, MISSING_SYNCS_BEFORE_REMOVAL
+from app.domain.deadlines import resolve
+from app.domain.diff import diff_task
+from app.domain.matching import assign_identities
+from app.domain.merge import Candidate, merge_group
+from app.domain.semester import Semester
+from app.services import tasks as task_views
+from app.storage.db import connect, loads, transaction
+from app.storage.repositories import changes as changes_repo
+from app.storage.repositories import documents as documents_repo
+from app.storage.repositories import extractions as extractions_repo
+from app.storage.repositories import sources as sources_repo
+from app.storage.repositories import syncs as syncs_repo
+from app.storage.repositories import tasks as tasks_repo
+
+log = logging.getLogger(__name__)
+
+Extractor = Callable[[str, dict, date], list[dict]]
+
+
+class SyncInProgress(RuntimeError):
+    pass
+
+
+class UnknownSource(KeyError):
+    pass
+
+
+_lock = threading.Lock()
+
+
+def default_extractor(text: str, source: dict, reference: date) -> list[dict]:
+    from app.ai.extract import extract
+
+    return [item.to_dict() for item in extract(text, source, reference)]
+
+
+def task_id_for(identity: str) -> str:
+    return "tsk_" + hashlib.sha1(identity.encode("utf-8")).hexdigest()[:10]
+
+
+def run_sync(
+    settings: Settings, source_ids: list[str] | None = None, extractor: Extractor | None = None
+) -> dict:
+    if not _lock.acquire(blocking=False):
+        raise SyncInProgress
+    try:
+        conn = connect(settings.database_path)
+        try:
+            return _run(conn, settings, source_ids or [], extractor or default_extractor)
+        finally:
+            conn.close()
+    finally:
+        _lock.release()
+
+
+# ---------------------------------------------------------------- one source -> candidates
+
+
+def _course_names(settings: Settings) -> dict[str, str]:
+    courses = (settings.profile.get("courses") or []) + (
+        settings.profile.get("extra_real_course_pages") or []
+    )
+    return {c["code"]: c.get("name") or c["code"] for c in courses if c.get("code")}
+
+
+def _extract_changed(
+    conn: sqlite3.Connection,
+    source: sqlite3.Row,
+    docs: list[sqlite3.Row],
+    extractor: Extractor,
+    names: dict[str, str],
+) -> list[str]:
+    """Run the extractor for pages whose text changed since their last extraction."""
+    todo = []
+    for doc in docs:
+        prev = extractions_repo.get(conn, source["id"], doc["url"])
+        if prev is None or prev["content_hash"] != doc["content_hash"]:
+            todo.append(doc)
+    if not todo:
+        return []
+
+    code = source["course_code"]
+    known = [{"code": c, "name": n} for c, n in names.items()]
+
+    def one(doc: sqlite3.Row) -> list[dict]:
+        meta = {
+            "id": source["id"],
+            "type": source["type"],
+            "url": doc["url"],
+            "title": doc["title"],
+            "fetched_at": doc["fetched_at"],
+            "course_code": code,
+            "course_name": names.get(code or "", ""),
+            "courses": known,
+        }
+        return extractor(doc["text"], meta, clock.parse(doc["fetched_at"]).date())
+
+    errors = []
+    with ThreadPoolExecutor(max_workers=EXTRACT_WORKERS) as pool:
+        futures = [(doc, pool.submit(one, doc)) for doc in todo]
+        for doc, future in futures:
+            try:
+                items = future.result()
+            except Exception as exc:
+                reason = _ai_error(exc)
+                log.warning("extraction failed for %s: %s", doc["url"], reason)
+                errors.append(reason)
+                continue
+            extractions_repo.save(conn, source["id"], doc["url"], doc["content_hash"], items)
+    return errors
+
+
+def _ai_error(exc: Exception) -> str:
+    from app.ai.client import AIConfigError
+
+    if isinstance(exc, AIConfigError):
+        return f"ai_unavailable: {exc}"
+    return f"extraction failed: {type(exc).__name__}"
+
+
+def _candidates(
+    conn: sqlite3.Connection,
+    source: sqlite3.Row,
+    docs: list[sqlite3.Row],
+    settings: Settings,
+    semester: Semester,
+) -> tuple[list[Candidate], bool]:
+    """Candidates from the stored extractions; also whether every page has a fresh one."""
+    out, fresh = [], True
+    for doc in docs:
+        ext = extractions_repo.get(conn, source["id"], doc["url"])
+        if ext is None:
+            fresh = False
+            continue
+        fresh = fresh and ext["content_hash"] == doc["content_hash"]
+        reference = clock.parse(doc["fetched_at"]).date()
+        for item in loads(ext["items"], []):
+            course = source["course_code"] or item.get("course_code") or ""
+            quotes = [e.get("quote") or "" for e in item.get("evidence") or []]
+            explicit = None if item.get("deadline_relative") else item.get("deadline")
+            resolution = resolve(
+                explicit,
+                [item.get("deadline_raw") or "", *quotes, item.get("description") or ""],
+                semester,
+                reference,
+                settings.labs.get(course),
+            )
+            out.append(Candidate(source["id"], doc["url"], course, item, resolution))
+    return out, fresh
+
+
+# ---------------------------------------------------------------- candidates -> tasks
+
+
+def _apply(
+    conn: sqlite3.Connection,
+    candidates: list[Candidate],
+    synced: set[str],
+    healthy: set[str],
+    names: dict[str, str],
+    now: str,
+) -> list[dict]:
+    rows = tasks_repo.rows(conn, include_removed=True)
+    by_identity = {r["identity"]: r for r in rows}
+    titles = {r["identity"]: loads(r["data"], {}).get("title", "") for r in rows}
+    identities = assign_identities(
+        [
+            {
+                "course": c.course_code,
+                "kind": c.item.get("kind") or "other",
+                "title": c.item.get("title") or "",
+                "context": [c.item.get("description") or ""]
+                + [e.get("quote") or "" for e in c.item.get("evidence") or []],
+            }
+            for c in candidates
+        ],
+        titles,
+    )
+    groups: dict[str, list[Candidate]] = defaultdict(list)
+    for ident, cand in zip(identities, candidates, strict=True):
+        groups[ident].append(cand)
+
+    changes: list[dict] = []
+    for ident, cands in groups.items():
+        data = merge_group(cands, names.get(cands[0].course_code, ""))
+        sources = sorted({c.source_id for c in cands})
+        row = by_identity.get(ident)
+        if row is None:
+            task_id = task_id_for(ident)
+            tasks_repo.insert(conn, task_id, ident, data, sources, now)
+            changes += diff_task(task_id, None, data, sources[0], now)
+            continue
+        old = loads(row["data"], {})
+        if row["removed_at"]:
+            found = diff_task(row["id"], None, data, sources[0], now)
+        else:
+            found = diff_task(row["id"], old, data, sources[0], now)
+        visible = bool(found) or old != data
+        tasks_repo.update_from_sources(conn, row["id"], data, sources, now if visible else None)
+        changes += found
+
+    for row in rows:
+        if row["removed_at"] or row["identity"] in groups:
+            continue
+        owners = set(loads(row["source_ids"], []))
+        if not owners or not owners <= synced or not owners <= healthy:
+            continue
+        missing = row["missing_syncs"] + 1
+        if missing >= MISSING_SYNCS_BEFORE_REMOVAL:
+            tasks_repo.mark_missing(conn, row["id"], missing, now)
+            data = loads(row["data"], {})
+            changes.append(
+                {
+                    "task_id": row["id"],
+                    "course_code": data.get("course_code") or "",
+                    "kind": "removed",
+                    "field": "",
+                    "old_value": data.get("title"),
+                    "new_value": None,
+                    "source_id": sorted(owners)[0],
+                    "detected_at": now,
+                }
+            )
+        else:
+            tasks_repo.mark_missing(conn, row["id"], missing, None)
+
+    for change in changes:
+        changes_repo.add(conn, change)
+    return changes
+
+
+def _run(
+    conn: sqlite3.Connection, settings: Settings, source_ids: list[str], extractor: Extractor
+) -> dict:
+    started = clock.now()
+    t0 = time.monotonic()
+    known = {r["id"] for r in sources_repo.rows(conn)}
+    unknown = [s for s in source_ids if s not in known]
+    if unknown:
+        raise UnknownSource(", ".join(unknown))
+
+    semester = Semester.from_profile(settings.semester)
+    names = _course_names(settings)
+    candidates: list[Candidate] = []
+    results, synced, healthy = [], set(), set()
+    for source in sources_repo.rows(conn, source_ids):
+        synced.add(source["id"])
+        if source["type"] != "course_page":
+            results.append({"source_id": source["id"], "status": "ok", "items": 0, "error": None})
+            continue
+        docs = documents_repo.relevant(conn, source["id"])
+        errors = _extract_changed(conn, source, docs, extractor, names) if docs else []
+        cands, fresh = _candidates(conn, source, docs, settings, semester)
+        candidates += cands
+        if not docs:
+            error = source["error"] or "no pages crawled yet"
+        elif errors:
+            error = "; ".join(dict.fromkeys(errors))
+        else:
+            error = None
+        status = "error" if error and not cands else "ok"
+        if docs and fresh and not errors and source["status"] == "ok":
+            healthy.add(source["id"])
+        if errors:
+            sources_repo.set_status(
+                conn, source["id"], "error" if not cands else "stale", error, None
+            )
+        results.append(
+            {"source_id": source["id"], "status": status, "items": len(cands), "error": error}
+        )
+
+    now = clock.iso(clock.now())
+    with transaction(conn):
+        changes = _apply(conn, candidates, synced, healthy, names, now)
+
+    tasks = task_views.list_tasks(conn)
+    kinds = [c["kind"] for c in changes]
+    result = {
+        "started_at": clock.iso(started),
+        "duration_ms": int((time.monotonic() - t0) * 1000),
+        "sources": results,
+        "tasks_total": len(tasks),
+        "new": kinds.count("created"),
+        "changed": kinds.count("deadline_changed") + kinds.count("updated"),
+        "conflicts": sum("conflict" in t["flags"] for t in tasks),
+        "uncertain": sum("uncertain" in t["flags"] for t in tasks),
+    }
+    syncs_repo.save(conn, result)
+    log.info("sync: %s", {k: result[k] for k in ("tasks_total", "new", "changed", "conflicts")})
+    return result

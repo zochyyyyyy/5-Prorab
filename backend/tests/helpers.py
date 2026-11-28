@@ -1,6 +1,6 @@
 import sqlite3
 
-from app.store.db import dumps
+from app.storage.db import dumps
 
 
 def evidence(**kw) -> dict:

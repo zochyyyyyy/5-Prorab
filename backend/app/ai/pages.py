@@ -10,7 +10,6 @@ in snapshots/ is returned with status "stale" – the CONTRACT.md Source status.
 """
 
 import json
-import os
 import re
 import sys
 import threading
@@ -24,19 +23,14 @@ from urllib.parse import urlsplit
 from urllib.request import Request, urlopen
 
 from app.ai.deadlines import TZ
+from app.core.config import get_settings
+from app.core.constants import DEFAULT_REQUEST_DELAY_S, USER_AGENT
 
 HERE = Path(__file__).resolve().parent
-PROFILE_NAME = "school-tuke-fei.json"
-# repo checkout: <repo>/config; Docker image (WORKDIR /app = backend/): /app/config; or cwd
-PROFILE_CANDIDATES = [
-    HERE.parents[2] / "config" / PROFILE_NAME,
-    HERE.parents[1] / "config" / PROFILE_NAME,
-    Path.cwd() / "config" / PROFILE_NAME,
-]
 CACHE_DIR = HERE / ".cache" / "pages"
 SNAPSHOT_DIR = HERE / "snapshots"
-DEFAULT_USER_AGENT = "EasySchoolHackathonBot/0.1 (DT IT Hackathon 2026, team Prorab)"
-DEFAULT_DELAY_S = 10.0
+DEFAULT_USER_AGENT = USER_AGENT
+DEFAULT_DELAY_S = float(DEFAULT_REQUEST_DELAY_S)
 MAX_BYTES = 5_000_000
 
 _BLOCK = {"p", "div", "br", "li", "tr", "h1", "h2", "h3", "h4", "h5", "h6", "section", "table"}
@@ -92,18 +86,12 @@ def html_to_text(html: str) -> str:
 
 @lru_cache(maxsize=1)
 def _profile() -> dict:
-    """School profile (config/school-tuke-fei.json); SCHOOL_PROFILE env var overrides the path.
-
-    {} when it is not available (e.g. a Docker image built from backend/ only) – callers then
-    use defaults and snapshots/index.json.
-    """
-    env = os.getenv("SCHOOL_PROFILE")
-    for path in ([Path(env)] if env else []) + PROFILE_CANDIDATES:
-        try:
-            return json.loads(path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            continue
-    return {}
+    """School profile (SCHOOL_PROFILE in app.core.config). {} when it is not available –
+    callers then use defaults and snapshots/index.json."""
+    try:
+        return json.loads(get_settings().school_profile.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
 
 
 @lru_cache(maxsize=1)
