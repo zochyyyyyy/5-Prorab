@@ -125,16 +125,29 @@ def test_refresh_course_pages_reports_each_page(dirs, monkeypatch):
 
     monkeypatch.setattr(pages, "urlopen", fake_urlopen)
     monkeypatch.setattr(refresh, "extract", lambda text, source, reference=None: [source["id"]])
+    monkeypatch.setattr(refresh, "extract_pass_rules", lambda text, code: f"rules:{code}")
     entries = [{"code": "KP", "name": "Komponentové", "url": ok_url}, {"code": "X", "url": bad_url}]
     ok, bad = refresh.refresh_course_pages(entries)
     assert ok["status"] == "ok" and ok["items"] == ["src_kp"] and ok["first_seen"]
+    assert ok["pass_rules"] == "rules:KP"
     assert bad["status"] == "error" and "offline" in bad["error"] and bad["items"] == []
+    assert bad["pass_rules"] is None
 
 
 def test_profile_lists_real_course_pages():
     urls = [p["url"] for p in pages.profile_course_pages()]
     assert "https://kurzy.kpi.fei.tuke.sk/kp/pages/info.html" in urls
     assert all(u.startswith("https://") for u in urls)
+
+
+def test_without_profile_pages_come_from_snapshot_index(monkeypatch):
+    """Backend-only Docker image: no config/ dir, the committed index keeps refresh working."""
+    monkeypatch.setattr(pages, "_profile", lambda: {})
+    entries = pages.profile_course_pages()
+    assert {"code": "KP", "name": "Komponentové programovanie",
+            "url": "https://kurzy.kpi.fei.tuke.sk/kp/pages/info.html"} in entries  # fmt: skip
+    for e in entries:
+        assert (pages.SNAPSHOT_DIR / f"{pages.snapshot_name(e['url'])}.json").is_file()
 
 
 def test_extract_course_page_builds_course_source(monkeypatch):

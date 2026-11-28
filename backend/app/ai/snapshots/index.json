@@ -1,0 +1,22 @@
+[
+ {
+  "code": "UX",
+  "name": "Používateľské rozhrania a používateľský zážitok",
+  "url": "https://kurzy.kpi.fei.tuke.sk/ux/index.html"
+ },
+ {
+  "code": "UX",
+  "name": "Používateľské rozhrania a používateľský zážitok",
+  "url": "https://kurzy.kpi.fei.tuke.sk/ux/overview.html"
+ },
+ {
+  "code": "KP",
+  "name": "Komponentové programovanie",
+  "url": "https://kurzy.kpi.fei.tuke.sk/kp/pages/info.html"
+ },
+ {
+  "code": "DBS",
+  "name": "Databázové systémy",
+  "url": "https://kurzy.kpi.fei.tuke.sk/dbs/index.html"
+ }
+]

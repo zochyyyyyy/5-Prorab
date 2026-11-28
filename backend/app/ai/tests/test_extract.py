@@ -180,6 +180,9 @@ def test_resolve_course_variants():
     assert r(None, None, both, COURSES) == (None, None)  # ambiguous -> no guess
     assert r("ZAP", "Programovanie", "ZAP", COURSES) == ("ZAP", "Programovanie")  # unknown stays
     assert r("UX", None, "", None) == ("UX", None)  # no course list -> unchanged
+    bproj = COURSES + [{"code": "BProj", "name": "Bakalársky projekt"}]
+    assert r(None, None, "osnova", bproj, title="Osnova bakalárskej práce")[0] == "BProj"
+    assert r(None, None, "x", bproj, title="Úloha")[0] is None  # no shared stem -> no guess
 
 
 def test_unknown_deadline_is_uncertain_even_with_high_confidence():
