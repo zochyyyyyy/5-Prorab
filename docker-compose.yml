@@ -29,9 +29,9 @@ services:
       TZ: Europe/Bratislava
       SIM_BASE_URL: http://simulator:8100
       SIM_MOODLE_TOKEN: ${SIM_MOODLE_TOKEN:-demo-moodle-token}
-      DATABASE_URL: sqlite:////data/radar.db
+      DATABASE_URL: sqlite:////data/easyschool.db
     volumes:
-      - radar-data:/data
+      - easyschool-data:/data
     depends_on:
       simulator:
         condition: service_healthy
@@ -46,4 +46,4 @@ services:
       - backend
 
 volumes:
-  radar-data:
+  easyschool-data:

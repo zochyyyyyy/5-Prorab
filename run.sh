@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Start the whole Radar demo locally WITHOUT Docker (macOS/Linux). Ctrl+C stops everything.
+# Start the whole EasySchool demo locally WITHOUT Docker (macOS/Linux). Ctrl+C stops everything.
 set -euo pipefail
 cd "$(dirname "$0")"
 [ -f .env ] || { cp .env.example .env; echo "Created .env - put your own PERUN_API_KEY into it."; }

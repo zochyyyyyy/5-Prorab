@@ -1,4 +1,4 @@
-# Start the whole Radar demo locally WITHOUT Docker (Windows PowerShell 5.1+).
+# Start the whole EasySchool demo locally WITHOUT Docker (Windows PowerShell 5.1+).
 # Opens three windows: simulator :8100, backend :8000, frontend :5173.
 # Usage:  powershell -ExecutionPolicy Bypass -File .\run.ps1
 $ErrorActionPreference = 'Stop'
@@ -20,7 +20,7 @@ function Initialize-Venv([string]$dir) {
     return $py
 }
 
-function Start-RadarWindow([string]$title, [string]$dir, [string]$command) {
+function Start-EasySchoolWindow([string]$title, [string]$dir, [string]$command) {
     Start-Process powershell -WorkingDirectory $dir -ArgumentList @(
         '-NoExit', '-Command', "`$Host.UI.RawUI.WindowTitle = '$title'; $command")
 }
@@ -36,12 +36,12 @@ if (-not (Test-Path (Join-Path $frontend 'node_modules'))) {
     Pop-Location
 }
 
-Start-RadarWindow 'Radar simulator :8100' (Join-Path $root 'simulator') "& '$simPy' -m uvicorn app.main:app --port 8100 --reload"
-Start-RadarWindow 'Radar backend :8000' (Join-Path $root 'backend') "& '$backPy' -m uvicorn app.main:app --port 8000 --reload"
-Start-RadarWindow 'Radar frontend :5173' $frontend 'npm run dev'
+Start-EasySchoolWindow 'EasySchool simulator :8100' (Join-Path $root 'simulator') "& '$simPy' -m uvicorn app.main:app --port 8100 --reload"
+Start-EasySchoolWindow 'EasySchool backend :8000' (Join-Path $root 'backend') "& '$backPy' -m uvicorn app.main:app --port 8000 --reload"
+Start-EasySchoolWindow 'EasySchool frontend :5173' $frontend 'npm run dev'
 
 Write-Host ''
-Write-Host 'Radar is starting:'
+Write-Host 'EasySchool is starting:'
 Write-Host '  App        http://localhost:5173'
 Write-Host '  API        http://localhost:8000/api/health'
 Write-Host '  Simulator  http://localhost:8100/admin/  (SIMULATION control panel)'

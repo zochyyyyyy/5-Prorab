@@ -1,4 +1,4 @@
-# Radar – everything you have to do for school, in one place
+# EasySchool – everything you have to do for school, in one place
 
 **Team Prorab · DT IT Hackathon 2026 · Challenge 5 "Make It Disappear"**
 
@@ -6,7 +6,7 @@
 mailbox and Teams to find out *what do I have to submit this week?* Deadlines are scattered, written as
 "week 6" or "by the next lab", and teachers move them by e-mail.
 
-**Radar makes it disappear:** one click on **Sync** reads all sources and returns a verified plan for the
+**EasySchool makes it disappear:** one click on **Sync** reads all sources and returns a verified plan for the
 week – task, deadline, where to submit, the **source with a verbatim quote**, and a **confidence** score.
 Uncertain items and conflicts between sources are flagged for the student to decide. Confirmed tasks go
 to the calendar, and reminders arrive in time (and immediately when a deadline changes).
@@ -24,7 +24,7 @@ docker compose up --build
 ```
 | What | URL |
 |---|---|
-| Radar web app | http://localhost:8080 |
+| EasySchool web app | http://localhost:8080 |
 | Backend API | http://localhost:8000/api/health |
 | Simulator control panel (SIMULATION) | http://localhost:8100/admin/ |
 
@@ -50,7 +50,7 @@ Judges asked us to be explicit, so here it is:
 | Student persona and all personal data | **SYNTHETIC** | fictional names, fictional teachers |
 
 Everything simulated carries a visible **SIMULATION** badge. The simulator control panel lets us change
-a deadline live during the demo to show how Radar reacts.
+a deadline live during the demo to show how EasySchool reacts.
 
 ## Architecture
 
@@ -94,7 +94,7 @@ Paste this at the start of every new chat with Claude / Copilot Chat / ChatGPT /
 ```text
 I'm on team "Prorab" at DT IT Hackathon 2026 (Kosice, 28-29 Nov, submission Sun 12:00).
 Repo: https://github.com/zochyyyyyy/5-Prorab
-We build "Radar": one place for everything a TUKE student must do for school (real course pages +
+We build "EasySchool": one place for everything a TUKE student must do for school (real course pages +
 simulated Moodle/MAIS/mail/timetable, weekly plan with sources, confidence, reminders, calendar).
 My role: <FRONTEND (Dmytro) | BACKEND (Vlad) | AI (Tomas) | LEAD (Richard)>
 1. git pull, then read AGENTS.md, CONTRACT.md, README.md and simulator/README.md. Follow AGENTS.md strictly.
