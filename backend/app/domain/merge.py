@@ -12,9 +12,11 @@ from dataclasses import dataclass
 
 from app.core import clock
 from app.domain.deadlines import Resolution
+from app.domain.matching import ordinal
 
 UNCERTAIN_BELOW = 0.6  # CONTRACT.md
 AGREE_BONUS = 0.05
+DATED_KINDS = {"exam", "test", "exam_registration"}  # known obligations even before a date
 
 
 @dataclass(frozen=True)
@@ -24,6 +26,25 @@ class Candidate:
     course_code: str
     item: dict  # app.ai.extract.Item as dict
     resolution: Resolution
+    document_title: str = ""
+
+    @property
+    def context(self) -> list[str]:
+        """Texts where the submission number may appear when the item title lacks it; the page
+        title last ("1. odovzdávka - …" on the submission's own page)."""
+        quotes = [e.get("quote") or "" for e in self.item.get("evidence") or []]
+        return [self.item.get("description") or "", *quotes, self.document_title]
+
+
+def actionable(cand: Candidate) -> bool:
+    """A course page item the student can act on: it has a date (or a rule for one), points, or
+    is an exam/test. Weekly lab exercises ("Úloha 2.1") have none of these and are dropped."""
+    item = cand.item
+    return (
+        cand.resolution.deadline is not None
+        or item.get("points_max") is not None
+        or item.get("kind") in DATED_KINDS
+    )
 
 
 def _verified(c: Candidate) -> bool:
@@ -109,7 +130,12 @@ def merge_group(cands: list[Candidate], course_name: str) -> dict:
         "course_code": best.course_code,
         "course_name": course_name,
         "kind": best.item.get("kind") or "other",
-        "title": _text(best.item.get("title")),
+        "title": _text(
+            next(
+                (c.item.get("title") for c in ranked if ordinal(c.item.get("title") or "")),
+                best.item.get("title"),
+            )  # a title with its number ("2. odovzdávka …") reads best
+        ),
         "description": _text(first("description")),
         "deadline": deadline,
         "deadline_raw": _text(chosen.item.get("deadline_raw")),
