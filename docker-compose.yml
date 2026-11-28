@@ -1,0 +1,49 @@
+# One command for the whole demo:  docker compose up --build
+# Web app: http://localhost:8080   API: http://localhost:8000/api   Simulator admin: http://localhost:8100/admin/
+services:
+  simulator:
+    build:
+      context: .
+      dockerfile: docker/simulator.Dockerfile
+    ports:
+      - "8100:8100"
+    environment:
+      TZ: Europe/Bratislava
+      SIM_MOODLE_TOKEN: ${SIM_MOODLE_TOKEN:-demo-moodle-token}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8100/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    ports:
+      - "8000:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      TZ: Europe/Bratislava
+      SIM_BASE_URL: http://simulator:8100
+      SIM_MOODLE_TOKEN: ${SIM_MOODLE_TOKEN:-demo-moodle-token}
+      DATABASE_URL: sqlite:////data/radar.db
+    volumes:
+      - radar-data:/data
+    depends_on:
+      simulator:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+volumes:
+  radar-data:

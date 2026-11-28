@@ -43,10 +43,16 @@ A change to the contract = message on Discord + integrator updates the file.
 
 ## 4. Default stack (may change after the challenge is announced)
 
-- Frontend: React + Vite + TypeScript (+ Tailwind), `frontend/`
-- Backend: Python 3.11+ FastAPI, `backend/` (run: `uvicorn app.main:app --reload`)
+- Frontend: React + Vite + TypeScript (+ Tailwind), installable PWA, `frontend/`
+- Backend: Python 3.11+ FastAPI, `backend/`. **Keep the entrypoint `app.main:app` and
+  `backend/requirements.txt`** – Docker, run.ps1 and CI depend on them.
 - AI: OpenAI-compatible client against PERUN, `backend/app/ai/`
-- Formatting: Prettier (frontend), Ruff (backend). Run before committing.
+- Simulator: FastAPI on :8100, `simulator/` (API in `simulator/README.md`). Backend reads its URL from
+  `SIM_BASE_URL` and the Moodle token from `SIM_MOODLE_TOKEN` (see `.env.example`).
+- Run everything: `docker compose up --build` or `run.ps1` / `run.sh` (see README).
+- CI (GitHub Actions) runs ruff + pytest for backend and simulator and prettier + build for frontend
+  on every push and PR – keep it green.
+- Formatting: Prettier (frontend), Ruff (backend, simulator). Run before committing.
 
 ## 5. PERUN AI models (free during the hackathon)
 

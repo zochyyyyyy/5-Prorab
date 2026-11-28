@@ -1,35 +1,106 @@
-# 5-Prorab – DT IT Hackathon 2026
+# Radar – everything you have to do for school, in one place
 
-Challenge **5 – Make It Disappear**: an AI prototype that removes one concrete everyday or workplace
-hassle for one person (collect info from scattered documents, check missing data, prepare a reviewable result).
+**Team Prorab · DT IT Hackathon 2026 · Challenge 5 "Make It Disappear"**
 
-Team: Richard Palocsányi, Vladyslav Teteruk, Dmytro Didichenko, Tomáš Miženko
+**The hassle:** every Sunday evening a TUKE student opens course web pages, Moodle, MAIS, the school
+mailbox and Teams to find out *what do I have to submit this week?* Deadlines are scattered, written as
+"week 6" or "by the next lab", and teachers move them by e-mail.
 
-**Start here:** [AGENTS.md](AGENTS.md) (how we work – for humans and AI assistants) · [CONTRACT.md](CONTRACT.md) (API)
+**Radar makes it disappear:** one click on **Sync** reads all sources and returns a verified plan for the
+week – task, deadline, where to submit, the **source with a verbatim quote**, and a **confidence** score.
+Uncertain items and conflicts between sources are flagged for the student to decide. Confirmed tasks go
+to the calendar, and reminders arrive in time (and immediately when a deadline changes).
 
-## Setup
+- One person: Jana, 3rd-year Bachelor student of Informatics at FEI TUKE (fictional persona).
+- One trigger: Sunday evening review / a deadline change.
+- One task: find out what to submit, by when and where.
 
+## Quick start
+
+**Docker (one command):**
 ```bash
-git clone https://github.com/zochyyyyyy/5-Prorab.git && cd 5-Prorab
-cp .env.example .env   # put your own PERUN key in .env
+cp .env.example .env        # put your own PERUN_API_KEY into .env
+docker compose up --build
+```
+| What | URL |
+|---|---|
+| Radar web app | http://localhost:8080 |
+| Backend API | http://localhost:8000/api/health |
+| Simulator control panel (SIMULATION) | http://localhost:8100/admin/ |
+
+**Without Docker:** `powershell -ExecutionPolicy Bypass -File .\run.ps1` (Windows) or `./run.sh`
+(macOS/Linux). The app then runs at http://localhost:5173.
+
+Requirements: Python 3.11+, Node.js 20+, or Docker Desktop. LLM calls go to the PERUN supercomputer
+(OpenAI-compatible API, key from the hackathon portal).
+
+## What is real and what is simulated
+
+Judges asked us to be explicit, so here it is:
+
+| Part | Status | Notes |
+|---|---|---|
+| Public course pages (kurzy.kpi.fei.tuke.sk) | **REAL** | fetched live and politely, cached as a fallback for the demo |
+| AI extraction (PERUN models) | **REAL** | quotes are verified against the source text by code |
+| Deadline resolution, merging, conflicts, reminders, calendar | **REAL** | our own logic, covered by tests |
+| Moodle | **SIMULATED** | `simulator/` exposes a Moodle Web Services-shaped API; a real Moodle needs only a URL + token |
+| MAIS (study system, exam terms, grades) | **SIMULATED** | MAIS has no public API and is behind login |
+| School mailbox / Teams notifications | **SIMULATED** | synthetic messages – no real personal data |
+| Timetable | **SIMULATED** | iCal feed of the persona's week |
+| Student persona and all personal data | **SYNTHETIC** | fictional names, fictional teachers |
+
+Everything simulated carries a visible **SIMULATION** badge. The simulator control panel lets us change
+a deadline live during the demo to show how Radar reacts.
+
+## Architecture
+
+```
+            ┌──────────────── simulator (:8100) ─────────────────┐
+            │ Moodle-sim · MAIS-sim · mailbox · timetable · admin │
+            └───────────────▲────────────────────────────────────┘
+                            │ HTTP
+frontend (React PWA) ──/api──► backend (FastAPI) ──► PERUN LLM (extraction)
+                            │
+                            └──► real public course pages (kurzy.kpi.fei.tuke.sk)
 ```
 
-Frontend and backend run instructions will be added with the skeleton.
+Sync pipeline: connectors → snapshots + diff (SQLite) → deterministic mapping for API sources → LLM
+extraction only for unstructured text → quote verification → deadline resolution (week numbers and
+"by the next lab" via the timetable) → merge duplicates → conflict detection → confidence → human
+confirmation → calendar feed and reminders.
 
-## Prompt for your AI assistant
+## Repository layout
 
-Paste this into Claude / Copilot Chat / ChatGPT / OpenCode at the start of every new chat:
+| Folder | What | Owner |
+|---|---|---|
+| `frontend/` | React + Vite + TypeScript + Tailwind, installable PWA | Dmytro |
+| `backend/` | FastAPI engine: connectors, sync, merge, reminders, calendar | Vlad |
+| `backend/app/ai/` | PERUN extraction, quote verification, confidence, evaluation | Tomáš |
+| `simulator/` | simulated Moodle, MAIS, mailbox, timetable + admin panel | Richard |
+| `docker/`, `docker-compose.yml`, `run.ps1`, CI | one-command run, CI | Richard |
+
+API between frontend and backend: [CONTRACT.md](CONTRACT.md). Team rules for humans and AI assistants:
+[AGENTS.md](AGENTS.md).
+
+## Team
+
+Richard Palocsányi (lead, simulator, integration) · Dmytro Didichenko (frontend) · Vladyslav Teteruk
+(backend) · Tomáš Miženko (AI)
+
+## Prompt for your AI assistant (team members)
+
+Paste this at the start of every new chat with Claude / Copilot Chat / ChatGPT / OpenCode:
 
 ```text
 I'm on team "Prorab" at DT IT Hackathon 2026 (Kosice, 28-29 Nov, submission Sun 12:00).
 Repo: https://github.com/zochyyyyyy/5-Prorab
-Challenge 5 "Make It Disappear": AI prototype that removes one concrete everyday/workplace hassle -
-collects info from scattered documents, checks missing data, prepares a reviewable result (public/synthetic data only).
-My role: <FRONTEND | BACKEND | AI | INTEGRATOR>
-1. Clone the repo (or git pull) and read AGENTS.md, CONTRACT.md and README.md. Follow AGENTS.md strictly - it overrides your defaults.
-2. Edit only files in my role's folder. Shared files (CONTRACT.md, root configs) only via the integrator.
+We build "Radar": one place for everything a TUKE student must do for school (real course pages +
+simulated Moodle/MAIS/mail/timetable, weekly plan with sources, confidence, reminders, calendar).
+My role: <FRONTEND (Dmytro) | BACKEND (Vlad) | AI (Tomas) | LEAD (Richard)>
+1. git pull, then read AGENTS.md, CONTRACT.md, README.md and simulator/README.md. Follow AGENTS.md strictly.
+2. Edit only files in my role's folder. Shared files (CONTRACT.md, root configs) only via the lead.
 3. Own branch per task, small English Conventional Commits, PR to main, git pull --rebase often.
-4. Never commit .env or API keys; my PERUN key stays in my local .env.
+4. Never commit .env or API keys. Never add AI attribution to commits.
 5. CONTRACT.md is the API between frontend and backend - code against it, don't invent endpoints.
 6. After every finished task, give me a 2-line status for our Discord.
 Confirm you understood, then tell me the first steps for my role.
