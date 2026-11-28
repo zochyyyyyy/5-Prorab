@@ -27,6 +27,7 @@ class CrawlStats:
     unchanged: int = 0
     failed: int = 0
     pages: int = 0
+    dead_links: int = 0
     truncated: bool = False
     errors: list[str] = field(default_factory=list)
 
@@ -84,6 +85,9 @@ def crawl_source(
             last_modified=prev["last_modified"] if prev else None,
         )
         now = clock.iso(clock.now())
+        if result.error == "HTTP 404" and prev is None:
+            stats.dead_links += 1  # a dead link on the site, not a failure of ours
+            continue
         if result.status == 0:
             stats.failed += 1
             stats.errors.append(f"{url}: {result.error}")
@@ -122,12 +126,12 @@ def crawl_source(
         if visit.depth >= max_depth:
             continue
         for link in page.links:
-            rank = priority(link)
-            if rank is None or link.url in seen or not in_scope(link.url, root):
+            rank, target = priority(link), normalize(link.url)  # stored links may predate it
+            if rank is None or target in seen or not in_scope(target, root):
                 continue
-            seen.add(link.url)
+            seen.add(target)
             heapq.heappush(
-                queue, _Visit(rank, order, link.url, visit.depth + 1, link.week, link.section)
+                queue, _Visit(rank, order, target, visit.depth + 1, link.week, link.section)
             )
             order += 1
 

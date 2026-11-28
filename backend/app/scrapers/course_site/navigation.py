@@ -13,6 +13,7 @@ OBLIGATION = re.compile(
     re.IGNORECASE,
 )
 SKIP_SECTION = re.compile(r"predn[aá][sš]k|lecture|online zdroj|literat|resource", re.IGNORECASE)
+SKIP_PATH = re.compile(r"/(lectures?|prednasky)[^/]*/", re.IGNORECASE)  # also old years
 LAB_SECTION = re.compile(r"cvi[cč]eni|\blabs?\b|seminar", re.IGNORECASE)
 
 OBLIGATION_FIRST, OTHER = 1, 2
@@ -20,7 +21,7 @@ OBLIGATION_FIRST, OTHER = 1, 2
 
 def priority(link: Link) -> int | None:
     """1 = obligation page, 2 = any other page of the site, None = do not follow."""
-    if SKIP_SECTION.search(link.section):
+    if SKIP_SECTION.search(link.section) or SKIP_PATH.search(link.url):
         return None
     return OBLIGATION_FIRST if OBLIGATION.search(f"{link.section} {link.text}") else OTHER
 
