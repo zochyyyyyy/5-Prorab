@@ -76,7 +76,15 @@ A change to the contract = message on Discord + integrator updates the file.
 | 12:00–12:45 | together: pick challenge, MVP scope, fill `CONTRACT.md`, confirm roles |
 | ~13:00 | integrator pushes FE + BE skeleton, everyone pulls and branches |
 | every ~3 h | 5-min sync on Discord (done / next / blocked) |
+| Sat 14:00 | challenge 5 meeting, stage 5 (4th floor) |
+| Sat before 17:00 | create Devpost team + first (draft) submission `5 - Prorab` with the public repo link |
 | Sun 08:00 | **feature freeze** – only fixes, deploy, demo video, slides |
 | Sun 11:30 | submit on Devpost as `5 - Prorab` (deadline 12:00) |
 
-Judging: technical implementation (clean code, git), creativity, usability, presentation, design.
+Judging (challenge 5 deck): completeness 35 %, code quality 25 %, innovativeness 20 %, demo evidence 20 %.
+Judges want: one person + one trigger + one task, one complete working flow (UI connected to logic),
+a usable result (not chat only), a "hassle receipt" (before/after, every number labelled measured /
+estimated / simulated), at least one non-ideal case handled, visible uncertainty + human review,
+README that says clearly what is real and what is mocked, runnable with documented setup.
+Rules: repo must be **public** with its link in Devpost; one challenge per team; everything built during
+the hackathon; tools and assets with friendly licenses; never commit API keys. Pitch is **3 minutes**.
