@@ -27,15 +27,27 @@ ANALYZE_USER = """TASK:
 DOCUMENTS:
 {documents}"""
 
-EXTRACT_VERSION = "extract-v2"  # bump when EXTRACT_* changes, invalidates the cache
+EXTRACT_VERSION = "extract-v6"  # bump when EXTRACT_* changes, invalidates the cache
 
 EXTRACT_SYSTEM = """You extract school obligations for a university student from ONE source text
 (a course web page, a school e-mail, a Moodle/MAIS notice). Texts are usually Slovak, sometimes
 English.
 
-Extract every concrete obligation the student must act on: assignment, test, exam,
-exam_registration (signing up for an exam term), project. Ignore general information,
-lecture topics and past events that need no action.
+An obligation is ONE moment when the student must hand something in, sit a test/exam, or
+register for an exam term. Kinds: assignment, test, exam, exam_registration, project, other.
+
+How to count obligations:
+- ONE item per submission / test / exam term, never one item per lab exercise or lecture.
+- Weekly lab exercises or topics ("Úloha 1 – Návrh hry" in week 2, "Cvičenie 3") are NOT
+  obligations by themselves. If several exercises are handed in together at one submission
+  ("Odovzdanie 1", "1. termín: úlohy 1–4"), output only that submission and name the included
+  exercises in "description".
+- The same submission often appears twice: in a schedule table ("Odovzdanie 1: ...") and in a
+  rules paragraph ("1. termín (6. týždeň), úlohy 1–4, max 10 bodov"). Output it ONCE and take
+  "quote", "deadline_raw" and "points_max" from the line that states its date/week and points.
+- Ignore general information, schedules of lectures and labs, and reading material.
+- List every submission/test/exam the text mentions, also ones whose date may already have
+  passed: do not decide yourself whether a deadline is past – the program does that.
 
 Rules:
 - Use only facts present in the text. Never invent dates, points or places.
@@ -47,11 +59,11 @@ Rules:
 - "deadline_raw": the deadline exactly as written in the text (e.g. "do ďalšieho cvičenia",
   "5.12. o 23:59"), or null.
 - "deadline_relative": true if the deadline depends on the timetable or on another event
-  (e.g. "by the next lab", "do konca semestra"), else false.
+  or on a semester week number (e.g. "by the next lab", "do konca semestra", "6. týždeň"),
+  else false. Never convert a week number into a date yourself.
 - "points_max": number of points the obligation is worth, or null.
 - "course_code" / "course_name": the course abbreviation and name if the text states them.
 - "description": one short sentence of what to do, or null.
-- "kind": one of assignment, test, exam, exam_registration, project, other.
 - "confidence": 0..1, how sure you are this is a real, current obligation with correct details.
 
 Return ONLY a JSON object:

@@ -108,25 +108,99 @@ def test_missing_deadline_is_uncertain():
     assert item.flags == ["uncertain"]  # below the 0.6 review threshold
 
 
+KP_TEXT = (
+    "Úloha 1 - Návrh hry\nÚloha 2 - Implementujeme jadro hry\n"
+    "Odovzdanie 1: logika hry a JDBC\n1. termín, 6. týždeň, max 10 bodov\n"
+    "Odovzdanie 2: JPA + REST\n2. termín, 9. týždeň, max 10 bodov"
+)
+
+
+def test_exercises_and_submission_in_same_week_are_merged():
+    raw = [
+        {"kind": "assignment", "title": "Úloha 1 - Návrh hry", "deadline_raw": "6. týždeň",
+         "quote": "Úloha 1 - Návrh hry", "confidence": 0.7},
+        {"kind": "assignment", "title": "Úloha 2 - Implementujeme jadro hry",
+         "deadline_raw": "6. týždeň", "quote": "Úloha 2 - Implementujeme jadro hry",
+         "confidence": 0.7},
+        {"kind": "assignment", "title": "Odovzdanie 1: logika hry a JDBC",
+         "deadline_raw": "1. termín, 6. týždeň, max 10 bodov", "points_max": 10,
+         "quote": "1. termín, 6. týždeň, max 10 bodov", "confidence": 0.8},
+        {"kind": "assignment", "title": "Odovzdanie 2: JPA + REST",
+         "deadline_raw": "9. týždeň", "points_max": 10,
+         "quote": "2. termín, 9. týždeň, max 10 bodov", "confidence": 0.8},
+    ]  # fmt: skip
+    items = extract_mod.build_items(raw, KP_TEXT, SOURCE, REF)
+    assert [i.title for i in items] == [
+        "Odovzdanie 1: logika hry a JDBC",
+        "Odovzdanie 2: JPA + REST",
+    ]
+    first = items[0]
+    assert first.points_max == 10 and first.deadline_relative
+    assert "Úloha 1 - Návrh hry" in first.description and "Úloha 2" in first.description
+    assert len(first.evidence) == 3 and all(e["quote_verified"] for e in first.evidence)
+
+
+def test_items_without_deadline_are_not_merged():
+    raw = [
+        {"kind": "assignment", "title": "Úloha 1 - Návrh hry", "quote": "Úloha 1 - Návrh hry"},
+        {"kind": "assignment", "title": "Úloha 2 - Implementujeme jadro hry",
+         "quote": "Úloha 2 - Implementujeme jadro hry"},
+    ]  # fmt: skip
+    assert len(extract_mod.build_items(raw, KP_TEXT, SOURCE, REF)) == 2
+
+
 class FakeClient:
-    def __init__(self, content: str):
+    def __init__(self, content: str, reject: tuple[str, ...] = ()):
         self.calls = 0
+        self.kwargs: list[dict] = []
         self.chat = SimpleNamespace(completions=SimpleNamespace(create=self._create))
         self._content = content
+        self._reject = set(reject)
 
-    def _create(self, **_kwargs):
+    def with_options(self, **_options):
+        return self
+
+    def _create(self, **kwargs):
         self.calls += 1
+        self.kwargs.append(kwargs)
+        for name in self._reject:
+            if name in kwargs:
+                raise ValueError(f"unsupported parameter: {name}")
         msg = SimpleNamespace(content=self._content)
         return SimpleNamespace(choices=[SimpleNamespace(message=msg)])
+
+
+def _patch(monkeypatch, tmp_path, client):
+    monkeypatch.setenv("AI_CACHE_DIR", str(tmp_path))
+    monkeypatch.setattr(extract_mod, "get_client", lambda: client)
+    monkeypatch.setattr(extract_mod, "get_extract_model", lambda: "test-model")
+    monkeypatch.setattr(extract_mod, "get_extract_effort", lambda: "low")
+    return client
 
 
 @pytest.fixture
 def fake(monkeypatch, tmp_path):
     client = FakeClient(json.dumps({"items": MODEL_ITEMS}, ensure_ascii=False))
-    monkeypatch.setenv("AI_CACHE_DIR", str(tmp_path))
-    monkeypatch.setattr(extract_mod, "get_client", lambda: client)
-    monkeypatch.setattr(extract_mod, "get_model", lambda: "test-model")
-    return client
+    return _patch(monkeypatch, tmp_path, client)
+
+
+def test_extract_sends_json_mode_and_effort(fake):
+    extract_mod.extract(TEXT, SOURCE, REF)
+    sent = fake.kwargs[0]
+    assert sent["model"] == "test-model" and sent["reasoning_effort"] == "low"
+    assert sent["response_format"] == {"type": "json_object"}
+
+
+def test_extract_drops_rejected_optional_params(monkeypatch, tmp_path):
+    client = FakeClient(
+        json.dumps({"items": MODEL_ITEMS}, ensure_ascii=False),
+        reject=("reasoning_effort", "response_format"),
+    )
+    _patch(monkeypatch, tmp_path, client)
+    assert len(extract_mod.extract(TEXT, SOURCE, REF)) == 3
+    assert client.calls == 3
+    assert "reasoning_effort" not in client.kwargs[-1]
+    assert "response_format" not in client.kwargs[-1]
 
 
 def test_extract_uses_cache(fake):
@@ -138,9 +212,7 @@ def test_extract_uses_cache(fake):
 
 
 def test_extract_bad_json_returns_empty(monkeypatch, tmp_path):
-    monkeypatch.setenv("AI_CACHE_DIR", str(tmp_path))
-    monkeypatch.setattr(extract_mod, "get_client", lambda: FakeClient("sorry, no json"))
-    monkeypatch.setattr(extract_mod, "get_model", lambda: "test-model")
+    _patch(monkeypatch, tmp_path, FakeClient("sorry, no json"))
     assert extract_mod.extract(TEXT, SOURCE, REF) == []
 
 

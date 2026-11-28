@@ -76,5 +76,8 @@ def test_relative_deadlines():
     assert is_relative("Odovzdať na najbližšej prednáške")
     assert is_relative("do konca semestra")
     assert is_relative("by the next lab")
+    assert is_relative("1. termín, 6. týždeň, max 10 bodov")
+    assert is_relative("odovzdanie v 10. týždni")
+    assert is_relative("due in week 6")
     assert not is_relative("5.12. o 23:59")
     assert not is_relative(None)

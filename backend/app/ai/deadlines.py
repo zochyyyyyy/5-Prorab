@@ -54,6 +54,9 @@ _RELATIVE_PATTERNS = [
     r"\bdo\s+konca\s+(?:semestra|t[yý][zž]d\S*|mesiaca)",
     r"\b(?:bud[uú]ci|nasleduj[uú]ci)\s+t[yý][zž]de[nň]\b",
     r"\bdo\s+\d+\s+(?:dn[ií]|t[yý][zž]d\S*)\b",
+    # semester week numbers ("6. týždeň", "v 10. týždni") -> resolved from the semester calendar
+    r"\b\d{1,2}\.\s*(?:t[yý][zž]de[nň]|t[yý][zž]d[nň]\S*)",
+    r"\bweek\s+\d{1,2}\b",
     # English
     r"\b(?:by|before|at|until)\s+(?:the\s+)?(?:next|following|upcoming)\s+"
     r"(?:lab|lecture|seminar|class|session|week|exercise)\b",

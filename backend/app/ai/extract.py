@@ -13,11 +13,12 @@ timetable (deadline_relative=True, deadline_resolved_by="none" -> "timetable").
 
 import json
 import logging
+import re
 from dataclasses import asdict, dataclass, field
 from datetime import date, datetime
 
 from app.ai import cache, prompts
-from app.ai.client import get_client, get_model
+from app.ai.client import get_client, get_extract_effort, get_extract_model
 from app.ai.deadlines import TZ, is_relative, parse_deadline
 from app.ai.quotes import verify_quote
 from app.ai.service import _parse_json
@@ -42,7 +43,12 @@ _KIND_ALIASES = {
     "projekt": "project",
 }
 MAX_TEXT_CHARS = 60_000
+EXTRACT_TIMEOUT_S = 60
+EXTRACT_RETRIES = 2
 UNCERTAIN_BELOW = 0.6  # CONTRACT.md: confidence < 0.6 => flag "uncertain" (UI: verify)
+_WEEK_RE = re.compile(r"(\d{1,2})\.\s*t[yý][zž]d|\bweek\s+(\d{1,2})\b", re.IGNORECASE)
+_SUBMISSION_RE = re.compile(r"odovzd|term[ií]n|submission|deadline", re.IGNORECASE)
+_MATCH_RANK = {"exact": 3, "normalized": 2, "partial": 1, "missing": 0}
 
 
 @dataclass
@@ -97,7 +103,8 @@ def _conf(v) -> float:
 
 
 def _call_model(text: str, source: dict, reference: date) -> str:
-    client = get_client()
+    # short timeout + few retries: one slow source must not stall the whole sync
+    client = get_client().with_options(timeout=EXTRACT_TIMEOUT_S, max_retries=EXTRACT_RETRIES)
     messages = [
         {"role": "system", "content": prompts.EXTRACT_SYSTEM},
         {
@@ -110,14 +117,21 @@ def _call_model(text: str, source: dict, reference: date) -> str:
             ),
         },
     ]
-    kwargs = {"model": get_model(), "messages": messages, "temperature": 0.1}
-    try:
-        resp = client.chat.completions.create(**kwargs, response_format={"type": "json_object"})
-    except Exception as exc:  # some providers reject response_format -> retry without it
-        if "response_format" not in str(exc):
-            raise
-        log.warning("response_format rejected, retrying without it")
-        resp = client.chat.completions.create(**kwargs)
+    kwargs = {"model": get_extract_model(), "messages": messages, "temperature": 0.1}
+    optional = {"response_format": {"type": "json_object"}}
+    effort = get_extract_effort()
+    if effort:
+        optional["reasoning_effort"] = effort
+    while True:
+        try:
+            resp = client.chat.completions.create(**kwargs, **optional)
+            break
+        except Exception as exc:  # a model may reject an optional param -> drop it and retry
+            rejected = next((name for name in optional if name in str(exc)), None)
+            if rejected is None:
+                raise
+            log.warning("%s rejected by %s, retrying without it", rejected, kwargs["model"])
+            optional.pop(rejected)
     return resp.choices[0].message.content or ""
 
 
@@ -183,7 +197,68 @@ def build_items(raw_items: list, text: str, source: dict, reference: date) -> li
                 ],
             )
         )
-    return items
+    return merge_same_deadline(items)
+
+
+def _deadline_key(item: Item) -> str | None:
+    if item.deadline:
+        return item.deadline
+    m = _WEEK_RE.search(item.deadline_raw or "")
+    return f"week:{int(m.group(1) or m.group(2))}" if m else None
+
+
+def _rank(item: Item) -> tuple:
+    """Which item of a group represents it: has points, looks like a submission, is surest."""
+    return (
+        item.points_max is not None,
+        bool(_SUBMISSION_RE.search(item.title)),
+        _MATCH_RANK[item.quote_match],
+        item.confidence,
+        -len(item.title),
+    )
+
+
+def merge_same_deadline(items: list[Item]) -> list[Item]:
+    """One source, same course + kind + deadline (date or semester week) => one obligation.
+
+    Models sometimes list every lab exercise next to the submission that collects them
+    ("Úloha 1..4" + "Odovzdanie 1", all in week 6). Those become one item whose description
+    names the merged titles and whose evidence keeps every quote.
+    """
+    groups: dict[tuple, list[Item]] = {}
+    order: list[tuple] = []
+    for i, it in enumerate(items):
+        dk = _deadline_key(it)
+        key = ((it.course_code or "").lower(), it.kind, dk) if dk else ("_single", i)
+        if key not in groups:
+            groups[key] = []
+            order.append(key)
+        groups[key].append(it)
+
+    merged: list[Item] = []
+    for key in order:
+        group = groups[key]
+        if len(group) == 1:
+            merged.append(group[0])
+            continue
+        best = max(group, key=_rank)
+        others = [it.title for it in group if it is not best]
+        includes = "Zahŕňa: " + "; ".join(others)
+        best.description = f"{best.description} {includes}" if best.description else includes
+        if best.points_max is None:
+            best.points_max = next((it.points_max for it in group if it.points_max), None)
+        seen_quotes = {e["quote"] for e in best.evidence}
+        for it in group:
+            for ev in it.evidence:
+                if ev["quote"] not in seen_quotes:
+                    best.evidence.append(ev)
+                    seen_quotes.add(ev["quote"])
+        best.confidence = max(it.confidence for it in group)
+        best.quote_match = max((it.quote_match for it in group), key=_MATCH_RANK.__getitem__)
+        uncertain = best.confidence < UNCERTAIN_BELOW or best.quote_match != "exact"
+        best.flags = ["uncertain"] if uncertain else []
+        merged.append(best)
+    return merged
 
 
 def extract(text: str, source: dict, reference: date | None = None) -> list[Item]:
@@ -198,7 +273,8 @@ def extract(text: str, source: dict, reference: date | None = None) -> list[Item
     reference = reference or datetime.now(TZ).date()
     key = cache.make_key(
         prompts.EXTRACT_VERSION,
-        get_model(),
+        get_extract_model(),
+        get_extract_effort() or "",
         reference.isoformat(),
         source.get("type") or "",
         source.get("course_code") or "",

@@ -13,6 +13,11 @@ load_dotenv()  # also allow backend/.env or cwd .env (does not override)
 
 DEFAULT_MODEL = "deepseek-v4.1-flash"
 DEFAULT_BASE_URL = "https://api.telit-hackathon2026.com/v1"
+# Extraction runs once per source on every sync, so speed matters. Measured on the real KP course
+# page (2026-11-28): gpt-oss-120b + low effort 1.6 s, deepseek-v4.1-flash + low 17.7 s, deepseek
+# default 44-56 s (~14k reasoning tokens); all quotes verified exactly in each case.
+DEFAULT_EXTRACT_MODEL = "gpt-oss-120b"
+DEFAULT_EXTRACT_EFFORT = "low"
 
 
 class AIConfigError(RuntimeError):
@@ -21,6 +26,16 @@ class AIConfigError(RuntimeError):
 
 def get_model() -> str:
     return os.getenv("PERUN_MODEL") or DEFAULT_MODEL
+
+
+def get_extract_model() -> str:
+    return os.getenv("PERUN_EXTRACT_MODEL") or DEFAULT_EXTRACT_MODEL
+
+
+def get_extract_effort() -> str | None:
+    """reasoning_effort for extraction; PERUN_EXTRACT_EFFORT=none sends no effort at all."""
+    effort = os.getenv("PERUN_EXTRACT_EFFORT") or DEFAULT_EXTRACT_EFFORT
+    return None if effort.lower() == "none" else effort
 
 
 @lru_cache(maxsize=1)
