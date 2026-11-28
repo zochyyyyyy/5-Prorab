@@ -10,6 +10,7 @@ in snapshots/ is returned with status "stale" – the CONTRACT.md Source status.
 """
 
 import json
+import os
 import re
 import sys
 import threading
@@ -25,7 +26,13 @@ from urllib.request import Request, urlopen
 from app.ai.deadlines import TZ
 
 HERE = Path(__file__).resolve().parent
-PROFILE = HERE.parents[2] / "config" / "school-tuke-fei.json"
+PROFILE_NAME = "school-tuke-fei.json"
+# repo checkout: <repo>/config; Docker image (WORKDIR /app = backend/): /app/config; or cwd
+PROFILE_CANDIDATES = [
+    HERE.parents[2] / "config" / PROFILE_NAME,
+    HERE.parents[1] / "config" / PROFILE_NAME,
+    Path.cwd() / "config" / PROFILE_NAME,
+]
 CACHE_DIR = HERE / ".cache" / "pages"
 SNAPSHOT_DIR = HERE / "snapshots"
 DEFAULT_USER_AGENT = "EasySchoolHackathonBot/0.1 (DT IT Hackathon 2026, team Prorab)"
@@ -84,11 +91,24 @@ def html_to_text(html: str) -> str:
 
 
 @lru_cache(maxsize=1)
+def _profile() -> dict:
+    """School profile (config/school-tuke-fei.json); SCHOOL_PROFILE env var overrides the path.
+
+    {} when it is not available (e.g. a Docker image built from backend/ only) – callers then
+    use defaults and snapshots/index.json.
+    """
+    env = os.getenv("SCHOOL_PROFILE")
+    for path in ([Path(env)] if env else []) + PROFILE_CANDIDATES:
+        try:
+            return json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+    return {}
+
+
+@lru_cache(maxsize=1)
 def _policy() -> tuple[str, float]:
-    try:
-        policy = json.loads(PROFILE.read_text(encoding="utf-8")).get("fetch_policy", {})
-    except (OSError, ValueError):
-        policy = {}
+    policy = _profile().get("fetch_policy", {})
     return (
         policy.get("user_agent") or DEFAULT_USER_AGENT,
         float(policy.get("min_seconds_between_requests_same_host") or DEFAULT_DELAY_S),
@@ -147,17 +167,22 @@ def fetch_page(url: str, timeout: float = 20, offline_fallback: bool = True) -> 
 
 
 def profile_course_pages() -> list[dict]:
-    """Every real course page in the school profile: [{"code", "name", "url"}] (incl. extras)."""
-    try:
-        profile = json.loads(PROFILE.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return []
+    """Every real course page in the school profile: [{"code", "name", "url"}] (incl. extras).
+
+    Without a profile (backend-only Docker image) the list in snapshots/index.json is used.
+    """
+    profile = _profile()
     out = []
     for c in profile.get("courses", []) + profile.get("extra_real_course_pages", []):
         for url in [c.get("page"), *c.get("pages_extra", [])]:
             if url:
                 out.append({"code": c.get("code"), "name": c.get("name"), "url": url})
-    return out
+    if out:
+        return out
+    try:
+        return json.loads((SNAPSHOT_DIR / "index.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
 
 
 @dataclass
@@ -217,7 +242,13 @@ def _load(url: str, directory: Path) -> Page | None:
 
 def main(urls: list[str]) -> int:
     """Fetch the given URLs (or all course pages in the school profile) into snapshots/."""
-    urls = urls or [p["url"] for p in profile_course_pages()]
+    if not urls:
+        entries = profile_course_pages()
+        urls = [p["url"] for p in entries]
+        SNAPSHOT_DIR.mkdir(parents=True, exist_ok=True)
+        (SNAPSHOT_DIR / "index.json").write_text(
+            json.dumps(entries, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
+        )
     for url in urls:
         page = fetch_page(url, offline_fallback=False)
         _store(page, SNAPSHOT_DIR)

@@ -140,6 +140,16 @@ def test_profile_lists_real_course_pages():
     assert all(u.startswith("https://") for u in urls)
 
 
+def test_without_profile_pages_come_from_snapshot_index(monkeypatch):
+    """Backend-only Docker image: no config/ dir, the committed index keeps refresh working."""
+    monkeypatch.setattr(pages, "_profile", lambda: {})
+    entries = pages.profile_course_pages()
+    assert {"code": "KP", "name": "Komponentové programovanie",
+            "url": "https://kurzy.kpi.fei.tuke.sk/kp/pages/info.html"} in entries  # fmt: skip
+    for e in entries:
+        assert (pages.SNAPSHOT_DIR / f"{pages.snapshot_name(e['url'])}.json").is_file()
+
+
 def test_extract_course_page_builds_course_source(monkeypatch):
     page = pages.Page("https://k/ux", "UX – Informácie\nText", "2026-11-28T16:30:00+01:00", "ok")
     monkeypatch.setattr(pages, "fetch_page", lambda url: page)
