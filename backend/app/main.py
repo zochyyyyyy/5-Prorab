@@ -9,7 +9,8 @@ from app import api
 from app.api.errors import register_error_handlers
 from app.api.health import API_VERSION
 from app.config import Settings, load_settings
-from app.store.db import init_db
+from app.store import repos
+from app.store.db import connect, init_db
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
@@ -22,6 +23,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         init_db(settings.database_path)
+        conn = connect(settings.database_path)
+        try:
+            repos.ensure_course_sources(conn, settings.profile, list(settings.courses))
+        finally:
+            conn.close()
         yield
 
     app = FastAPI(title=f"{settings.app_name} API", version=API_VERSION, lifespan=lifespan)

@@ -3,7 +3,7 @@ from pydantic import BaseModel
 
 from app.ai.client import get_extract_model
 
-API_VERSION = "0.1.0"
+API_VERSION = "0.2.0"
 
 router = APIRouter(tags=["meta"])
 
