@@ -27,7 +27,7 @@ ANALYZE_USER = """TASK:
 DOCUMENTS:
 {documents}"""
 
-EXTRACT_VERSION = "extract-v6"  # bump when EXTRACT_* changes, invalidates the cache
+EXTRACT_VERSION = "extract-v7"  # bump when EXTRACT_* changes, invalidates the cache
 
 EXTRACT_SYSTEM = """You extract school obligations for a university student from ONE source text
 (a course web page, a school e-mail, a Moodle/MAIS notice). Texts are usually Slovak, sometimes
@@ -48,6 +48,14 @@ How to count obligations:
 - Ignore general information, schedules of lectures and labs, and reading material.
 - List every submission/test/exam the text mentions, also ones whose date may already have
   passed: do not decide yourself whether a deadline is past – the program does that.
+- A notice that exam terms were published / exam registration is open IS an obligation:
+  output one "exam_registration" item per course it lists (deadline null unless a closing
+  date is stated).
+- If the text says the date will be announced later ("termín upresním neskôr"), still output
+  the obligation with deadline null and deadline_relative false.
+- Mentions of an existing submission "without change" ("platí bez zmeny") are not new items.
+- Grade notifications, forum questions, newsletters, menus, events and optional surveys or
+  consultations are not obligations.
 
 Rules:
 - Use only facts present in the text. Never invent dates, points or places.
@@ -58,11 +66,12 @@ Rules:
   absolute date.
 - "deadline_raw": the deadline exactly as written in the text (e.g. "do ďalšieho cvičenia",
   "5.12. o 23:59"), or null.
-- "deadline_relative": true if the deadline depends on the timetable or on another event
-  or on a semester week number (e.g. "by the next lab", "do konca semestra", "6. týždeň"),
-  else false. Never convert a week number into a date yourself.
+- "deadline_relative": true only if the deadline can be computed from the timetable or the
+  semester calendar (e.g. "by the next lab", "do konca semestra", "6. týždeň"), else false.
+  Never convert a week number into a date yourself.
 - "points_max": number of points the obligation is worth, or null.
-- "course_code" / "course_name": the course abbreviation and name if the text states them.
+- "course_code" / "course_name": pick the course from KNOWN COURSES when the text refers to
+  it (by abbreviation, full name or topic); otherwise what the text states, or null.
 - "description": one short sentence of what to do, or null.
 - "confidence": 0..1, how sure you are this is a real, current obligation with correct details.
 
@@ -78,6 +87,8 @@ Return {"items": []} if there is nothing to do."""
 EXTRACT_USER = """REFERENCE DATE (today): {reference_date}
 SOURCE TYPE: {source_type}
 COURSE HINT: {course}
+KNOWN COURSES (code = name):
+{courses}
 
 TEXT:
 {text}"""

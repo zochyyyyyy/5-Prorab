@@ -20,7 +20,7 @@ from datetime import date, datetime
 from app.ai import cache, prompts
 from app.ai.client import get_client, get_extract_effort, get_extract_model
 from app.ai.deadlines import TZ, is_relative, parse_deadline
-from app.ai.quotes import verify_quote
+from app.ai.quotes import normalize, verify_quote
 from app.ai.service import _parse_json
 
 log = logging.getLogger(__name__)
@@ -102,6 +102,51 @@ def _conf(v) -> float:
         return 0.5
 
 
+def _courses_block(courses: list[dict] | None) -> str:
+    if not courses:
+        return "(unknown)"
+    return "\n".join(f"{c['code']} = {c.get('name') or ''}".rstrip() for c in courses)
+
+
+def resolve_course(
+    code: str | None, name: str | None, text: str, courses: list[dict] | None
+) -> tuple[str | None, str | None]:
+    """Map the model's course guess (or the text itself) to one of the student's known courses.
+
+    Deterministic, so a course is never invented: model code -> model name -> code inside the
+    model's strings -> the only course the source text mentions. Unknown courses stay as given.
+    """
+    if not courses:
+        return code, name
+    by_code = {c["code"].lower(): c for c in courses}
+
+    def pick(c: dict) -> tuple[str, str | None]:
+        return c["code"], c.get("name")
+
+    if code and code.strip().lower() in by_code:
+        return pick(by_code[code.strip().lower()])
+    nn = normalize(name or "")
+    for c in courses:
+        cn = normalize(c.get("name") or "")
+        if nn and cn and len(nn) >= 4 and (nn in cn or cn in nn):
+            return pick(c)
+    for guess in (code, name):
+        for c in courses:
+            if guess and re.search(rf"(?<![\w-]){re.escape(c['code'])}(?![\w-])", guess):
+                return pick(c)
+
+    nt = normalize(text)
+    mentioned = [
+        c
+        for c in courses
+        if re.search(rf"(?<![\w-]){re.escape(c['code'])}(?![\w-])", text)
+        or (c.get("name") and normalize(c["name"]) in nt)
+    ]
+    if len(mentioned) == 1:
+        return pick(mentioned[0])
+    return code, name
+
+
 def _call_model(text: str, source: dict, reference: date) -> str:
     # short timeout + few retries: one slow source must not stall the whole sync
     client = get_client().with_options(timeout=EXTRACT_TIMEOUT_S, max_retries=EXTRACT_RETRIES)
@@ -113,6 +158,7 @@ def _call_model(text: str, source: dict, reference: date) -> str:
                 reference_date=reference.isoformat(),
                 source_type=source.get("type") or "unknown",
                 course=source.get("course_code") or "unknown",
+                courses=_courses_block(source.get("courses")),
                 text=text[:MAX_TEXT_CHARS],
             ),
         },
@@ -160,7 +206,19 @@ def build_items(raw_items: list, text: str, source: dict, reference: date) -> li
             confidence *= 0.9 if relative else 0.7
 
         confidence = round(confidence, 2)
-        flags = ["uncertain"] if confidence < UNCERTAIN_BELOW or check.match != "exact" else []
+        # CONTRACT.md: unknown deadline => "uncertain"; so are low confidence and unverified quotes
+        uncertain = (
+            confidence < UNCERTAIN_BELOW
+            or check.match != "exact"
+            or (deadline is None and not relative)
+        )
+        flags = ["uncertain"] if uncertain else []
+        course_code, course_name = resolve_course(
+            _s(raw.get("course_code")) or source.get("course_code"),
+            _s(raw.get("course_name")) or source.get("course_name"),
+            text,
+            source.get("courses"),
+        )
 
         key = (kind, title.lower(), deadline)
         if key in seen:
@@ -171,8 +229,8 @@ def build_items(raw_items: list, text: str, source: dict, reference: date) -> li
             Item(
                 kind=kind,
                 title=title,
-                course_code=_s(raw.get("course_code")) or source.get("course_code"),
-                course_name=_s(raw.get("course_name")) or source.get("course_name"),
+                course_code=course_code,
+                course_name=course_name,
                 description=_s(raw.get("description")),
                 deadline=deadline,
                 deadline_raw=deadline_raw,
@@ -265,7 +323,9 @@ def extract(text: str, source: dict, reference: date | None = None) -> list[Item
     """Extract obligations from one source text.
 
     source: {"id": "src_kp", "type": "course_page" | "mail" | ..., "url": str, "title": str,
-             "fetched_at": ISO str, "course_code": optional hint, "course_name": optional}
+             "fetched_at": ISO str, "course_code": optional hint, "course_name": optional,
+             "courses": optional [{"code": "UX", "name": "..."}] – the student's courses, used
+             to map every item to a known course_code}
     Never invents data: every item carries its quote and whether code verified it.
     """
     if not text or not text.strip():
@@ -278,6 +338,7 @@ def extract(text: str, source: dict, reference: date | None = None) -> list[Item
         reference.isoformat(),
         source.get("type") or "",
         source.get("course_code") or "",
+        _courses_block(source.get("courses")),
         text,
     )
     raw_items = cache.get(key)
@@ -291,3 +352,38 @@ def extract(text: str, source: dict, reference: date | None = None) -> list[Item
             raw_items = []
         cache.put(key, raw_items)
     return build_items(raw_items, text, source, reference)
+
+
+def mail_text(message: dict) -> str:
+    """Text the model sees for one mail: header lines (sender, subject, date) + plain body."""
+    header = [
+        f"Od: {message.get('from_name') or message.get('from_email') or ''}".rstrip(),
+        f"Predmet: {message.get('subject') or ''}".rstrip(),
+        f"Dátum: {message.get('date') or ''}".rstrip(),
+    ]
+    return "\n".join(header) + "\n\n" + (message.get("body") or "")
+
+
+def extract_mail(
+    message: dict,
+    reference: date | None = None,
+    source_id: str = "src_mail",
+    mail_base_url: str | None = None,
+    courses: list[dict] | None = None,
+) -> list[Item]:
+    """extract() for one mailbox message in the simulator shape
+    {id, from_name, from_email, subject, date, body, system}.
+
+    Evidence url is "<mail_base_url>/mail/#<id>" (CONTRACT.md example), title is the subject.
+    courses: the student's courses [{"code", "name"}] (from MAIS enrollments) for course mapping.
+    """
+    url = f"{mail_base_url.rstrip('/')}/mail/#{message.get('id')}" if mail_base_url else None
+    source = {
+        "id": source_id,
+        "type": "mail",
+        "url": url,
+        "title": message.get("subject"),
+        "fetched_at": datetime.now(TZ).isoformat(timespec="seconds"),
+        "courses": courses,
+    }
+    return extract(mail_text(message), source, reference)

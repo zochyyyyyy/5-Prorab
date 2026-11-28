@@ -1,0 +1,1318 @@
+{
+ "model": "gpt-oss-120b",
+ "effort": "low",
+ "measured_at": "2026-11-28T16:15:37+01:00",
+ "data": "SIMULATED mailbox (synthetic), see mails.json",
+ "runs": [
+  {
+   "mails": 29,
+   "expected_items": 12,
+   "found_items": 12,
+   "false_positives": 0,
+   "recall": 1.0,
+   "precision": 1.0,
+   "field_accuracy": {
+    "deadline": 1.0,
+    "course": 0.909,
+    "uncertain": 1.0,
+    "points": 1.0
+   },
+   "noise_mails": 17,
+   "noise_mails_clean": 17,
+   "quotes_verified": 0.929,
+   "latency_mean_s": 0.76,
+   "latency_max_s": 2.11,
+   "wall_s": 5.8
+  },
+  {
+   "mails": 29,
+   "expected_items": 12,
+   "found_items": 12,
+   "false_positives": 0,
+   "recall": 1.0,
+   "precision": 1.0,
+   "field_accuracy": {
+    "deadline": 1.0,
+    "course": 0.909,
+    "uncertain": 1.0,
+    "points": 1.0
+   },
+   "noise_mails": 17,
+   "noise_mails_clean": 17,
+   "quotes_verified": 1.0,
+   "latency_mean_s": 0.66,
+   "latency_max_s": 1.55,
+   "wall_s": 4.9
+  },
+  {
+   "mails": 29,
+   "expected_items": 12,
+   "found_items": 12,
+   "false_positives": 0,
+   "recall": 1.0,
+   "precision": 1.0,
+   "field_accuracy": {
+    "deadline": 1.0,
+    "course": 0.909,
+    "uncertain": 1.0,
+    "points": 1.0
+   },
+   "noise_mails": 17,
+   "noise_mails_clean": 17,
+   "quotes_verified": 1.0,
+   "latency_mean_s": 8.91,
+   "latency_max_s": 61.82,
+   "wall_s": 64.8
+  }
+ ],
+ "last_run": {
+  "scores": {
+   "msg-001": {
+    "expected": 1,
+    "found": 1,
+    "false_positives": [],
+    "matched": [
+     {
+      "gold": {
+       "kind": [
+        "assignment",
+        "project"
+       ],
+       "course": "UX",
+       "deadline": "2026-12-04T23:59"
+      },
+      "pred": {
+       "kind": "assignment",
+       "title": "Zadanie – časť 2: Prototyp používateľského rozhrania",
+       "course_code": "UX",
+       "course_name": "Používateľské rozhrania a používateľský zážitok",
+       "description": "Odovzdanie zadania – časť 2: Prototyp používateľského rozhrania",
+       "deadline": "2026-12-04T23:59:00+01:00",
+       "deadline_raw": "piatka 4. 12. 23:59",
+       "deadline_resolved_by": "explicit",
+       "deadline_relative": false,
+       "deliverable": null,
+       "submit_where": null,
+       "points_max": null,
+       "confidence": 0.95,
+       "flags": [],
+       "quote_match": "exact",
+       "evidence": [
+        {
+         "source_id": "src_mail",
+         "source_type": "mail",
+         "url": "http://localhost:8100/mail/#msg-001",
+         "title": "UX – posun termínu: Zadanie – časť 2: Prototyp používateľského rozhrania",
+         "quote": "Namiesto pôvodného termínu (streda 2. 12. 2026 o 23:59) môžete túto časť odovzdať až do piatka 4. 12. 23:59.",
+         "quote_verified": true,
+         "fetched_at": "2026-11-28T16:14:32+01:00"
+        }
+       ]
+      },
+      "checks": {
+       "deadline": true,
+       "course": true
+      }
+     }
+    ],
+    "n_pred": 1
+   },
+   "msg-002": {
+    "expected": 1,
+    "found": 1,
+    "false_positives": [],
+    "matched": [
+     {
+      "gold": {
+       "kind": [
+        "assignment",
+        "other"
+       ],
+       "course": "SMART-IoT",
+       "deadline": null,
+       "relative": true
+      },
+      "pred": {
+       "kind": "assignment",
+       "title": "Príprava schémy zapojenia senzora DHT22",
+       "course_code": "SMART-IoT",
+       "course_name": "Internet vecí a chytré zariadenia",
+       "description": "Pripraviť a nahrať schému zapojenia senzora DHT22 k doske ESP32 do MS Teams pred ďalším cvičením.",
+       "deadline": null,
+       "deadline_raw": "do budúceho cvičenia",
+       "deadline_resolved_by": "none",
+       "deadline_relative": true,
+       "deliverable": null,
+       "submit_where": null,
+       "points_max": null,
+       "confidence": 0.85,
+       "flags": [],
+       "quote_match": "exact",
+       "evidence": [
+        {
+         "source_id": "src_mail",
+         "source_type": "mail",
+         "url": "http://localhost:8100/mail/#msg-002",
+         "title": "Internet vecí a chytré zariadenia – príprava na budúce cvičenie",
+         "quote": "Do budúceho cvičenia si každý pripraví schému zapojenia senzora DHT22 k doske ESP32 (stačí odfotená schéma z papiera alebo export z Fritzingu) a nahrá ju do úlohy v MS Teams.",
+         "quote_verified": true,
+         "fetched_at": "2026-11-28T16:14:32+01:00"
+        }
+       ]
+      },
+      "checks": {
+       "deadline": true,
+       "course": true
+      }
+     }
+    ],
+    "n_pred": 1
+   },
+   "msg-003": {
+    "expected": 1,
+    "found": 1,
+    "false_positives": [],
+    "matched": [
+     {
+      "gold": {
+       "kind": [
+        "assignment",
+        "other"
+       ],
+       "course": "SMART-IoT",
+       "deadline": null
+      },
+      "pred": {
+       "kind": "assignment",
+       "title": "Príprava – schéma zapojenia DHT22",
+       "course_code": "SMART-IoT",
+       "course_name": "Internet vecí a chytré zariadenia",
+       "description": "Príprava – schéma zapojenia DHT22",
+       "deadline": null,
+       "deadline_raw": null,
+       "deadline_resolved_by": "none",
+       "deadline_relative": false,
+       "deliverable": null,
+       "submit_where": null,
+       "points_max": null,
+       "confidence": 0.66,
+       "flags": [
+        "uncertain"
+       ],
+       "quote_match": "exact",
+       "evidence": [
+        {
+         "source_id": "src_mail",
+         "source_type": "mail",
+         "url": "http://localhost:8100/mail/#msg-003",
+         "title": "Nová úloha: Príprava – schéma zapojenia DHT22",
+         "quote": "Termín odovzdania: bez termínu",
+         "quote_verified": true,
+         "fetched_at": "2026-11-28T16:14:32+01:00"
+        }
+       ]
+      },
+      "checks": {
+       "deadline": true,
+       "course": true
+      }
+     }
+    ],
+    "n_pred": 1
+   },
+   "msg-004": {
+    "expected": 1,
+    "found": 1,
+    "false_positives": [],
+    "matched": [
+     {
+      "gold": {
+       "kind": [
+        "other",
+        "test",
+        "project",
+        "assignment"
+       ],
+       "course": "MSP",
+       "deadline": null,
+       "uncertain": true
+      },
+      "pred": {
+       "kind": "project",
+       "title": "Prezentácia projektov",
+       "course_code": "MSP",
+       "course_name": "Manažment softvérových projektov",
+       "description": "Pripravte si 10‑minútovú prezentáciu stavu projektu (max. 8 slajdov) a ukážku nástroja na riadenie úloh, ktorý tím používa.",
+       "deadline": null,
+       "deadline_raw": "upresním neskôr",
+       "deadline_resolved_by": "none",
+       "deadline_relative": false,
+       "deliverable": null,
+       "submit_where": null,
+       "points_max": null,
+       "confidence": 0.66,
+       "flags": [
+        "uncertain"
+       ],
+       "quote_match": "exact",
+       "evidence": [
+        {
+         "source_id": "src_mail",
+         "source_type": "mail",
+         "url": "http://localhost:8100/mail/#msg-004",
+         "title": "MSP – prezentácie projektov",
+         "quote": "Presný termín prezentácie pre jednotlivé tímy upresním neskôr.",
+         "quote_verified": true,
+         "fetched_at": "2026-11-28T16:14:32+01:00"
+        }
+       ]
+      },
+      "checks": {
+       "deadline": true,
+       "course": true,
+       "uncertain": true
+      }
+     }
+    ],
+    "n_pred": 1
+   },
+   "msg-005": {
+    "expected": 1,
+    "found": 1,
+    "false_positives": [],
+    "matched": [
+     {
+      "gold": {
+       "kind": [
+        "assignment",
+        "project"
+       ],
+       "course": "ISI",
+       "deadline": "2026-12-10T23:59",
+       "points_max": 5
+      },
+      "pred": {
+       "kind": "assignment",
+       "title": "Bonusové zadanie – Expertný systém",
+       "course_code": "ISI",
+       "course_name": "Inteligentné systémy v informatike",
+       "description": "Navrhnúť malý pravidlový expertný systém (min. 15 pravidiel) na odporúčanie voliteľných predmetov.",
+       "deadline": "2026-12-10T23:59:00+01:00",
+       "deadline_raw": "štvrtok 10. 12. 2026 o 23:59",
+       "deadline_resolved_by": "explicit",
+       "deadline_relative": false,
+       "deliverable": null,
+       "submit_where": null,
+       "points_max": 5.0,
+       "confidence": 0.99,
+       "flags": [],
+       "quote_match": "exact",
+       "evidence": [
+        {
+         "source_id": "src_mail",
+         "source_type": "mail",
+         "url": "http://localhost:8100/mail/#msg-005",
+         "title": "ISI – bonusové zadanie",
+         "quote": "Termín odovzdania: štvrtok 10. 12. 2026 o 23:59",
+         "quote_verified": true,
+         "fetched_at": "2026-11-28T16:14:33+01:00"
+        }
+       ]
+      },
+      "checks": {
+       "deadline": true,
+       "course": true,
+       "points": true
+      }
+     }
+    ],
+    "n_pred": 1
+   },
+   "msg-006": {
+    "expected": 1,
+    "found": 1,
+    "false_positives": [],
+    "matched": [
+     {
+      "gold": {
+       "kind": [
+        "exam_registration",
+        "exam"
+       ],
+       "deadline_any": [
+        null
+       ],
+       "multi": true
+      },
+      "pred": {
+       "kind": "exam_registration",
+       "title": "Inteligentné systémy v informatike – registrácia na skúšku",
+       "course_code": "ISI",
+       "course_name": "Inteligentné systémy v informatike",
+       "description": "Registrácia na riadne termíny skúšok",
+       "deadline": null,
+       "deadline_raw": null,
+       "deadline_resolved_by": "none",
+       "deadline_relative": false,
+       "deliverable": null,
+       "submit_where": null,
+       "points_max": null,
+       "confidence": 0.69,
+       "flags": [
+        "uncertain"
+       ],
+       "quote_match": "exact",
+       "evidence": [
+        {
+         "source_id": "src_mail",
+         "source_type": "mail",
+         "url": "http://localhost:8100/mail/#msg-006",
+         "title": "MAIS: Zverejnené termíny skúšok – ZS 2026/2027",
+         "quote": "Inteligentné systémy v informatike – 3 termíny",
+         "quote_verified": true,
+         "fetched_at": "2026-11-28T16:14:33+01:00"
+        }
+       ]
+      },
+      "checks": {
+       "deadline": true
+      }
+     }
+    ],
+    "n_pred": 4
+   },
+   "msg-007": {
+    "expected": 1,
+    "found": 1,
+    "false_positives": [],
+    "matched": [
+     {
+      "gold": {
+       "kind": [
+        "assignment",
+        "project"
+       ],
+       "course": "UX",
+       "deadline_any": [
+        "2026-12-04T23:59",
+        null
+       ]
+      },
+      "pred": {
+       "kind": "assignment",
+       "title": "odovzdanie 2. časti zadania",
+       "course_code": "UX",
+       "course_name": "Používateľské rozhrania a používateľský zážitok",
+       "description": "Odovzdanie 2. časti zadania.",
+       "deadline": null,
+       "deadline_raw": "piatok 23:59",
+       "deadline_resolved_by": "none",
+       "deadline_relative": false,
+       "deliverable": null,
+       "submit_where": null,
+       "points_max": null,
+       "confidence": 0.66,
+       "flags": [
+        "uncertain"
+       ],
+       "quote_match": "exact",
+       "evidence": [
+        {
+         "source_id": "src_mail",
+         "source_type": "mail",
+         "url": "http://localhost:8100/mail/#msg-007",
+         "title": "doc. Ing. Marek Vzorový, PhD. zverejnil príspevok v tíme Používateľské rozhrania a používateľský zážitok",
+         "quote": "„Kolegovia, odovzdanie 2. časti zadania sa posúva na piatok 23:59, podrobnosti máte v e-maile. Moodle opravím neskôr.“",
+         "quote_verified": true,
+         "fetched_at": "2026-11-28T16:15:33+01:00"
+        }
+       ]
+      },
+      "checks": {
+       "deadline": true,
+       "course": true
+      }
+     }
+    ],
+    "n_pred": 1
+   },
+   "msg-008": {
+    "expected": 1,
+    "found": 1,
+    "false_positives": [],
+    "matched": [
+     {
+      "gold": {
+       "kind": [
+        "assignment",
+        "project"
+       ],
+       "course": "UX",
+       "deadline": "2026-12-02T23:59"
+      },
+      "pred": {
+       "kind": "assignment",
+       "title": "Zadanie – časť 2: Prototyp používateľského rozhrania",
+       "course_code": "UX",
+       "course_name": "Používateľské rozhrania a používateľský zážitok",
+       "description": "Odovzdanie zadania v Moodle.",
+       "deadline": "2026-12-02T23:59:00+01:00",
+       "deadline_raw": "streda 2. 12. 2026 o 23:59",
+       "deadline_resolved_by": "explicit",
+       "deadline_relative": false,
+       "deliverable": null,
+       "submit_where": null,
+       "points_max": null,
+       "confidence": 1.0,
+       "flags": [],
+       "quote_match": "exact",
+       "evidence": [
+        {
+         "source_id": "src_mail",
+         "source_type": "mail",
+         "url": "http://localhost:8100/mail/#msg-008",
+         "title": "Pripomienka termínu: Zadanie – časť 2: Prototyp používateľského rozhrania",
+         "quote": "Termín odovzdania: streda 2. 12. 2026 o 23:59",
+         "quote_verified": true,
+         "fetched_at": "2026-11-28T16:15:34+01:00"
+        }
+       ]
+      },
+      "checks": {
+       "deadline": true,
+       "course": true
+      }
+     }
+    ],
+    "n_pred": 1
+   },
+   "msg-009": {
+    "expected": 0,
+    "found": 0,
+    "false_positives": [],
+    "matched": [],
+    "n_pred": 0
+   },
+   "msg-010": {
+    "expected": 1,
+    "found": 1,
+    "false_positives": [],
+    "matched": [
+     {
+      "gold": {
+       "kind": [
+        "assignment",
+        "project"
+       ],
+       "course": "ISI",
+       "deadline": "2026-12-06T23:59"
+      },
+      "pred": {
+       "kind": "assignment",
+       "title": "Zadanie 3 – Neurónová sieť",
+       "course_code": "ISI",
+       "course_name": "Inteligentné systémy v informatike",
+       "description": "Odovzdanie zadania",
+       "deadline": "2026-12-06T23:59:00+01:00",
+       "deadline_raw": "6. 12. 2026 o 23:59",
+       "deadline_resolved_by": "explicit",
+       "deadline_relative": false,
+       "deliverable": null,
+       "submit_where": null,
+       "points_max": null,
+       "confidence": 0.95,
+       "flags": [],
+       "quote_match": "exact",
+       "evidence": [
+        {
+         "source_id": "src_mail",
+         "source_type": "mail",
+         "url": "http://localhost:8100/mail/#msg-010",
+         "title": "ISI: Oznamy – konzultácie k zadaniu 3",
+         "quote": "Termín odovzdania zadania je nedeľa 6. 12. 2026 o 23:59, neskoré odovzdania nebudú akceptované.",
+         "quote_verified": true,
+         "fetched_at": "2026-11-28T16:15:34+01:00"
+        }
+       ]
+      },
+      "checks": {
+       "deadline": true,
+       "course": true
+      }
+     }
+    ],
+    "n_pred": 1
+   },
+   "msg-011": {
+    "expected": 0,
+    "found": 0,
+    "false_positives": [],
+    "matched": [],
+    "n_pred": 0
+   },
+   "msg-012": {
+    "expected": 1,
+    "found": 1,
+    "false_positives": [],
+    "matched": [
+     {
+      "gold": {
+       "kind": [
+        "assignment",
+        "project",
+        "other"
+       ],
+       "course": "BProj",
+       "deadline": "2026-12-04T12:00"
+      },
+      "pred": {
+       "kind": "assignment",
+       "title": "priebežná správa",
+       "course_code": "BProj",
+       "course_name": "Bakalársky projekt",
+       "description": "Odovzdajte priebežnú správu cez Moodle.",
+       "deadline": "2026-12-04T12:00:00+01:00",
+       "deadline_raw": "piatok 4. 12. 2026 o 12:00",
+       "deadline_resolved_by": "explicit",
+       "deadline_relative": false,
+       "deliverable": null,
+       "submit_where": null,
+       "points_max": null,
+       "confidence": 0.98,
+       "flags": [],
+       "quote_match": "exact",
+       "evidence": [
+        {
+         "source_id": "src_mail",
+         "source_type": "mail",
+         "url": "http://localhost:8100/mail/#msg-012",
+         "title": "Bakalársky projekt – konzultácia a priebežná správa",
+         "quote": "Najneskôr do piatok 4. 12. 2026 o 12:00 mi prosím odovzdajte priebežnú správu cez Moodle.",
+         "quote_verified": true,
+         "fetched_at": "2026-11-28T16:15:34+01:00"
+        }
+       ]
+      },
+      "checks": {
+       "deadline": true,
+       "course": true
+      }
+     }
+    ],
+    "n_pred": 1
+   },
+   "msg-013": {
+    "expected": 0,
+    "found": 0,
+    "false_positives": [],
+    "matched": [],
+    "n_pred": 0
+   },
+   "msg-014": {
+    "expected": 0,
+    "found": 0,
+    "false_positives": [],
+    "matched": [],
+    "n_pred": 0
+   },
+   "msg-015": {
+    "expected": 0,
+    "found": 0,
+    "false_positives": [],
+    "matched": [],
+    "n_pred": 0
+   },
+   "msg-016": {
+    "expected": 0,
+    "found": 0,
+    "false_positives": [],
+    "matched": [],
+    "n_pred": 0
+   },
+   "msg-017": {
+    "expected": 0,
+    "found": 0,
+    "false_positives": [],
+    "matched": [],
+    "n_pred": 0
+   },
+   "msg-018": {
+    "expected": 0,
+    "found": 0,
+    "false_positives": [],
+    "matched": [],
+    "n_pred": 0
+   },
+   "msg-019": {
+    "expected": 0,
+    "found": 0,
+    "false_positives": [],
+    "matched": [],
+    "n_pred": 0
+   },
+   "msg-020": {
+    "expected": 0,
+    "found": 0,
+    "false_positives": [],
+    "matched": [],
+    "n_pred": 1
+   },
+   "msg-021": {
+    "expected": 0,
+    "found": 0,
+    "false_positives": [],
+    "matched": [],
+    "n_pred": 0
+   },
+   "msg-022": {
+    "expected": 0,
+    "found": 0,
+    "false_positives": [],
+    "matched": [],
+    "n_pred": 0
+   },
+   "msg-023": {
+    "expected": 0,
+    "found": 0,
+    "false_positives": [],
+    "matched": [],
+    "n_pred": 0
+   },
+   "msg-024": {
+    "expected": 0,
+    "found": 0,
+    "false_positives": [],
+    "matched": [],
+    "n_pred": 0
+   },
+   "msg-025": {
+    "expected": 0,
+    "found": 0,
+    "false_positives": [],
+    "matched": [],
+    "n_pred": 0
+   },
+   "msg-026": {
+    "expected": 0,
+    "found": 0,
+    "false_positives": [],
+    "matched": [],
+    "n_pred": 0
+   },
+   "msg-027": {
+    "expected": 1,
+    "found": 1,
+    "false_positives": [],
+    "matched": [
+     {
+      "gold": {
+       "kind": [
+        "assignment"
+       ],
+       "course": "SMART-IoT",
+       "deadline": "2026-12-01T13:00"
+      },
+      "pred": {
+       "kind": "assignment",
+       "title": "Protokol 8 – Node-RED dashboard",
+       "course_code": "SMART-IoT",
+       "course_name": "Internet vecí a chytré zariadenia",
+       "description": "Odovzdanie zadania „Protokol 8 – Node-RED dashboard“",
+       "deadline": "2026-12-01T13:00:00+01:00",
+       "deadline_raw": "utorok 1. 12. 2026 o 13:00",
+       "deadline_resolved_by": "explicit",
+       "deadline_relative": false,
+       "deliverable": null,
+       "submit_where": null,
+       "points_max": null,
+       "confidence": 0.99,
+       "flags": [],
+       "quote_match": "exact",
+       "evidence": [
+        {
+         "source_id": "src_mail",
+         "source_type": "mail",
+         "url": "http://localhost:8100/mail/#msg-027",
+         "title": "Pripomienka termínu: Protokol 8 – Node-RED dashboard",
+         "quote": "Termín odovzdania: utorok 1. 12. 2026 o 13:00",
+         "quote_verified": true,
+         "fetched_at": "2026-11-28T16:15:36+01:00"
+        }
+       ]
+      },
+      "checks": {
+       "deadline": true,
+       "course": true
+      }
+     }
+    ],
+    "n_pred": 1
+   },
+   "msg-028": {
+    "expected": 0,
+    "found": 0,
+    "false_positives": [],
+    "matched": [],
+    "n_pred": 0
+   },
+   "msg-029": {
+    "expected": 1,
+    "found": 1,
+    "false_positives": [],
+    "matched": [
+     {
+      "gold": {
+       "kind": [
+        "assignment",
+        "project",
+        "other"
+       ],
+       "course": "BProj",
+       "deadline": null,
+       "relative": true
+      },
+      "pred": {
+       "kind": "assignment",
+       "title": "Osnova bakalárskej práce",
+       "course_code": null,
+       "course_name": null,
+       "description": "Poslať e-mailom podrobnú osnovu bakalárskej práce (kapitoly a podkapitoly).",
+       "deadline": null,
+       "deadline_raw": "do konca 13. týždňa semestra",
+       "deadline_resolved_by": "none",
+       "deadline_relative": true,
+       "deliverable": null,
+       "submit_where": null,
+       "points_max": null,
+       "confidence": 0.88,
+       "flags": [],
+       "quote_match": "exact",
+       "evidence": [
+        {
+         "source_id": "src_mail",
+         "source_type": "mail",
+         "url": "http://localhost:8100/mail/#msg-029",
+         "title": "Osnova bakalárskej práce",
+         "quote": "na základe dnešnej konzultácie mi prosím pošlite e-mailom podrobnú osnovu bakalárskej práce (kapitoly a podkapitoly) do konca 13. týždňa semestra.",
+         "quote_verified": true,
+         "fetched_at": "2026-11-28T16:15:36+01:00"
+        }
+       ]
+      },
+      "checks": {
+       "deadline": true,
+       "course": false
+      }
+     }
+    ],
+    "n_pred": 1
+   }
+  },
+  "predictions": {
+   "msg-001": [
+    {
+     "kind": "assignment",
+     "title": "Zadanie – časť 2: Prototyp používateľského rozhrania",
+     "course_code": "UX",
+     "course_name": "Používateľské rozhrania a používateľský zážitok",
+     "description": "Odovzdanie zadania – časť 2: Prototyp používateľského rozhrania",
+     "deadline": "2026-12-04T23:59:00+01:00",
+     "deadline_raw": "piatka 4. 12. 23:59",
+     "deadline_resolved_by": "explicit",
+     "deadline_relative": false,
+     "deliverable": null,
+     "submit_where": null,
+     "points_max": null,
+     "confidence": 0.95,
+     "flags": [],
+     "quote_match": "exact",
+     "evidence": [
+      {
+       "source_id": "src_mail",
+       "source_type": "mail",
+       "url": "http://localhost:8100/mail/#msg-001",
+       "title": "UX – posun termínu: Zadanie – časť 2: Prototyp používateľského rozhrania",
+       "quote": "Namiesto pôvodného termínu (streda 2. 12. 2026 o 23:59) môžete túto časť odovzdať až do piatka 4. 12. 23:59.",
+       "quote_verified": true,
+       "fetched_at": "2026-11-28T16:14:32+01:00"
+      }
+     ]
+    }
+   ],
+   "msg-002": [
+    {
+     "kind": "assignment",
+     "title": "Príprava schémy zapojenia senzora DHT22",
+     "course_code": "SMART-IoT",
+     "course_name": "Internet vecí a chytré zariadenia",
+     "description": "Pripraviť a nahrať schému zapojenia senzora DHT22 k doske ESP32 do MS Teams pred ďalším cvičením.",
+     "deadline": null,
+     "deadline_raw": "do budúceho cvičenia",
+     "deadline_resolved_by": "none",
+     "deadline_relative": true,
+     "deliverable": null,
+     "submit_where": null,
+     "points_max": null,
+     "confidence": 0.85,
+     "flags": [],
+     "quote_match": "exact",
+     "evidence": [
+      {
+       "source_id": "src_mail",
+       "source_type": "mail",
+       "url": "http://localhost:8100/mail/#msg-002",
+       "title": "Internet vecí a chytré zariadenia – príprava na budúce cvičenie",
+       "quote": "Do budúceho cvičenia si každý pripraví schému zapojenia senzora DHT22 k doske ESP32 (stačí odfotená schéma z papiera alebo export z Fritzingu) a nahrá ju do úlohy v MS Teams.",
+       "quote_verified": true,
+       "fetched_at": "2026-11-28T16:14:32+01:00"
+      }
+     ]
+    }
+   ],
+   "msg-003": [
+    {
+     "kind": "assignment",
+     "title": "Príprava – schéma zapojenia DHT22",
+     "course_code": "SMART-IoT",
+     "course_name": "Internet vecí a chytré zariadenia",
+     "description": "Príprava – schéma zapojenia DHT22",
+     "deadline": null,
+     "deadline_raw": null,
+     "deadline_resolved_by": "none",
+     "deadline_relative": false,
+     "deliverable": null,
+     "submit_where": null,
+     "points_max": null,
+     "confidence": 0.66,
+     "flags": [
+      "uncertain"
+     ],
+     "quote_match": "exact",
+     "evidence": [
+      {
+       "source_id": "src_mail",
+       "source_type": "mail",
+       "url": "http://localhost:8100/mail/#msg-003",
+       "title": "Nová úloha: Príprava – schéma zapojenia DHT22",
+       "quote": "Termín odovzdania: bez termínu",
+       "quote_verified": true,
+       "fetched_at": "2026-11-28T16:14:32+01:00"
+      }
+     ]
+    }
+   ],
+   "msg-004": [
+    {
+     "kind": "project",
+     "title": "Prezentácia projektov",
+     "course_code": "MSP",
+     "course_name": "Manažment softvérových projektov",
+     "description": "Pripravte si 10‑minútovú prezentáciu stavu projektu (max. 8 slajdov) a ukážku nástroja na riadenie úloh, ktorý tím používa.",
+     "deadline": null,
+     "deadline_raw": "upresním neskôr",
+     "deadline_resolved_by": "none",
+     "deadline_relative": false,
+     "deliverable": null,
+     "submit_where": null,
+     "points_max": null,
+     "confidence": 0.66,
+     "flags": [
+      "uncertain"
+     ],
+     "quote_match": "exact",
+     "evidence": [
+      {
+       "source_id": "src_mail",
+       "source_type": "mail",
+       "url": "http://localhost:8100/mail/#msg-004",
+       "title": "MSP – prezentácie projektov",
+       "quote": "Presný termín prezentácie pre jednotlivé tímy upresním neskôr.",
+       "quote_verified": true,
+       "fetched_at": "2026-11-28T16:14:32+01:00"
+      }
+     ]
+    }
+   ],
+   "msg-005": [
+    {
+     "kind": "assignment",
+     "title": "Bonusové zadanie – Expertný systém",
+     "course_code": "ISI",
+     "course_name": "Inteligentné systémy v informatike",
+     "description": "Navrhnúť malý pravidlový expertný systém (min. 15 pravidiel) na odporúčanie voliteľných predmetov.",
+     "deadline": "2026-12-10T23:59:00+01:00",
+     "deadline_raw": "štvrtok 10. 12. 2026 o 23:59",
+     "deadline_resolved_by": "explicit",
+     "deadline_relative": false,
+     "deliverable": null,
+     "submit_where": null,
+     "points_max": 5.0,
+     "confidence": 0.99,
+     "flags": [],
+     "quote_match": "exact",
+     "evidence": [
+      {
+       "source_id": "src_mail",
+       "source_type": "mail",
+       "url": "http://localhost:8100/mail/#msg-005",
+       "title": "ISI – bonusové zadanie",
+       "quote": "Termín odovzdania: štvrtok 10. 12. 2026 o 23:59",
+       "quote_verified": true,
+       "fetched_at": "2026-11-28T16:14:33+01:00"
+      }
+     ]
+    }
+   ],
+   "msg-006": [
+    {
+     "kind": "exam_registration",
+     "title": "Inteligentné systémy v informatike – registrácia na skúšku",
+     "course_code": "ISI",
+     "course_name": "Inteligentné systémy v informatike",
+     "description": "Registrácia na riadne termíny skúšok",
+     "deadline": null,
+     "deadline_raw": null,
+     "deadline_resolved_by": "none",
+     "deadline_relative": false,
+     "deliverable": null,
+     "submit_where": null,
+     "points_max": null,
+     "confidence": 0.69,
+     "flags": [
+      "uncertain"
+     ],
+     "quote_match": "exact",
+     "evidence": [
+      {
+       "source_id": "src_mail",
+       "source_type": "mail",
+       "url": "http://localhost:8100/mail/#msg-006",
+       "title": "MAIS: Zverejnené termíny skúšok – ZS 2026/2027",
+       "quote": "Inteligentné systémy v informatike – 3 termíny",
+       "quote_verified": true,
+       "fetched_at": "2026-11-28T16:14:33+01:00"
+      }
+     ]
+    },
+    {
+     "kind": "exam_registration",
+     "title": "Manažment softvérových projektov – registrácia na skúšku",
+     "course_code": "MSP",
+     "course_name": "Manažment softvérových projektov",
+     "description": "Registrácia na riadne termíny skúšok",
+     "deadline": null,
+     "deadline_raw": null,
+     "deadline_resolved_by": "none",
+     "deadline_relative": false,
+     "deliverable": null,
+     "submit_where": null,
+     "points_max": null,
+     "confidence": 0.69,
+     "flags": [
+      "uncertain"
+     ],
+     "quote_match": "exact",
+     "evidence": [
+      {
+       "source_id": "src_mail",
+       "source_type": "mail",
+       "url": "http://localhost:8100/mail/#msg-006",
+       "title": "MAIS: Zverejnené termíny skúšok – ZS 2026/2027",
+       "quote": "Manažment softvérových projektov – 2 termíny",
+       "quote_verified": true,
+       "fetched_at": "2026-11-28T16:14:33+01:00"
+      }
+     ]
+    },
+    {
+     "kind": "exam_registration",
+     "title": "Používateľské rozhrania a používateľský zážitok – registrácia na skúšku",
+     "course_code": "UX",
+     "course_name": "Používateľské rozhrania a používateľský zážitok",
+     "description": "Registrácia na riadne termíny skúšok",
+     "deadline": null,
+     "deadline_raw": null,
+     "deadline_resolved_by": "none",
+     "deadline_relative": false,
+     "deliverable": null,
+     "submit_where": null,
+     "points_max": null,
+     "confidence": 0.69,
+     "flags": [
+      "uncertain"
+     ],
+     "quote_match": "exact",
+     "evidence": [
+      {
+       "source_id": "src_mail",
+       "source_type": "mail",
+       "url": "http://localhost:8100/mail/#msg-006",
+       "title": "MAIS: Zverejnené termíny skúšok – ZS 2026/2027",
+       "quote": "Používateľské rozhrania a používateľský zážitok – 3 termíny",
+       "quote_verified": true,
+       "fetched_at": "2026-11-28T16:14:33+01:00"
+      }
+     ]
+    },
+    {
+     "kind": "exam_registration",
+     "title": "Internet vecí a chytré zariadenia – registrácia na skúšku",
+     "course_code": "SMART-IoT",
+     "course_name": "Internet vecí a chytré zariadenia",
+     "description": "Registrácia na riadne termíny skúšok",
+     "deadline": null,
+     "deadline_raw": null,
+     "deadline_resolved_by": "none",
+     "deadline_relative": false,
+     "deliverable": null,
+     "submit_where": null,
+     "points_max": null,
+     "confidence": 0.69,
+     "flags": [
+      "uncertain"
+     ],
+     "quote_match": "exact",
+     "evidence": [
+      {
+       "source_id": "src_mail",
+       "source_type": "mail",
+       "url": "http://localhost:8100/mail/#msg-006",
+       "title": "MAIS: Zverejnené termíny skúšok – ZS 2026/2027",
+       "quote": "Internet vecí a chytré zariadenia – 2 termíny",
+       "quote_verified": true,
+       "fetched_at": "2026-11-28T16:14:33+01:00"
+      }
+     ]
+    }
+   ],
+   "msg-007": [
+    {
+     "kind": "assignment",
+     "title": "odovzdanie 2. časti zadania",
+     "course_code": "UX",
+     "course_name": "Používateľské rozhrania a používateľský zážitok",
+     "description": "Odovzdanie 2. časti zadania.",
+     "deadline": null,
+     "deadline_raw": "piatok 23:59",
+     "deadline_resolved_by": "none",
+     "deadline_relative": false,
+     "deliverable": null,
+     "submit_where": null,
+     "points_max": null,
+     "confidence": 0.66,
+     "flags": [
+      "uncertain"
+     ],
+     "quote_match": "exact",
+     "evidence": [
+      {
+       "source_id": "src_mail",
+       "source_type": "mail",
+       "url": "http://localhost:8100/mail/#msg-007",
+       "title": "doc. Ing. Marek Vzorový, PhD. zverejnil príspevok v tíme Používateľské rozhrania a používateľský zážitok",
+       "quote": "„Kolegovia, odovzdanie 2. časti zadania sa posúva na piatok 23:59, podrobnosti máte v e-maile. Moodle opravím neskôr.“",
+       "quote_verified": true,
+       "fetched_at": "2026-11-28T16:15:33+01:00"
+      }
+     ]
+    }
+   ],
+   "msg-008": [
+    {
+     "kind": "assignment",
+     "title": "Zadanie – časť 2: Prototyp používateľského rozhrania",
+     "course_code": "UX",
+     "course_name": "Používateľské rozhrania a používateľský zážitok",
+     "description": "Odovzdanie zadania v Moodle.",
+     "deadline": "2026-12-02T23:59:00+01:00",
+     "deadline_raw": "streda 2. 12. 2026 o 23:59",
+     "deadline_resolved_by": "explicit",
+     "deadline_relative": false,
+     "deliverable": null,
+     "submit_where": null,
+     "points_max": null,
+     "confidence": 1.0,
+     "flags": [],
+     "quote_match": "exact",
+     "evidence": [
+      {
+       "source_id": "src_mail",
+       "source_type": "mail",
+       "url": "http://localhost:8100/mail/#msg-008",
+       "title": "Pripomienka termínu: Zadanie – časť 2: Prototyp používateľského rozhrania",
+       "quote": "Termín odovzdania: streda 2. 12. 2026 o 23:59",
+       "quote_verified": true,
+       "fetched_at": "2026-11-28T16:15:34+01:00"
+      }
+     ]
+    }
+   ],
+   "msg-009": [],
+   "msg-010": [
+    {
+     "kind": "assignment",
+     "title": "Zadanie 3 – Neurónová sieť",
+     "course_code": "ISI",
+     "course_name": "Inteligentné systémy v informatike",
+     "description": "Odovzdanie zadania",
+     "deadline": "2026-12-06T23:59:00+01:00",
+     "deadline_raw": "6. 12. 2026 o 23:59",
+     "deadline_resolved_by": "explicit",
+     "deadline_relative": false,
+     "deliverable": null,
+     "submit_where": null,
+     "points_max": null,
+     "confidence": 0.95,
+     "flags": [],
+     "quote_match": "exact",
+     "evidence": [
+      {
+       "source_id": "src_mail",
+       "source_type": "mail",
+       "url": "http://localhost:8100/mail/#msg-010",
+       "title": "ISI: Oznamy – konzultácie k zadaniu 3",
+       "quote": "Termín odovzdania zadania je nedeľa 6. 12. 2026 o 23:59, neskoré odovzdania nebudú akceptované.",
+       "quote_verified": true,
+       "fetched_at": "2026-11-28T16:15:34+01:00"
+      }
+     ]
+    }
+   ],
+   "msg-011": [],
+   "msg-012": [
+    {
+     "kind": "assignment",
+     "title": "priebežná správa",
+     "course_code": "BProj",
+     "course_name": "Bakalársky projekt",
+     "description": "Odovzdajte priebežnú správu cez Moodle.",
+     "deadline": "2026-12-04T12:00:00+01:00",
+     "deadline_raw": "piatok 4. 12. 2026 o 12:00",
+     "deadline_resolved_by": "explicit",
+     "deadline_relative": false,
+     "deliverable": null,
+     "submit_where": null,
+     "points_max": null,
+     "confidence": 0.98,
+     "flags": [],
+     "quote_match": "exact",
+     "evidence": [
+      {
+       "source_id": "src_mail",
+       "source_type": "mail",
+       "url": "http://localhost:8100/mail/#msg-012",
+       "title": "Bakalársky projekt – konzultácia a priebežná správa",
+       "quote": "Najneskôr do piatok 4. 12. 2026 o 12:00 mi prosím odovzdajte priebežnú správu cez Moodle.",
+       "quote_verified": true,
+       "fetched_at": "2026-11-28T16:15:34+01:00"
+      }
+     ]
+    }
+   ],
+   "msg-013": [],
+   "msg-014": [],
+   "msg-015": [],
+   "msg-016": [],
+   "msg-017": [],
+   "msg-018": [],
+   "msg-019": [],
+   "msg-020": [
+    {
+     "kind": "assignment",
+     "title": "Prihlášky na Erasmus+ – výberové konanie",
+     "course_code": null,
+     "course_name": null,
+     "description": "Poslať prihlášky, motivačný list a výpis výsledkov z MAIS.",
+     "deadline": "2026-12-18T12:00:00+01:00",
+     "deadline_raw": "18. 12. 2026 12:00",
+     "deadline_resolved_by": "explicit",
+     "deadline_relative": false,
+     "deliverable": null,
+     "submit_where": null,
+     "points_max": null,
+     "confidence": 0.98,
+     "flags": [],
+     "quote_match": "exact",
+     "evidence": [
+      {
+       "source_id": "src_mail",
+       "source_type": "mail",
+       "url": "http://localhost:8100/mail/#msg-020",
+       "title": "Erasmus+ – výberové konanie na letný semester",
+       "quote": "Prihlášky spolu s motivačným listom a výpisom výsledkov z MAIS posielajte do 18. 12. 2026 12:00.",
+       "quote_verified": true,
+       "fetched_at": "2026-11-28T16:15:35+01:00"
+      }
+     ]
+    }
+   ],
+   "msg-021": [],
+   "msg-022": [],
+   "msg-023": [],
+   "msg-024": [],
+   "msg-025": [],
+   "msg-026": [],
+   "msg-027": [
+    {
+     "kind": "assignment",
+     "title": "Protokol 8 – Node-RED dashboard",
+     "course_code": "SMART-IoT",
+     "course_name": "Internet vecí a chytré zariadenia",
+     "description": "Odovzdanie zadania „Protokol 8 – Node-RED dashboard“",
+     "deadline": "2026-12-01T13:00:00+01:00",
+     "deadline_raw": "utorok 1. 12. 2026 o 13:00",
+     "deadline_resolved_by": "explicit",
+     "deadline_relative": false,
+     "deliverable": null,
+     "submit_where": null,
+     "points_max": null,
+     "confidence": 0.99,
+     "flags": [],
+     "quote_match": "exact",
+     "evidence": [
+      {
+       "source_id": "src_mail",
+       "source_type": "mail",
+       "url": "http://localhost:8100/mail/#msg-027",
+       "title": "Pripomienka termínu: Protokol 8 – Node-RED dashboard",
+       "quote": "Termín odovzdania: utorok 1. 12. 2026 o 13:00",
+       "quote_verified": true,
+       "fetched_at": "2026-11-28T16:15:36+01:00"
+      }
+     ]
+    }
+   ],
+   "msg-028": [],
+   "msg-029": [
+    {
+     "kind": "assignment",
+     "title": "Osnova bakalárskej práce",
+     "course_code": null,
+     "course_name": null,
+     "description": "Poslať e-mailom podrobnú osnovu bakalárskej práce (kapitoly a podkapitoly).",
+     "deadline": null,
+     "deadline_raw": "do konca 13. týždňa semestra",
+     "deadline_resolved_by": "none",
+     "deadline_relative": true,
+     "deliverable": null,
+     "submit_where": null,
+     "points_max": null,
+     "confidence": 0.88,
+     "flags": [],
+     "quote_match": "exact",
+     "evidence": [
+      {
+       "source_id": "src_mail",
+       "source_type": "mail",
+       "url": "http://localhost:8100/mail/#msg-029",
+       "title": "Osnova bakalárskej práce",
+       "quote": "na základe dnešnej konzultácie mi prosím pošlite e-mailom podrobnú osnovu bakalárskej práce (kapitoly a podkapitoly) do konca 13. týždňa semestra.",
+       "quote_verified": true,
+       "fetched_at": "2026-11-28T16:15:36+01:00"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

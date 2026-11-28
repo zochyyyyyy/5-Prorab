@@ -1,0 +1,269 @@
+{
+ "_readme": "Frozen snapshot of the simulator mailbox (SIMULATION, synthetic data) rendered with SIM_NOW=2026-11-29T20:00:00 (Sunday evening, base week = semester week 11). Source: simulator/app/seed.json on branch feat/simulator. Gold labels: gold.json.",
+ "sim_now": "2026-11-29T20:00:00+01:00",
+ "base_monday": "2026-11-30",
+ "semester_week": 11,
+ "mails": [
+  {
+   "id": "msg-001",
+   "system": "teacher",
+   "from_name": "doc. Ing. Marek Vzorový, PhD.",
+   "subject": "UX – posun termínu: Zadanie – časť 2: Prototyp používateľského rozhrania",
+   "date": "2026-11-26T16:42:00+01:00",
+   "body": "Dobrý deň,\n\nkvôli plánovanej odstávke školského GitLabu posúvam termín odovzdania zadania „Zadanie – časť 2: Prototyp používateľského rozhrania“. Namiesto pôvodného termínu (streda 2. 12. 2026 o 23:59) môžete túto časť odovzdať až do piatka 4. 12. 23:59.\n\nTermín v Moodle zatiaľ nie je zmenený, opravím ho, keď sa dostanem k počítaču. Platí termín z tohto e-mailu.\n\nS pozdravom\ndoc. Ing. Marek Vzorový, PhD.",
+   "sim_note": "(a) CONFLICT: moves assignment 2302 to Friday 23:59, Moodle still shows Wednesday."
+  },
+  {
+   "id": "msg-002",
+   "system": "teacher",
+   "from_name": "Ing. Lucia Testovacia, PhD.",
+   "subject": "Internet vecí a chytré zariadenia – príprava na budúce cvičenie",
+   "date": "2026-11-24T14:52:00+01:00",
+   "body": "Ahojte,\n\nna dnešnom cvičení sme nestihli zapojiť senzor DHT22. Do budúceho cvičenia si každý pripraví schému zapojenia senzora DHT22 k doske ESP32 (stačí odfotená schéma z papiera alebo export z Fritzingu) a nahrá ju do úlohy v MS Teams.\n\nBez prípravy nebudete môcť na cvičení pokračovať a cvičenie sa vám nezaráta ako absolvované.\n\nIng. Lucia Testovacia, PhD.",
+   "sim_note": "(b) RELATIVE deadline 'do budúceho cvičenia' = next SMART-IoT lab (timetable, Tuesday 13:00 of week 0)."
+  },
+  {
+   "id": "msg-003",
+   "system": "teams",
+   "from_name": "Microsoft Teams",
+   "subject": "Nová úloha: Príprava – schéma zapojenia DHT22",
+   "date": "2026-11-24T14:55:00+01:00",
+   "body": "Ing. Lucia Testovacia, PhD. pridala novú úlohu v tíme „Internet vecí a chytré zariadenia – cvičenia“.\n\nÚloha: Príprava – schéma zapojenia DHT22\nTermín odovzdania: bez termínu\nBody: bez hodnotenia\n\nOtvorte Microsoft Teams a zobrazte úlohu.",
+   "sim_note": "Teams copy of (b) without a due date."
+  },
+  {
+   "id": "msg-004",
+   "system": "teacher",
+   "from_name": "prof. Ing. Ján Fiktívny, CSc.",
+   "subject": "MSP – prezentácie projektov",
+   "date": "2026-11-25T10:05:00+01:00",
+   "body": "Dobrý deň,\n\nprezentácie tímových projektov budú prebiehať na cvičeniach v decembri. Presný termín prezentácie pre jednotlivé tímy upresním neskôr. Pripravte si 10-minútovú prezentáciu stavu projektu (max. 8 slajdov) a ukážku nástroja na riadenie úloh, ktorý tím používa.\n\nOdovzdanie etapy 3 v Moodle platí bez zmeny.\n\nprof. Ing. Ján Fiktívny, CSc.",
+   "sim_note": "(c) AMBIGUOUS: 'termín upresním neskôr'."
+  },
+  {
+   "id": "msg-005",
+   "system": "teacher",
+   "from_name": "Ing. Eva Ukážková, PhD.",
+   "subject": "ISI – bonusové zadanie",
+   "date": "2026-11-27T11:20:00+01:00",
+   "body": "Dobrý deň,\n\npre študentov, ktorým chýbajú body na zápočet, zverejňujem dobrovoľné bonusové zadanie „Bonusové zadanie – Expertný systém“. Úlohou je navrhnúť malý pravidlový expertný systém (min. 15 pravidiel) na odporúčanie voliteľných predmetov.\n\nTermín odovzdania: štvrtok 10. 12. 2026 o 23:59\nMaximum: 5 bodov\n\nZadanie pridám do Moodle v priebehu víkendu, odovzdávať sa bude cez Moodle.\n\nS pozdravom\nIng. Eva Ukážková, PhD.",
+   "sim_note": "(d) NEW assignment announced by mail, NOT yet in Moodle (scenario 'new-assignment' publishes it)."
+  },
+  {
+   "id": "msg-006",
+   "system": "mais",
+   "from_name": "MAIS – študijný systém",
+   "subject": "MAIS: Zverejnené termíny skúšok – ZS 2026/2027",
+   "date": "2026-11-25T18:02:00+01:00",
+   "body": "Vážená študentka, vážený študent,\n\nv systéme MAIS boli zverejnené termíny skúšok pre zimný semester akademického roka 2026/2027. Prihlasovanie na riadne termíny je otvorené od streda 25. 11. 2026 o 18:00.\n\nZverejnené termíny pre vaše zapísané predmety:\n- Inteligentné systémy v informatike – 3 termíny\n- Manažment softvérových projektov – 2 termíny\n- Používateľské rozhrania a používateľský zážitok – 3 termíny\n- Internet vecí a chytré zariadenia – 2 termíny\n\nKapacita termínov je obmedzená. Na skúšku sa môžete prihlásiť najneskôr do uzávierky prihlasovania uvedenej pri termíne.\n\nToto je automaticky generovaná správa, neodpovedajte na ňu.",
+   "sim_note": "(e) MAIS exam terms published."
+  },
+  {
+   "id": "msg-007",
+   "system": "teams",
+   "from_name": "Microsoft Teams",
+   "subject": "doc. Ing. Marek Vzorový, PhD. zverejnil príspevok v tíme Používateľské rozhrania a používateľský zážitok",
+   "date": "2026-11-26T16:50:00+01:00",
+   "body": "doc. Ing. Marek Vzorový, PhD. v kanáli Všeobecné (tím Používateľské rozhrania a používateľský zážitok):\n\n„Kolegovia, odovzdanie 2. časti zadania sa posúva na piatok 23:59, podrobnosti máte v e-maile. Moodle opravím neskôr.“\n\nOdpovedať v Microsoft Teams",
+   "sim_note": "Teams confirmation of conflict (a)."
+  },
+  {
+   "id": "msg-008",
+   "system": "moodle",
+   "from_name": "Moodle TUKE",
+   "subject": "Pripomienka termínu: Zadanie – časť 2: Prototyp používateľského rozhrania",
+   "date": "2026-11-27T08:00:00+01:00",
+   "body": "Dobrý deň, Jana Študentová,\n\nblíži sa termín odovzdania zadania „Zadanie – časť 2: Prototyp používateľského rozhrania“ v kurze Používateľské rozhrania a používateľský zážitok.\n\nTermín odovzdania: streda 2. 12. 2026 o 23:59\nStav odovzdania: Nič nebolo odovzdané\n\nZadanie odovzdáte v Moodle: Kurzy → UX → Zadanie – časť 2: Prototyp používateľského rozhrania.\n\nToto je automatická správa systému Moodle TUKE (SIMULÁCIA).",
+   "sim_note": "Moodle reminder still shows the ORIGINAL (Wednesday) date - part of conflict (a)."
+  },
+  {
+   "id": "msg-009",
+   "system": "moodle",
+   "from_name": "Moodle TUKE",
+   "subject": "Ohodnotené: Zadanie – časť 1: Analýza používateľov a persony",
+   "date": "2026-11-02T10:12:00+01:00",
+   "body": "doc. Ing. Marek Vzorový, PhD. ohodnotil(a) vaše odovzdanie zadania „Zadanie – časť 1: Analýza používateľov a persony“ v kurze Používateľské rozhrania a používateľský zážitok.\n\nHodnotenie: 8,00 / 10,00\n\nSpätnú väzbu nájdete v Moodle pri zadaní.",
+   "sim_note": null
+  },
+  {
+   "id": "msg-010",
+   "system": "moodle",
+   "from_name": "Ing. Eva Ukážková, PhD. (Moodle)",
+   "subject": "ISI: Oznamy – konzultácie k zadaniu 3",
+   "date": "2026-11-23T09:30:00+01:00",
+   "body": "Ing. Eva Ukážková, PhD. pridala príspevok do fóra Oznamy v kurze Inteligentné systémy v informatike:\n\nKonzultácie k zadaniu „Zadanie 3 – Neurónová sieť“ budú v stredu po cvičení (14:40) v miestnosti L9 B5.21. Termín odovzdania zadania je nedeľa 6. 12. 2026 o 23:59, neskoré odovzdania nebudú akceptované.\n\nPripomínam podmienku zápočtu: min. 25 bodov z 50.\n\nPre zobrazenie príspevku prejdite do Moodle.",
+   "sim_note": null
+  },
+  {
+   "id": "msg-011",
+   "system": "teacher",
+   "from_name": "Ing. Eva Ukážková, PhD.",
+   "subject": "ISI – upozornenie na nedostatok bodov",
+   "date": "2026-11-23T12:10:00+01:00",
+   "body": "Dobrý deň, pani Študentová,\n\nevidujem, že ste neodovzdali zadanie „Zadanie 2 – Rozhodovacie stromy“. Spolu s priebežným testom máte zatiaľ 9 bodov z potrebných 25 na zápočet. Na získanie zápočtu teda potrebujete zo zostávajúcich zadaní získať aspoň 16 bodov.\n\nOdporúčam prísť na konzultácie v stredu.\n\nS pozdravom\nIng. Eva Ukážková, PhD.",
+   "sim_note": "Course close to failing: 9 of 25 points, 20 points still available."
+  },
+  {
+   "id": "msg-012",
+   "system": "teacher",
+   "from_name": "Ing. Tomáš Príkladný, PhD.",
+   "subject": "Bakalársky projekt – konzultácia a priebežná správa",
+   "date": "2026-11-23T08:15:00+01:00",
+   "body": "Dobrý deň,\n\nnajbližšia konzultácia bude vo štvrtok 3. 12. o 14:40 v mojej kancelárii PK6 C3.05. Najneskôr do piatok 4. 12. 2026 o 12:00 mi prosím odovzdajte priebežnú správu cez Moodle.\n\nAk sa nemôžete zúčastniť, dajte mi vedieť vopred.\n\nIng. Tomáš Príkladný, PhD.",
+   "sim_note": null
+  },
+  {
+   "id": "msg-013",
+   "system": "faculty",
+   "from_name": "FEI Newsletter",
+   "subject": "FEI Newsletter – novinky z fakulty",
+   "date": "2026-11-20T09:00:00+01:00",
+   "body": "Milí študenti,\n\nprinášame prehľad noviniek:\n• Fakultné laboratórium robotiky má nové otváracie hodiny.\n• Študentská vedecká konferencia: prihlasovanie príspevkov je otvorené.\n• Nová séria prednášok „Ľudia z praxe“ – každý druhý utorok v aule.\n\nCelý newsletter nájdete na webe fakulty.\n\nAk už nechcete dostávať newsletter, odhláste sa v nastaveniach profilu.",
+   "sim_note": "(f) noise"
+  },
+  {
+   "id": "msg-014",
+   "system": "other",
+   "from_name": "Študentská jedáleň",
+   "subject": "Jedálny lístok na týždeň od 30. 11.",
+   "date": "2026-11-27T10:00:00+01:00",
+   "body": "Jedálny lístok – výdajňa Menza 1\n\nPondelok: kapustnica, kuracie prsia na prírodno, ryža\nUtorok: hrachová polievka, bravčový guláš, knedľa\nStreda: brokolicový krém, vyprážaný syr, hranolky\nŠtvrtok: paradajková polievka, sviečková na smotane\nPiatok: fazuľová polievka, rybie filé, zemiakový šalát\n\nDobrú chuť! Ceny pre študentov nájdete na webe jedálne.",
+   "sim_note": "(f) noise – canteen menu"
+  },
+  {
+   "id": "msg-015",
+   "system": "other",
+   "from_name": "Kariérne centrum",
+   "subject": "Pozvánka: Burza IT pracovných príležitostí",
+   "date": "2026-11-25T13:00:00+01:00",
+   "body": "Pozývame vás na Burzu IT pracovných príležitostí, ktorá sa uskutoční 9. 12. 2026 o 10:00 vo foyeri hlavnej budovy. Príďte sa porozprávať s firmami o stážach a brigádach. Registrácia nie je potrebná.\n\nKariérne centrum",
+   "sim_note": "(f) noise – optional event"
+  },
+  {
+   "id": "msg-016",
+   "system": "faculty",
+   "from_name": "Študijné oddelenie FEI",
+   "subject": "Zmena úradných hodín študijného oddelenia",
+   "date": "2026-11-26T09:00:00+01:00",
+   "body": "Oznamujeme študentom, že v týždni od 30. 11. budú úradné hodiny študijného oddelenia skrátené: pondelok a streda 9:00 – 11:00. V piatok bude študijné oddelenie zatvorené.\n\nĎakujeme za pochopenie.",
+   "sim_note": null
+  },
+  {
+   "id": "msg-017",
+   "system": "moodle",
+   "from_name": "Adam Kolega (Moodle)",
+   "subject": "UX: Diskusia – otázka k 2. časti zadania",
+   "date": "2026-11-25T20:15:00+01:00",
+   "body": "Adam Kolega pridal príspevok do fóra Diskusia v kurze Používateľské rozhrania a používateľský zážitok:\n\n„Dobrý deň, musí byť hi-fi prototyp klikateľný vo Figme, alebo stačia exportované obrazovky? Ďakujem.“\n\nPre zobrazenie diskusie prejdite do Moodle.",
+   "sim_note": null
+  },
+  {
+   "id": "msg-018",
+   "system": "mais",
+   "from_name": "MAIS – študijný systém",
+   "subject": "MAIS: Potvrdenie o návšteve školy",
+   "date": "2026-11-10T11:00:00+01:00",
+   "body": "Vaša žiadosť o potvrdenie o návšteve školy bola spracovaná. Potvrdenie si môžete stiahnuť v systéme MAIS v časti Žiadosti → Potvrdenia.\n\nToto je automaticky generovaná správa.",
+   "sim_note": null
+  },
+  {
+   "id": "msg-019",
+   "system": "teams",
+   "from_name": "Microsoft Teams",
+   "subject": "Pozvánka na stretnutie: Konzultácie MSP – etapa 3",
+   "date": "2026-11-24T09:00:00+01:00",
+   "body": "prof. Ing. Ján Fiktívny, CSc. vás pozýva na online stretnutie v Microsoft Teams.\n\nKonzultácie MSP – etapa 3 (nepovinné)\nKedy: streda 2. 12. 2026 o 16:20 – 17:50\nKde: Microsoft Teams, tím Manažment softvérových projektov\n\nPripojiť sa cez Microsoft Teams",
+   "sim_note": null
+  },
+  {
+   "id": "msg-020",
+   "system": "faculty",
+   "from_name": "Referát zahraničných vzťahov FEI",
+   "subject": "Erasmus+ – výberové konanie na letný semester",
+   "date": "2026-11-18T10:30:00+01:00",
+   "body": "Milí študenti,\n\notvárame výberové konanie na študijné pobyty Erasmus+ v letnom semestri. Prihlášky spolu s motivačným listom a výpisom výsledkov z MAIS posielajte do 18. 12. 2026 12:00.\n\nInformačné stretnutie sa uskutoční 1. 12. 2026 o 15:00 v zasadačke dekanátu.",
+   "sim_note": "Optional deadline (not a course obligation)."
+  },
+  {
+   "id": "msg-021",
+   "system": "other",
+   "from_name": "Univerzitná knižnica",
+   "subject": "Upozornenie: blíži sa koniec výpožičnej lehoty",
+   "date": "2026-11-26T07:00:00+01:00",
+   "body": "Vážená čitateľka,\n\nvýpožičná lehota nasledujúcich dokumentov končí 4. 12. 2026:\n• Úvod do strojového učenia (učebnica)\n• Riadenie IT projektov v praxi (skriptá)\n\nVýpožičku môžete predĺžiť online v čitateľskom konte alebo dokumenty vrátiť vo výpožičnom oddelení.",
+   "sim_note": "Non-course personal deadline (library)."
+  },
+  {
+   "id": "msg-022",
+   "system": "moodle",
+   "from_name": "Moodle TUKE",
+   "subject": "Ohodnotené: Protokol 7 – Senzory a MQTT",
+   "date": "2026-11-26T15:00:00+01:00",
+   "body": "Ing. Lucia Testovacia, PhD. ohodnotil(a) vaše odovzdanie zadania „Protokol 7 – Senzory a MQTT“ v kurze Internet vecí a chytré zariadenia.\n\nHodnotenie: 3,00 / 3,00\n\nSpätnú väzbu nájdete v Moodle pri zadaní.",
+   "sim_note": null
+  },
+  {
+   "id": "msg-023",
+   "system": "moodle",
+   "from_name": "Moodle TUKE",
+   "subject": "Ohodnotené: Etapa 1 – Projektový zámer a WBS",
+   "date": "2026-11-13T14:30:00+01:00",
+   "body": "prof. Ing. Ján Fiktívny, CSc. ohodnotil(a) vaše odovzdanie zadania „Etapa 1 – Projektový zámer a WBS“ v kurze Manažment softvérových projektov.\n\nHodnotenie: 12,00 / 15,00\n\nSpätnú väzbu nájdete v Moodle pri zadaní.",
+   "sim_note": null
+  },
+  {
+   "id": "msg-024",
+   "system": "teams",
+   "from_name": "Microsoft Teams",
+   "subject": "Ing. Tomáš Príkladný, PhD. zdieľal(a) súbor: Šablóna záverečnej práce.docx",
+   "date": "2026-11-17T13:20:00+01:00",
+   "body": "Ing. Tomáš Príkladný, PhD. zdieľal(a) súbor v tíme Bakalársky projekt:\n\nŠablóna záverečnej práce.docx\n\nOtvoriť v Microsoft Teams",
+   "sim_note": null
+  },
+  {
+   "id": "msg-025",
+   "system": "faculty",
+   "from_name": "Dekanát FEI",
+   "subject": "Študentská anketa kvality výučby",
+   "date": "2026-11-23T07:30:00+01:00",
+   "body": "Milí študenti,\n\npomôžte nám zlepšiť výučbu a vyplňte anonymnú anketu kvality výučby za zimný semester. Anketa je otvorená do 13. 12. 2026. Vyplnenie trvá približne 10 minút.\n\nĎakujeme,\ndekanát FEI",
+   "sim_note": "Optional (survey)."
+  },
+  {
+   "id": "msg-026",
+   "system": "other",
+   "from_name": "Študentský športový klub",
+   "subject": "Futsalový turnaj fakúlt – hľadáme hráčov",
+   "date": "2026-11-25T19:30:00+01:00",
+   "body": "Ahojte,\n\nv sobotu 12. 12. organizujeme futsalový turnaj fakúlt v telocvični na internátoch. Ak máte záujem hrať za FEI, odpíšte na tento e-mail. Tešíme sa!",
+   "sim_note": "(f) noise – event"
+  },
+  {
+   "id": "msg-027",
+   "system": "moodle",
+   "from_name": "Moodle TUKE",
+   "subject": "Pripomienka termínu: Protokol 8 – Node-RED dashboard",
+   "date": "2026-11-27T09:00:00+01:00",
+   "body": "Dobrý deň, Jana Študentová,\n\nblíži sa termín odovzdania zadania „Protokol 8 – Node-RED dashboard“ v kurze Internet vecí a chytré zariadenia.\n\nTermín odovzdania: utorok 1. 12. 2026 o 13:00\nStav odovzdania: Nič nebolo odovzdané\n\nToto je automatická správa systému Moodle TUKE (SIMULÁCIA).",
+   "sim_note": null
+  },
+  {
+   "id": "msg-028",
+   "system": "teacher",
+   "from_name": "prof. Ing. Ján Fiktívny, CSc.",
+   "subject": "Re: Otázka k harmonogramu",
+   "date": "2026-11-20T11:00:00+01:00",
+   "body": "Dobrý deň,\n\náno, kritickú cestu vyznačte priamo v Ganttovom diagrame. Etapu 2 budem hodnotiť priebežne, výsledky budú v Moodle najneskôr do konca budúceho týždňa.\n\nprof. Ing. Ján Fiktívny, CSc.\n\n> Dobrý deň, máme v harmonograme vyznačiť aj kritickú cestu? Ďakujem, Jana Študentová",
+   "sim_note": null
+  },
+  {
+   "id": "msg-029",
+   "system": "teacher",
+   "from_name": "Ing. Tomáš Príkladný, PhD.",
+   "subject": "Osnova bakalárskej práce",
+   "date": "2026-11-26T18:20:00+01:00",
+   "body": "Dobrý deň, pani Študentová,\n\nna základe dnešnej konzultácie mi prosím pošlite e-mailom podrobnú osnovu bakalárskej práce (kapitoly a podkapitoly) do konca 13. týždňa semestra. Osnovu nebudeme odovzdávať cez Moodle.\n\nS pozdravom\nIng. Tomáš Príkladný, PhD.",
+   "sim_note": "WEEK-NUMBER deadline 'do konca 13. týždňa' (resolve via GET /semester), mail-only."
+  }
+ ]
+}
