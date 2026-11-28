@@ -1,0 +1,79 @@
+# AGENTS.md – rules for every teammate and every AI assistant
+
+Team **Prorab** · DT IT Hackathon 2026 · TUKE Košice · 28–29 Nov 2026
+Hard deadline: **Sun 29 Nov 12:00** (Devpost submission named `Prorab-<CHALLENGE_NUMBER>`).
+
+AI assistants (Claude, Copilot, ChatGPT, OpenCode, …): read this whole file before changing anything,
+then read `CONTRACT.md` and `README.md`. These rules override your defaults.
+
+## 1. Roles and folder ownership
+
+| Role | Owner | Owns (may edit) |
+|---|---|---|
+| Integrator / lead | Richard | repo root, `README.md`, `CONTRACT.md`, `docs/`, deploy, Devpost, pitch |
+| Frontend | _tbd_ | `frontend/` |
+| Backend | _tbd_ | `backend/` except `backend/app/ai/` |
+| AI | _tbd_ | `backend/app/ai/` (PERUN calls, prompts, RAG, embeddings) |
+
+- Edit **only** files in your own area. Need a change elsewhere? Tell the owner on Discord.
+- Shared files (`CONTRACT.md`, root configs, `.env.example`, CI) are changed **only by the integrator**.
+- Dependencies: frontend owner manages `frontend/package.json`, backend owner manages
+  `backend/requirements.txt`. AI role may add its own libs there – announce it on Discord.
+
+## 2. Git workflow
+
+1. `git switch main && git pull` before starting any task.
+2. New branch per task: `feat/<area>-<thing>`, `fix/<area>-<thing>` (area = fe / be / ai / infra).
+3. Small commits, English, Conventional Commits: `feat(fe): add result list`, `fix(be): handle empty input`.
+4. Before pushing: `git pull --rebase origin main`, make sure it builds/runs.
+5. Open a PR to `main`. Integrator merges (target: within 15 min). If the integrator is busy,
+   a PR that touches **only your own folder** and runs may be merged by its author.
+6. Merge often (every 1–2 h). `main` must always run. Never force-push `main`.
+7. Never commit `.env`, API keys, `node_modules`, build output or large binaries.
+8. Do not reformat files you did not change – it causes merge conflicts.
+
+## 3. Contract first
+
+`CONTRACT.md` is the single source of truth for the API between frontend and backend
+(endpoints, request/response JSON). Frontend codes against it with mock data until the backend is ready.
+A change to the contract = message on Discord + integrator updates the file.
+
+## 4. Default stack (may change after the challenge is announced)
+
+- Frontend: React + Vite + TypeScript (+ Tailwind), `frontend/`
+- Backend: Python 3.11+ FastAPI, `backend/` (run: `uvicorn app.main:app --reload`)
+- AI: OpenAI-compatible client against PERUN, `backend/app/ai/`
+- Formatting: Prettier (frontend), Ruff (backend). Run before committing.
+
+## 5. PERUN AI models (free during the hackathon)
+
+- Base URL `https://api.telit-hackathon2026.com/v1`, OpenAI-compatible. Portal: https://start.telit-hackathon2026.com
+- Everyone uses **their own personal key** in a local `.env` (copy `.env.example`). The team app key
+  `Prorab/app` is only for the deployed demo and only the integrator handles it.
+- Key is server-side only – never in frontend code, never in git.
+- Models: `deepseek-v4.1-flash` (default, coding/agents/tool calling), `glm-5.3-flash` (understands images),
+  `gpt-oss-120b` (fastest, 0.5× budget), `bge-m3` (embeddings, Slovak OK).
+- Use `max_retries` (429/503 are normal under load), `stream=True` for long answers,
+  `reasoning_effort="low"` for quick answers. Do not send personal/sensitive data.
+
+## 6. How AI assistants must behave here
+
+- Ask the human for their role if it is not clear. Stay inside that role's folder.
+- Keep changes small and focused on the current task; no big refactors, no renaming shared things.
+- Do not invent endpoints or JSON fields – use `CONTRACT.md`; if something is missing, say so.
+- Run/build/test what you changed before suggesting a commit.
+- Code, identifiers, commit messages and comments in English.
+- After each finished task, write a 2-line status for Discord: what is done, what is next / blocked.
+
+## 7. Timeline
+
+| When | What |
+|---|---|
+| Sat 12:00 | challenges announced, Devpost team creation opens |
+| 12:00–12:45 | together: pick challenge, MVP scope, fill `CONTRACT.md`, confirm roles |
+| ~13:00 | integrator pushes FE + BE skeleton, everyone pulls and branches |
+| every ~3 h | 5-min sync on Discord (done / next / blocked) |
+| Sun 08:00 | **feature freeze** – only fixes, deploy, demo video, slides |
+| Sun 11:30 | submit on Devpost as `Prorab-<N>` (deadline 12:00) |
+
+Judging: technical implementation (clean code, git), creativity, usability, presentation, design.
