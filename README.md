@@ -33,6 +33,9 @@ docker compose up --build
 **Without Docker:** `powershell -ExecutionPolicy Bypass -File .\run.ps1` (Windows) or `./run.sh`
 (macOS/Linux). The app then runs at http://localhost:5173.
 
+Check the whole running stack before a demo: `python scripts/e2e_check.py` (add `--live-change` to
+rehearse the live deadline change). For the pitch use the demo preset at the end of `.env.example`.
+
 Requirements: Python 3.11+, Node.js 22+, or Docker Desktop. LLM calls go to the PERUN supercomputer
 (OpenAI-compatible API, key from the hackathon portal).
 
