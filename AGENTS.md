@@ -11,10 +11,10 @@ then read `CONTRACT.md` and `README.md`. These rules override your defaults.
 
 | Role | Owner | Owns (may edit) |
 |---|---|---|
-| Integrator / lead | Richard | repo root, `README.md`, `CONTRACT.md`, `docs/`, deploy, Devpost, pitch |
-| Frontend | _tbd_ | `frontend/` |
-| Backend | _tbd_ | `backend/` except `backend/app/ai/` |
-| AI | _tbd_ | `backend/app/ai/` (PERUN calls, prompts, RAG, embeddings) |
+| Integrator / lead + simulator | Richard | repo root, `README.md`, `CONTRACT.md`, `docs/`, `simulator/`, deploy, Devpost, pitch |
+| Frontend | Dmytro | `frontend/` |
+| Backend | Vlad | `backend/` except `backend/app/ai/` |
+| AI | Tomáš | `backend/app/ai/` (PERUN extraction, quote check, confidence, eval set) |
 
 - Edit **only** files in your own area. Need a change elsewhere? Tell the owner on Discord.
 - Shared files (`CONTRACT.md`, root configs, `.env.example`, CI) are changed **only by the integrator**.
