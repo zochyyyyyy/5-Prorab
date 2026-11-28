@@ -37,6 +37,10 @@ def _response(status: int, code: str, message: str) -> JSONResponse:
 def _validation_message(exc: RequestValidationError) -> str:
     parts = []
     for err in exc.errors():
+        if err.get("type") == "json_invalid":
+            position = err.get("loc", ("body", "?"))[-1]
+            reason = (err.get("ctx") or {}).get("error") or "syntax error"
+            return f"request body is not valid JSON (character {position}: {reason})"
         loc = ".".join(str(x) for x in err.get("loc", ()) if x not in {"body", "query", "path"})
         parts.append(f"{loc}: {err.get('msg')}" if loc else str(err.get("msg")))
     return "; ".join(parts) or "invalid request"
