@@ -16,7 +16,7 @@ import {
 import { Icon, type IconName } from './Icon'
 import { TaskDialog } from './TaskDialog'
 import { ChangesView, CoursesView, Empty, ReceiptView, RemindersView, SourcesView } from './Views'
-import type { RadarApi, SyncResult, Task, TaskPatch, Workspace } from './types'
+import type { EasySchoolApi, SyncResult, Task, TaskPatch, Workspace } from './types'
 import './styles.css'
 
 type View = 'week' | 'changes' | 'courses' | 'sources' | 'reminders' | 'receipt'
@@ -44,10 +44,10 @@ const navigation: { id: View; name: string; icon: IconName }[] = [
 const messageOf = (err: unknown) =>
   err instanceof Error ? err.message : 'Something went wrong. Please try again.'
 
-export default function RadarApp() {
+export default function EasySchoolApp() {
   const [view, setView] = useState<View>('week')
   const [menu, setMenu] = useState(false)
-  const [api, setApi] = useState<RadarApi | null>(null)
+  const [api, setApi] = useState<EasySchoolApi | null>(null)
   const [connecting, setConnecting] = useState(true)
   const [connection, setConnection] = useState(0)
   const [loadKey, setLoadKey] = useState(0)
@@ -65,6 +65,7 @@ export default function RadarApp() {
   const [course, setCourse] = useState('')
   const [query, setQuery] = useState('')
   const [day, setDay] = useState<string | null>(null)
+  const [allDates, setAllDates] = useState(false)
   const [install, setInstall] = useState<InstallPrompt | null>(null)
   const [calendarNow, setCalendarNow] = useState(() => new Date())
   const [resetConfirm, setResetConfirm] = useState(false)
@@ -246,7 +247,9 @@ export default function RadarApp() {
   const reviewTasks = weekActive.filter(needsReview)
   const confirmed = workspace.tasks.filter((task) => task.status === 'confirmed' && task.deadline)
   const calendarUnsafe = workspace.tasks.some(
-    (task) => task.status === 'confirmed' && (!task.deadline || task.flags.includes('conflict')),
+    (task) =>
+      task.status === 'confirmed' &&
+      (!task.deadline || Boolean(task.conflict) || task.flags.includes('conflict')),
   )
   const unseen = workspace.changes.filter((change) => !change.seen)
   const selected = workspace.tasks.find((task) => task.id === selectedTask)
@@ -254,7 +257,8 @@ export default function RadarApp() {
     () =>
       sortTasks(
         workspace.tasks.filter((task) => {
-          if (!inWeek(task, week) || (course && task.course_code !== course)) return false
+          if ((!allDates && !inWeek(task, week)) || (course && task.course_code !== course))
+            return false
           if (day && (!task.deadline || localDate(task.deadline) !== day)) return false
           if (
             query &&
@@ -269,7 +273,7 @@ export default function RadarApp() {
           return task.status === filter
         }),
       ),
-    [workspace.tasks, week, course, day, query, filter],
+    [workspace.tasks, week, course, day, query, filter, allDates],
   )
   const updateTask = (task: Task) =>
     setWorkspace((current) => ({
@@ -378,7 +382,7 @@ export default function RadarApp() {
     view === 'week' ? errors.tasks : view === 'reminders' ? errors.settings : errors[view]
 
   return (
-    <div className="radar-app">
+    <div className="easyschool-app">
       {menu && (
         <button
           className="r-nav-scrim"
@@ -409,10 +413,10 @@ export default function RadarApp() {
           aria-label="EasySchool home"
         >
           <span className="r-brand-symbol">
-            <Icon name="radar" size={27} />
+            <Icon name="easyschool" size={27} />
           </span>
           <span>
-            radar<span className="r-brand-dot">.</span>
+            EasySchool<span className="r-brand-dot">.</span>
           </span>
         </a>
         <div className="r-workspace-label">
@@ -456,8 +460,8 @@ export default function RadarApp() {
             The final say stays with you.
           </p>
           <div className="r-sidebar-foot">
-            <span className="r-small-radar">
-              <Icon name="radar" size={15} />
+            <span className="r-small-easyschool">
+              <Icon name="easyschool" size={15} />
             </span>
             MADE FOR YOUR SCHOOL WEEK
           </div>
@@ -529,6 +533,11 @@ export default function RadarApp() {
             </div>
           </div>
         )}
+        {demo && api?.connectionNotice && (
+          <p className="r-connection-note" role="status">
+            {api.connectionNotice}
+          </p>
+        )}
         <main className="r-main">
           <div className="r-page-actions">
             <span>
@@ -591,7 +600,7 @@ export default function RadarApp() {
           )}
           {connecting || (loading && !workspace.tasks.length && !sectionError) ? (
             <div className="r-loading" role="status">
-              <Icon name="radar" size={35} className="r-pulse" />
+              <Icon name="easyschool" size={35} className="r-pulse" />
               <h2>Finding your overview</h2>
               <p>Bringing the important things into one place…</p>
               <div className="r-loading-bars">
@@ -708,7 +717,8 @@ export default function RadarApp() {
                       <div className="r-section-heading">
                         <div>
                           <h2 id="coming-up-title">
-                            Coming up<span className="r-count">{weekActive.length}</span>
+                            {allDates ? 'All tasks' : 'Coming up'}
+                            <span className="r-count">{visibleTasks.length}</span>
                           </h2>
                           <p>The important things, in the order they’re due.</p>
                         </div>
@@ -717,6 +727,7 @@ export default function RadarApp() {
                             className="r-icon-button"
                             aria-label="Previous week"
                             onClick={() => {
+                              setAllDates(false)
                               setWeek(addDays(week, -7))
                               setDay(null)
                             }}
@@ -726,6 +737,7 @@ export default function RadarApp() {
                           <button
                             className="r-text-button"
                             onClick={() => {
+                              setAllDates(false)
                               setWeek(weekStart())
                               setDay(null)
                             }}
@@ -736,6 +748,7 @@ export default function RadarApp() {
                             className="r-icon-button"
                             aria-label="Next week"
                             onClick={() => {
+                              setAllDates(false)
                               setWeek(addDays(week, 7))
                               setDay(null)
                             }}
@@ -761,7 +774,10 @@ export default function RadarApp() {
                               aria-label={
                                 dateLabel(value, { weekday: 'long' }) + `, ${count} tasks`
                               }
-                              onClick={() => setDay(day === value ? null : value)}
+                              onClick={() => {
+                                setAllDates(false)
+                                setDay(day === value ? null : value)
+                              }}
                             >
                               <small>
                                 {dateLabel(value, {
@@ -779,6 +795,16 @@ export default function RadarApp() {
                         })}
                       </div>
                       <div className="r-board-filters">
+                        <button
+                          className="r-button r-small"
+                          aria-pressed={allDates}
+                          onClick={() => {
+                            setAllDates(!allDates)
+                            setDay(null)
+                          }}
+                        >
+                          {allDates ? 'Show selected week' : 'All dates'}
+                        </button>
                         <div className="r-segmented">
                           {(['todo', 'review', 'confirmed', 'done'] as const).map((value) => (
                             <button
@@ -1072,6 +1098,8 @@ export default function RadarApp() {
                 <CoursesView
                   courses={workspace.courses}
                   onCourse={(code) => {
+                    setAllDates(true)
+                    setQuery('')
                     setCourse(code)
                     setDay(null)
                     setFilter('todo')
@@ -1125,8 +1153,8 @@ export default function RadarApp() {
           )}
           <footer className="r-app-footer">
             <span>
-              <Icon name="radar" size={16} />
-              radar<span>by team Prorab</span>
+              <Icon name="easyschool" size={16} />
+              EasySchool<span>by team Prorab</span>
             </span>
             <span>
               {demo

@@ -1,1 +1,1 @@
-export { default } from './radar/RadarApp'
+export { default } from './easyschool/EasySchoolApp'

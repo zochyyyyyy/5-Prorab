@@ -8,7 +8,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
     {
-      name: 'radar-production-csp',
+      name: 'easyschool-production-csp',
       apply: 'build',
       transformIndexHtml() {
         return [

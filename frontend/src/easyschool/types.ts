@@ -1,4 +1,4 @@
-// Active Radar types follow CONTRACT.md v2. No frontend secrets or provider calls.
+// Active EasySchool types follow CONTRACT.md v2. No frontend secrets or provider calls.
 export type TaskKind = 'assignment' | 'test' | 'exam' | 'exam_registration' | 'project' | 'other'
 export type TaskStatus = 'proposed' | 'confirmed' | 'dismissed' | 'done'
 export type SourceType = 'course_page' | 'moodle' | 'mais' | 'mail' | 'timetable'
@@ -69,15 +69,15 @@ export interface ExamTerm {
 export interface Course {
   code: string
   name: string
-  credits: number
+  credits: number | null
   url: string
-  points_current: number
-  points_max_so_far: number
-  points_needed: number
-  points_max: number
+  points_current: number | null
+  points_max_so_far: number | null
+  points_needed: number | null
+  points_max: number | null
   pass_rules_text: string
   pass_status: 'on_track' | 'at_risk' | 'failed' | 'passed' | 'unknown'
-  points_still_needed: number
+  points_still_needed: number | null
   open_tasks: number
   next_deadline: string | null
   exam_terms: ExamTerm[]
@@ -128,8 +128,9 @@ export interface Workspace {
   settings: ReminderSettings | null
   receipt: Receipt | null
 }
-export interface RadarApi {
+export interface EasySchoolApi {
   mode: 'live' | 'demo'
+  connectionNotice?: string
   sources(): Promise<Source[]>
   addSource(source: Pick<Source, 'type' | 'name' | 'url'>): Promise<Source>
   deleteSource(id: string): Promise<void>

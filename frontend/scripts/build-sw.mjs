@@ -13,14 +13,14 @@ const urls = [
   '/',
   '/index.html',
   '/manifest.webmanifest',
-  '/radar.svg',
+  '/easyschool.svg',
   ...files.map((name) => '/assets/' + name),
 ]
 const source = `/* Generated from this build. API responses and private data are never cached. */
-const CACHE = 'radar-ui-${version}';
+const CACHE = 'easyschool-ui-${version}';
 const PRECACHE = ${JSON.stringify(urls)};
 self.addEventListener('install', event => { event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(PRECACHE)).then(() => self.skipWaiting())); });
-self.addEventListener('activate', event => { event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('radar-ui-') && key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim())); });
+self.addEventListener('activate', event => { event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith('easyschool-ui-') && key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);

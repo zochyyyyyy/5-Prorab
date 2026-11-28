@@ -32,7 +32,11 @@ export function TaskDialog({
   const [where, setWhere] = useState(task.submit_where)
   const [checked, setChecked] = useState(false)
   const [error, setError] = useState('')
-  const uncertain = task.flags.includes('uncertain') || task.evidence.some((e) => !e.quote_verified)
+  const uncertain =
+    task.confidence < 0.6 ||
+    task.flags.includes('uncertain') ||
+    !task.evidence.length ||
+    task.evidence.some((e) => !e.quote_verified)
   const conflict = Boolean(task.conflict) || task.flags.includes('conflict')
   const sourceName = (id: string) => sources.find((source) => source.id === id)?.name ?? id
   useEffect(() => {

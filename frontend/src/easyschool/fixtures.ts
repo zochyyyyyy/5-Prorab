@@ -121,9 +121,9 @@ export function createFixtures(now = new Date()): Workspace {
       ],
     }),
     task('demo_lab', {
-      course_code: 'OS',
-      course_name: 'Operating Systems',
-      title: 'Lab 8: processes & pipes',
+      course_code: 'SMART-IoT',
+      course_name: 'Internet of Things',
+      title: 'Lab 8: connected sensors',
       description: 'Bring a working implementation and demonstrate it in the next lab.',
       deadline: at(1, '09:00'),
       deadline_raw: 'by the next lab',
@@ -136,18 +136,17 @@ export function createFixtures(now = new Date()): Workspace {
         evidence(
           'src_timetable',
           'Lab schedule (synthetic)',
-          'Operating Systems lab: Tuesday, 09:00–10:30.',
+          'Internet of Things lab: Tuesday, 09:00–10:30.',
           false,
         ),
       ],
     }),
     task('demo_math', {
-      course_code: 'DM',
-      course_name: 'Discrete Mathematics',
+      course_code: 'ISI',
+      course_name: 'Intelligent Systems',
       kind: 'test',
-      title: 'Graphs & trees quiz',
-      description:
-        'A short in-class quiz covering graph traversal, spanning trees, and connectivity.',
+      title: 'Intelligent systems quiz',
+      description: 'A short in-class quiz covering search, inference, and intelligent agents.',
       deadline: at(2, '10:50'),
       deadline_raw: 'Wednesday 10:50',
       points_max: 15,
@@ -156,13 +155,13 @@ export function createFixtures(now = new Date()): Workspace {
         evidence(
           'src_moodle',
           'Week 10 quiz',
-          'The graphs and trees quiz starts on Wednesday at 10:50.',
+          'The intelligent systems quiz starts on Wednesday at 10:50.',
         ),
       ],
     }),
     task('demo_ui', {
       course_code: 'UX',
-      course_name: 'User Experience Design',
+      course_name: 'User Interfaces and User Experience',
       kind: 'project',
       title: 'Usability study reflection',
       description:
@@ -181,7 +180,7 @@ export function createFixtures(now = new Date()): Workspace {
       ],
     }),
     task('demo_exam', {
-      course_code: 'DB',
+      course_code: 'DBS',
       course_name: 'Database Systems',
       kind: 'exam_registration',
       title: 'Register for the January exam',
@@ -202,7 +201,7 @@ export function createFixtures(now = new Date()): Workspace {
       ],
     }),
     task('demo_submitted', {
-      course_code: 'DB',
+      course_code: 'DBS',
       course_name: 'Database Systems',
       title: 'Normalisation worksheet',
       deadline: at(0, '16:00'),
@@ -219,6 +218,29 @@ export function createFixtures(now = new Date()): Workspace {
       ],
     }),
   ]
+  tasks.push(
+    task('demo_project', {
+      course_code: 'BProj',
+      course_name: 'Bachelor Project',
+      kind: 'project',
+      title: 'Review the project milestone',
+      deadline: null,
+      deadline_raw: 'by the next consultation',
+      deadline_resolved_by: 'none',
+      confidence: 0.48,
+      flags: ['uncertain'],
+      points_max: null,
+      description:
+        'The source does not specify a date. Check with your supervisor before confirming.',
+      evidence: [
+        evidence(
+          'src_mail',
+          'Consultation note (synthetic)',
+          'Bring the project milestone to the next consultation.',
+        ),
+      ],
+    }),
+  )
   const courses: Course[] = [
     {
       code: 'KP',
@@ -237,8 +259,8 @@ export function createFixtures(now = new Date()): Workspace {
       exam_terms: [],
     },
     {
-      code: 'OS',
-      name: 'Operating Systems',
+      code: 'SMART-IoT',
+      name: 'Internet of Things',
       credits: 6,
       url: 'https://kurzy.kpi.fei.tuke.sk/',
       points_current: 26,
@@ -253,8 +275,8 @@ export function createFixtures(now = new Date()): Workspace {
       exam_terms: [],
     },
     {
-      code: 'DM',
-      name: 'Discrete Mathematics',
+      code: 'ISI',
+      name: 'Intelligent Systems',
       credits: 5,
       url: '',
       points_current: 32,
@@ -270,7 +292,7 @@ export function createFixtures(now = new Date()): Workspace {
     },
     {
       code: 'UX',
-      name: 'User Experience Design',
+      name: 'User Interfaces and User Experience',
       credits: 4,
       url: '',
       points_current: 17,
@@ -285,7 +307,7 @@ export function createFixtures(now = new Date()): Workspace {
       exam_terms: [],
     },
     {
-      code: 'DB',
+      code: 'DBS',
       name: 'Database Systems',
       credits: 6,
       url: '',
@@ -312,6 +334,33 @@ export function createFixtures(now = new Date()): Workspace {
       ],
     },
   ]
+  for (const [code, name] of [
+    ['MSP', 'Software Project Management'],
+    ['BProj', 'Bachelor Project'],
+  ]) {
+    courses.push({
+      code,
+      name,
+      credits: null,
+      url: '',
+      points_current: null,
+      points_max_so_far: null,
+      points_needed: null,
+      points_max: null,
+      pass_rules_text: 'Requirements have not been verified. Check the course information.',
+      pass_status: 'unknown',
+      points_still_needed: null,
+      open_tasks: tasks.filter((t) => t.course_code === code).length,
+      next_deadline: null,
+      exam_terms: [],
+    })
+  }
+  const coursePages: Record<string, string> = {
+    KP: 'https://kurzy.kpi.fei.tuke.sk/kp/pages/info.html',
+    UX: 'https://kurzy.kpi.fei.tuke.sk/ux/index.html',
+    DBS: 'https://kurzy.kpi.fei.tuke.sk/dbs/index.html',
+  }
+  for (const course of courses) course.url = coursePages[course.code] ?? ''
   return {
     tasks,
     sources,
@@ -362,7 +411,7 @@ export function createFixtures(now = new Date()): Workspace {
     receipt: {
       items: [
         { label: 'Checking five portals manually', value: 23, unit: 'min', kind: 'simulated' },
-        { label: 'One Radar sync and review', value: 1.5, unit: 'min', kind: 'simulated' },
+        { label: 'One EasySchool sync and review', value: 1.5, unit: 'min', kind: 'simulated' },
         { label: 'Sources brought into one place', value: 5, unit: 'sources', kind: 'simulated' },
         {
           label: 'Calendar entries without retyping',

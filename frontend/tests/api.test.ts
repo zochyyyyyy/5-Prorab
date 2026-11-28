@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { connectApi, createLiveApi, RadarError } from '../src/radar/api.ts'
-import { createFixtures } from '../src/radar/fixtures.ts'
+import { connectApi, createLiveApi, EasySchoolError } from '../src/easyschool/api.ts'
+import { createFixtures } from '../src/easyschool/fixtures.ts'
 
 const fixture = createFixtures(new Date('2026-11-28T14:00:00Z'))
 const json = (value: unknown, status = 200) =>
@@ -10,12 +10,51 @@ const json = (value: unknown, status = 200) =>
 test('only the compatible health contract enables live mode', async () => {
   const old = await connectApi({ fetcher: async () => json({ status: 'ok', model: 'old' }) })
   assert.equal(old.mode, 'demo')
+  assert.match(old.connectionNotice!, /school tasks require API/)
   const live = await connectApi({
     fetcher: async () => json({ status: 'ok', version: '0.2.0', model: 'test', simulator: 'ok' }),
   })
   assert.equal(live.mode, 'live')
   const newer = await connectApi({ fetcher: async () => json({ status: 'ok', version: '0.10.0' }) })
   assert.equal(newer.mode, 'live')
+})
+
+test('nullable AI helper output remains reviewable and low confidence is made explicit', async () => {
+  const extracted = {
+    ...fixture.tasks[0],
+    course_code: null,
+    course_name: null,
+    description: null,
+    deliverable: null,
+    submit_where: null,
+    deadline_raw: null,
+    confidence: 0.45,
+    flags: [],
+    conflict: null,
+    reminders: null,
+  }
+  const api = createLiveApi('/api', async () => json({ tasks: [extracted] }))
+  const [task] = await api.tasks()
+  assert.equal(task.course_code, 'UNASSIGNED')
+  assert.equal(task.course_name, 'Course to verify')
+  assert.equal(task.submit_where, '')
+  assert.deepEqual(task.reminders, [])
+  assert.ok(task.flags.includes('uncertain'))
+  assert.equal(task.evidence[0].quote, extracted.evidence[0].quote)
+})
+
+test('conflicts without flags still block export and malformed conflict dates are rejected', async () => {
+  const extracted = { ...fixture.tasks[0], flags: [] }
+  const api = createLiveApi('/api', async () => json(extracted))
+  assert.ok((await api.task('task')).flags.includes('conflict'))
+  extracted.conflict = {
+    field: 'deadline',
+    values: [{ value: 'not a date', source_id: 'src_mail' }],
+  }
+  await assert.rejects(
+    api.task('task'),
+    (error) => error instanceof EasySchoolError && error.code === 'invalid_response',
+  )
 })
 
 test('live failed writes remain failed and never switch to a demo workspace or retry automatically', async () => {
@@ -26,7 +65,7 @@ test('live failed writes remain failed and never switch to a demo workspace or r
   })
   await assert.rejects(
     api.patchTask('demo_rest', { status: 'confirmed' }),
-    (error) => error instanceof RadarError && error.code === 'network_error',
+    (error) => error instanceof EasySchoolError && error.code === 'network_error',
   )
   assert.equal(api.mode, 'live')
   assert.equal(calls, 1)
@@ -54,17 +93,17 @@ test('contract errors are shown and incomplete task data is rejected instead of 
   await assert.rejects(
     failed.sources(),
     (error) =>
-      error instanceof RadarError && error.status === 403 && error.message === 'Source denied',
+      error instanceof EasySchoolError && error.status === 403 && error.message === 'Source denied',
   )
   const wrong = createLiveApi('/api', async () => json({ tasks: [{ id: 'partial' }] }))
   await assert.rejects(
     wrong.tasks(),
-    (error) => error instanceof RadarError && error.code === 'invalid_response',
+    (error) => error instanceof EasySchoolError && error.code === 'invalid_response',
   )
   const empty = createLiveApi('/api', async () => json({ wrong: [] }))
   await assert.rejects(
     empty.tasks(),
-    (error) => error instanceof RadarError && error.code === 'invalid_response',
+    (error) => error instanceof EasySchoolError && error.code === 'invalid_response',
   )
 })
 

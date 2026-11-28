@@ -3,7 +3,7 @@ import type {
   Change,
   Course,
   Health,
-  RadarApi,
+  EasySchoolApi,
   Receipt,
   ReminderSettings,
   Source,
@@ -11,17 +11,17 @@ import type {
   Task,
 } from './types.ts'
 
-export class RadarError extends Error {
+export class EasySchoolError extends Error {
   readonly status: number
   readonly code: string
   constructor(status: number, message: string, code = 'request_failed') {
     super(message)
-    this.name = 'RadarError'
+    this.name = 'EasySchoolError'
     this.status = status
     this.code = code
   }
 }
-export function createLiveApi(base = '/api', fetcher: typeof fetch = fetch): RadarApi {
+export function createLiveApi(base = '/api', fetcher: typeof fetch = fetch): EasySchoolApi {
   base = base.replace(/\/$/, '')
   const request = async <T>(
     path: string,
@@ -38,7 +38,7 @@ export function createLiveApi(base = '/api', fetcher: typeof fetch = fetch): Rad
         signal: AbortSignal.timeout(timeout),
       })
     } catch {
-      throw new RadarError(
+      throw new EasySchoolError(
         0,
         'The connection was interrupted. Refresh the workspace to check whether the change was saved before retrying.',
         'network_error',
@@ -54,13 +54,13 @@ export function createLiveApi(base = '/api', fetcher: typeof fetch = fetch): Rad
       } catch {
         /* Preserve the useful HTTP status for non-JSON responses. */
       }
-      throw new RadarError(response.status, message, code)
+      throw new EasySchoolError(response.status, message, code)
     }
     if (response.status === 204) return undefined as T
     try {
       return (await response.json()) as T
     } catch {
-      throw new RadarError(
+      throw new EasySchoolError(
         response.status,
         'The workspace returned an unreadable response. Please retry.',
         'invalid_response',
@@ -68,7 +68,7 @@ export function createLiveApi(base = '/api', fetcher: typeof fetch = fetch): Rad
     }
   }
   const invalid = () =>
-    new RadarError(
+    new EasySchoolError(
       200,
       'The workspace returned incomplete data. Refresh before making another change.',
       'invalid_response',
@@ -78,7 +78,7 @@ export function createLiveApi(base = '/api', fetcher: typeof fetch = fetch): Rad
       !value ||
       typeof value.id !== 'string' ||
       typeof value.title !== 'string' ||
-      typeof value.course_code !== 'string' ||
+      (value.course_code != null && typeof value.course_code !== 'string') ||
       !['proposed', 'confirmed', 'dismissed', 'done'].includes(value.status) ||
       !Array.isArray(value.flags) ||
       !Array.isArray(value.evidence) ||
@@ -100,7 +100,45 @@ export function createLiveApi(base = '/api', fetcher: typeof fetch = fetch): Rad
       )
     )
       throw invalid()
-    return value
+    const flags = [...value.flags]
+    const courseCode = value.course_code?.trim() || 'UNASSIGNED'
+    const kinds = ['assignment', 'test', 'exam', 'exam_registration', 'project', 'other']
+    const kind = kinds.includes(value.kind) ? value.kind : 'other'
+    if (
+      (courseCode === 'UNASSIGNED' ||
+        kind !== value.kind ||
+        value.confidence < 0.6 ||
+        !value.evidence.length) &&
+      !flags.includes('uncertain')
+    )
+      flags.push('uncertain')
+    if (value.conflict) {
+      if (
+        !Array.isArray(value.conflict.values) ||
+        value.conflict.values.some(
+          (entry) =>
+            !entry ||
+            typeof entry.source_id !== 'string' ||
+            typeof entry.value !== 'string' ||
+            !Number.isFinite(Date.parse(entry.value)),
+        )
+      )
+        throw invalid()
+      if (!flags.includes('conflict')) flags.push('conflict')
+    }
+    return {
+      ...value,
+      course_code: courseCode,
+      course_name: value.course_name || 'Course to verify',
+      description: value.description || '',
+      deadline_raw: value.deadline_raw || '',
+      deliverable: value.deliverable || '',
+      submit_where: value.submit_where || '',
+      points_max: value.points_max ?? null,
+      reminders: Array.isArray(value.reminders) ? value.reminders : [],
+      kind,
+      flags,
+    }
   }
   const list = async <T>(path: string, key: string, check?: (item: T) => T): Promise<T[]> => {
     const result = await request<Record<string, T[]>>(path)
@@ -148,18 +186,23 @@ export function createLiveApi(base = '/api', fetcher: typeof fetch = fetch): Rad
 }
 export async function connectApi(
   options: { base?: string; forceDemo?: boolean; fetcher?: typeof fetch } = {},
-): Promise<RadarApi> {
+): Promise<EasySchoolApi> {
   if (options.forceDemo) return createDemoApi()
   const base = (options.base ?? '/api').replace(/\/$/, '')
   const fetcher = options.fetcher ?? fetch
+  let connectionNotice =
+    'The backend is unreachable. This is the synthetic preview; connect again when the school API is running.'
   try {
     const response = await fetcher(base + '/health', { signal: AbortSignal.timeout(2500) })
     const health = (await response.json()) as Health
     const [major, minor] = (health.version || '').split('.').map(Number)
     if (response.ok && health.status === 'ok' && (major > 0 || (major === 0 && minor >= 2)))
       return createLiveApi(base, fetcher)
+    connectionNotice = response.ok
+      ? `Backend ${health.version || 'version unknown'} is running, but school tasks require API 0.2.0 or newer. This is the synthetic preview.`
+      : `The backend returned HTTP ${response.status}. This is the synthetic preview.`
   } catch {
     /* The clearly labelled preview remains usable before the team's API is ready. */
   }
-  return createDemoApi()
+  return { ...createDemoApi(), connectionNotice }
 }
