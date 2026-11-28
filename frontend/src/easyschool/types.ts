@@ -119,6 +119,7 @@ export interface Health {
   version: string
   model: string
   simulator: string
+  now?: string
 }
 export interface Workspace {
   tasks: Task[]

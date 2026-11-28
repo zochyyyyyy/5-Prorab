@@ -1,3 +1,4 @@
+import { appNow } from './clock.ts'
 import type { Course, Task } from './types.ts'
 
 export const ZONE = 'Europe/Bratislava'
@@ -41,7 +42,7 @@ export function addDays(day: string, amount: number) {
   date.setUTCDate(date.getUTCDate() + amount)
   return date.toISOString().slice(0, 10)
 }
-export function weekStart(now = new Date(), upcomingWeekend = true) {
+export function weekStart(now = appNow(), upcomingWeekend = true) {
   const day = localDate(now)
   const weekday = new Date(`${day}T12:00:00Z`).getUTCDay()
   return addDays(
@@ -168,7 +169,7 @@ const utcIcs = (value: string) =>
     .toISOString()
     .replace(/[-:]/g, '')
     .replace(/\.\d{3}Z$/, 'Z')
-export function demoCalendar(tasks: Task[], now = new Date()) {
+export function demoCalendar(tasks: Task[], now = appNow()) {
   const events = tasks
     .filter(
       (task) => task.status === 'confirmed' && task.deadline && !task.flags.includes('conflict'),

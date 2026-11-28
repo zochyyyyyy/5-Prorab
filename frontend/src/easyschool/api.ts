@@ -1,3 +1,4 @@
+import { syncClock } from './clock.ts'
 import { createDemoApi } from './demo.ts'
 import type {
   Change,
@@ -160,8 +161,16 @@ export function createLiveApi(base = '/api', fetcher: typeof fetch = fetch): Eas
           source_id: sourceId,
         }),
       ),
-    sync: (ids) =>
-      request<SyncResult>('/sync', 'POST', ids?.length ? { source_ids: ids } : {}, 120000),
+    sync: async (ids) => {
+      const result = await request<SyncResult>(
+        '/sync',
+        'POST',
+        ids?.length ? { source_ids: ids } : {},
+        120000,
+      )
+      syncClock(result?.started_at)
+      return result
+    },
     changes: () => list<Change>('/changes', 'changes'),
     markSeen: (ids) => request<void>('/changes/seen', 'POST', { ids }),
     courses: () => list<Course>('/courses', 'courses'),
@@ -196,8 +205,10 @@ export async function connectApi(
     const response = await fetcher(base + '/health', { signal: AbortSignal.timeout(2500) })
     const health = (await response.json()) as Health
     const [major, minor] = (health.version || '').split('.').map(Number)
-    if (response.ok && health.status === 'ok' && (major > 0 || (major === 0 && minor >= 2)))
+    if (response.ok && health.status === 'ok' && (major > 0 || (major === 0 && minor >= 2))) {
+      syncClock(health.now)
       return createLiveApi(base, fetcher)
+    }
     connectionNotice = response.ok
       ? `Backend ${health.version || 'version unknown'} is running, but school tasks require API 0.2.0 or newer. This is the synthetic preview.`
       : `The backend returned HTTP ${response.status}. This is the synthetic preview.`

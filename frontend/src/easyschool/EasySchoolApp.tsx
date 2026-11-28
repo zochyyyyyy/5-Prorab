@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { connectApi } from './api'
+import { appNow } from './clock'
 import { createDemoApi, resetDemoStorage } from './demo'
 import {
   addDays,
@@ -67,7 +68,7 @@ export default function EasySchoolApp() {
   const [day, setDay] = useState<string | null>(null)
   const [allDates, setAllDates] = useState(false)
   const [install, setInstall] = useState<InstallPrompt | null>(null)
-  const [calendarNow, setCalendarNow] = useState(() => new Date())
+  const [calendarNow, setCalendarNow] = useState(() => appNow())
   const [resetConfirm, setResetConfirm] = useState(false)
   const demo = api?.mode === 'demo'
   const busy = connecting || loading || syncing || pending
@@ -86,6 +87,8 @@ export default function EasySchoolApp() {
         setSelectedTask(null)
         setLoading(true)
         setApi(client)
+        setWeek(weekStart())
+        setCalendarNow(appNow())
         setConnecting(false)
         if (connection > 0)
           setToast(
@@ -214,7 +217,7 @@ export default function EasySchoolApp() {
     }
   }, [menu])
   useEffect(() => {
-    const timer = setInterval(() => setCalendarNow(new Date()), 60000)
+    const timer = setInterval(() => setCalendarNow(appNow()), 60000)
     return () => clearInterval(timer)
   }, [])
   const reloadWorkspace = () => {

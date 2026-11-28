@@ -39,7 +39,7 @@ Evidence is rendered as plain React text. Public-source input rejects credential
 parameters and obvious private/local targets; backend SSRF/DNS/redirect validation is still required.
 Production CSP permits same-origin API connections. Server authentication/authorization, security
 headers such as frame-ancestors, rate limits and notification delivery remain backend/deployment duties.
-No real student accounts are connected. The old document-prototype components remain unmounted.
+No real student accounts are connected.
 
 ## Validation
 
