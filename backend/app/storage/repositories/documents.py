@@ -22,6 +22,8 @@ def save(
     links: list[dict],
     relevant: bool,
     depth: int,
+    week: int | None = None,
+    section: str = "",
     etag: str | None,
     last_modified: str | None,
     fetched_at: str,
@@ -29,10 +31,13 @@ def save(
 ) -> None:
     conn.execute(
         "INSERT INTO documents (source_id, url, title, text, content_hash, links, relevant, depth,"
-        " etag, last_modified, fetched_at, checked_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+        " week, section,"
+        " etag, last_modified, fetched_at, checked_at)"
+        " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
         " ON CONFLICT (source_id, url) DO UPDATE SET title = excluded.title, text = excluded.text,"
         " content_hash = excluded.content_hash, links = excluded.links,"
-        " relevant = excluded.relevant, depth = excluded.depth, etag = excluded.etag,"
+        " relevant = excluded.relevant, depth = excluded.depth, week = excluded.week,"
+        " section = excluded.section, etag = excluded.etag,"
         " last_modified = excluded.last_modified, fetched_at = excluded.fetched_at,"
         " checked_at = excluded.checked_at",
         (
@@ -44,6 +49,8 @@ def save(
             dumps(links),
             int(relevant),
             depth,
+            week,
+            section,
             etag,
             last_modified,
             fetched_at,

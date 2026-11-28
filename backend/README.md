@@ -1,7 +1,7 @@
 # Backend (FastAPI)
 
 Reads the student's **real** public course site (MVP: UX, `kurzy.kpi.fei.tuke.sk/ux/`), lets the AI
-pick the relevant pages and extract every submission with a verbatim quote, turns "Termín: pred
+extract every submission from its pages with a verbatim quote, turns "Termín: pred
 začatím 6. cvičenia" into a date from the semester calendar, merges what several pages say about
 the same submission and serves it all as [`../CONTRACT.md`](../CONTRACT.md) v2.
 Swagger UI: http://localhost:8000/docs
@@ -18,7 +18,7 @@ uvicorn app.main:app --reload --port 8000
 
 Copy `../.env.example` to `../.env` (repo root) and put your personal `PERUN_API_KEY` there.
 Without a key everything runs, but pages cannot be turned into tasks (the source reports
-`ai_unavailable`) and link selection falls back to the keyword filter.
+`ai_unavailable`).
 
 **Settings:** every variable, its default and its meaning is listed in
 [`../.env.example`](../.env.example). The code reads them in exactly one place,
@@ -31,10 +31,12 @@ Crawl once by hand and see which pages were kept: `python -m app.scrapers.course
 
 ```
 background crawler (10 s between requests, 304 for unchanged pages)
-  start page -> links with menu section + teaching week -> AI navigator (+ keyword safety net)
-  -> pages stored in SQLite
-POST /api/sync
+  the whole course site except lectures, obligation pages first
+  -> each page stored with its text, links, menu section and teaching week
+POST /api/sync (and after every crawl, and after the time machine moves)
+  lab pages of weeks after "now" are not published yet -> skipped
   pages whose text changed -> app.ai.extract (Tomáš) -> items with quotes
+  -> only actionable items: a date or rule for one, points, or an exam/test
   -> domain.deadlines: week / "pred začatím N. cvičenia" / "do konca N. týždňa" -> datetime
   -> domain.matching: same submission across pages ("2. odovzdávka", "časť 2", "druhej")
   -> domain.merge: one task, all quotes as evidence, conflict if precise statements disagree
@@ -46,6 +48,15 @@ POST /api/sync
   sources stopped listing them in two healthy syncs.
 - The student's own decisions (status, own deadline, resolved conflict, title) survive syncs.
 - Confidence < 0.6 or an unverified quote -> `uncertain`, shown as "verify" in the UI.
+- "do budúceho cvičenia" counts from the week of the page it is on (lab 7 -> lab 8).
+
+## Time machine (demo)
+
+One clock for everything: `app/core/clock.py` = real time + an offset. `PUT /api/clock
+{"week": 6}` (or `{"now": "…"}`) moves the backend **and** the simulator to Monday 08:00 of
+that week, and time keeps running from there; `DELETE /api/clock` goes back to real time.
+The UI takes "today" from `/api/health.now`. Going forward is a normal sync (newly published
+labs show up as new); going back rebuilds the task list. Only with `DEMO_MODE=true`.
 
 ## Layout
 

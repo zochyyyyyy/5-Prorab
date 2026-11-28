@@ -6,7 +6,14 @@ from collections.abc import Iterator
 from contextlib import closing, contextmanager
 from pathlib import Path
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
+# version -> statements that bring a database from the previous version to it
+MIGRATIONS = {
+    2: [
+        "ALTER TABLE documents ADD COLUMN week INTEGER",
+        "ALTER TABLE documents ADD COLUMN section TEXT NOT NULL DEFAULT ''",
+    ],
+}
 SCHEMA = (Path(__file__).with_name("schema.sql")).read_text(encoding="utf-8")
 
 
@@ -30,9 +37,14 @@ def init_db(path: Path) -> None:
             raise RuntimeError(
                 f"database schema {version} is newer than this code ({SCHEMA_VERSION})"
             )
-        if version < SCHEMA_VERSION:
+        if version == 0:  # new database: the schema file is always the latest version
             conn.executescript(SCHEMA)
             conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+            return
+        for target in range(version + 1, SCHEMA_VERSION + 1):
+            for statement in MIGRATIONS[target]:
+                conn.execute(statement)
+            conn.execute(f"PRAGMA user_version = {target}")
 
 
 @contextmanager

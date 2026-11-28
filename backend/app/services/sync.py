@@ -26,6 +26,7 @@ from app.domain.diff import diff_task
 from app.domain.matching import assign_identities
 from app.domain.merge import Candidate, actionable, merge_group
 from app.domain.semester import Semester
+from app.scrapers.course_site.navigation import is_weekly_lab
 from app.services import tasks as task_views
 from app.storage.db import connect, loads, transaction
 from app.storage.repositories import changes as changes_repo
@@ -141,6 +142,23 @@ def _ai_error(exc: Exception) -> str:
     return f"extraction failed: {type(exc).__name__}"
 
 
+def _published(doc: sqlite3.Row, week: int | None) -> bool:
+    """Lab pages appear week by week: with the clock at week N, labs of later weeks are not out
+    yet (this is what makes the time machine show the semester as it was). Other pages, and
+    any page outside the teaching period, always count."""
+    if week is None or doc["week"] is None or not is_weekly_lab(doc["section"], doc["url"]):
+        return True
+    return doc["week"] <= week
+
+
+def _reference_day(doc: sqlite3.Row, semester: Semester) -> date:
+    """The day a page speaks from: "do budúceho cvičenia" on the week-7 lab page means lab 8,
+    whenever the page is read."""
+    if doc["week"] and is_weekly_lab(doc["section"], doc["url"]):
+        return semester.monday(doc["week"])
+    return clock.parse(doc["fetched_at"]).date()
+
+
 def _candidates(
     conn: sqlite3.Connection,
     source: sqlite3.Row,
@@ -156,7 +174,7 @@ def _candidates(
             fresh = False
             continue
         fresh = fresh and ext["content_hash"] == doc["content_hash"]
-        reference = clock.parse(doc["fetched_at"]).date()
+        reference = _reference_day(doc, semester)
         for item in loads(ext["items"], []):
             course = source["course_code"] or item.get("course_code") or ""
             quotes = [e.get("quote") or "" for e in item.get("evidence") or []]
@@ -264,6 +282,7 @@ def _run(
         raise UnknownSource(", ".join(unknown))
 
     semester = Semester.from_profile(settings.semester)
+    week = semester.current_week(started)
     names = _course_names(settings)
     candidates: list[Candidate] = []
     results, synced, healthy = [], set(), set()
@@ -272,7 +291,7 @@ def _run(
         if source["type"] != "course_page":
             results.append({"source_id": source["id"], "status": "ok", "items": 0, "error": None})
             continue
-        docs = documents_repo.relevant(conn, source["id"])
+        docs = [d for d in documents_repo.relevant(conn, source["id"]) if _published(d, week)]
         errors = _extract_changed(conn, source, docs, extractor, names) if docs else []
         cands, fresh = _candidates(conn, source, docs, settings, semester)
         candidates += cands

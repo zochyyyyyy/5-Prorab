@@ -9,7 +9,7 @@ def test_health(client):
     assert r.status_code == 200
     body = r.json()
     assert body["status"] == "ok"
-    assert set(body) == {"status", "version", "model", "simulator"}
+    assert set(body) == {"status", "version", "model", "simulator", "now"}
 
 
 def test_unknown_route_uses_error_format(client):
@@ -44,3 +44,19 @@ def test_transaction_rolls_back(tmp_path):
 def test_database_url_forms():
     assert str(database_path("sqlite:////data/radar.db")).replace("\\", "/") == "/data/radar.db"
     assert database_path("sqlite:///rel.db").name == "rel.db"
+
+
+def test_old_database_is_migrated(tmp_path):
+    path = tmp_path / "v1.db"
+    with closing(connect(path)) as conn:
+        conn.execute(
+            "CREATE TABLE documents (source_id TEXT, url TEXT, title TEXT, text TEXT,"
+            " content_hash TEXT, links TEXT, relevant INTEGER, depth INTEGER, etag TEXT,"
+            " last_modified TEXT, fetched_at TEXT, checked_at TEXT)"
+        )
+        conn.execute("PRAGMA user_version = 1")
+    init_db(path)
+    with closing(connect(path)) as conn:
+        columns = {r[1] for r in conn.execute("PRAGMA table_info(documents)")}
+        assert {"week", "section"} <= columns
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION

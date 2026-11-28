@@ -1,12 +1,10 @@
 from contextlib import closing
-from datetime import date
 
 import httpx
 import pytest
 
-from app.ai.navigate import _validate
 from app.scrapers.course_site import crawl_all
-from app.scrapers.course_site.navigation import choose, keyword_choices
+from app.scrapers.course_site.navigation import is_weekly_lab, priority
 from app.scrapers.web.fetcher import Fetcher
 from app.scrapers.web.html import parse_page
 from app.scrapers.web.scope import in_scope, site_root
@@ -72,41 +70,15 @@ def test_parse_assignment_page_text():
     assert "1. odovzdávka" in page.title
 
 
-def test_keyword_choices_follow_assignments_and_nearby_labs():
+def test_follow_everything_but_lectures_obligations_first():
     page = parse_page(fixture_html("index.html"), INDEX)
-    links = [li for li in page.links if in_scope(li.url, SITE)]
-    chosen = {c.link.url[len(ROOT) :]: c.priority for c in keyword_choices(links, week=11)}
-    assert chosen["assignments/bp-3-html.html"] == 1
-    assert chosen["assignments/bp-1-figjam.html"] == 1, "week badge of an assignment is no filter"
-    assert chosen["labs/09.html"] == 2, "lab inside the week window"
-    assert chosen["labs/12.html"] == 1, "'Odovzdanie finálneho projektu' is an obligation"
-    assert "labs/03.html" not in chosen
-    assert not any(p.startswith("lectures/") for p in chosen)
-
-
-def test_navigator_choice_is_topped_up_by_keywords():
-    page = parse_page(fixture_html("index.html"), INDEX)
-    links = [li for li in page.links if in_scope(li.url, SITE)]
-    lab9 = next(i for i, li in enumerate(links) if li.url.endswith("labs/09.html"))
-
-    def navigator(title, text, listing, course, today, week):
-        assert week == 4 and course == "UX"
-        return {"page_has_obligations": True, "follow": [{"id": lab9, "priority": 1, "why": "x"}]}
-
-    choices, relevant = choose(page, links, "UX", date(2026, 10, 15), 4, navigator)
-    urls = {c.link.url[len(ROOT) :]: c.priority for c in choices}
-    assert urls["labs/09.html"] == 1, "the AI decision wins for links it picked"
-    assert urls["assignments/bp-2-prototyp.html"] == 1, "keyword safety net adds assignments"
-    assert "labs/04.html" not in urls, "maybe-relevant labs follow the AI, not the keywords"
-    assert relevant is True
-
-
-def test_navigator_output_is_validated():
-    raw = {"page_has_obligations": "yes", "follow": [{"id": 1}, {"id": 99}, {"id": "x"}, "bad"]}
-    assert _validate(raw, {0, 1, 2}) == {
-        "page_has_obligations": None,
-        "follow": [{"id": 1, "priority": 2, "why": ""}],
-    }
+    ranks = {li.url[len(ROOT) :]: priority(li) for li in page.links if in_scope(li.url, SITE)}
+    assert ranks["assignments/bp-3-html.html"] == 1
+    assert ranks["labs/12.html"] == 1, "'Odovzdanie finálneho projektu' is an obligation"
+    assert ranks["labs/03.html"] == 2, "every lab is crawled, the week decides later"
+    assert ranks["lectures/09-web.html"] is None
+    assert is_weekly_lab("Cvičenia", ROOT + "labs/03.html")
+    assert not is_weekly_lab("Zadania", ROOT + "assignments/bp.html")
 
 
 def test_fetcher_waits_between_requests_and_sends_validators():
@@ -140,7 +112,7 @@ def crawl(client, settings):
 
     def run():
         fetcher, _ = fetcher_for(site, interval=0)
-        return crawl_all(settings, fetcher=fetcher, navigator=None)
+        return crawl_all(settings, fetcher=fetcher)
 
     return site, run
 
@@ -159,13 +131,15 @@ def test_crawl_ux_site(crawl, settings):
         "labs/09.html",
         "labs/12.html",
     } <= visited
+    assert {f"labs/0{n}.html" for n in range(1, 10)} <= visited, "all published labs"
     assert not any(p.startswith("lectures/") for p in visited)
-    assert "labs/03.html" not in visited
 
     with closing(connect(settings.database_path)) as conn:
-        relevant = {r["url"][len(ROOT) :] for r in documents_repo.relevant(conn, "src_ux")}
+        docs = {r["url"][len(ROOT) :]: r for r in documents_repo.relevant(conn, "src_ux")}
         source = sources_repo.get(conn, "src_ux")
-    assert "assignments/bp-2-prototyp.html" in relevant
+    assert (docs["labs/09.html"]["week"], docs["labs/09.html"]["section"]) == (9, "Cvičenia")
+    assert docs["assignments/bp-2-prototyp.html"]["section"] == "Zadania"
+    assert docs["index.html"]["week"] is None
     assert source["status"] == "ok" and source["last_synced_at"]
 
 

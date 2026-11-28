@@ -1,18 +1,15 @@
 import sqlite3
 
 from app.domain.reminders import default_settings
-from app.storage.db import dumps, loads
+from app.storage.repositories import kv
+
+KEY = "reminders"
 
 
 def get(conn: sqlite3.Connection) -> dict:
-    row = conn.execute("SELECT value FROM settings WHERE key = 'reminders'").fetchone()
-    return loads(row["value"]) if row else default_settings()
+    return kv.get(conn, KEY) or default_settings()
 
 
 def put(conn: sqlite3.Connection, value: dict) -> dict:
-    conn.execute(
-        "INSERT INTO settings (key, value) VALUES ('reminders', ?)"
-        " ON CONFLICT (key) DO UPDATE SET value = excluded.value",
-        (dumps(value),),
-    )
+    kv.put(conn, KEY, value)
     return value

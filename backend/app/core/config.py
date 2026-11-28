@@ -34,6 +34,7 @@ class Settings(BaseSettings):
     school_profile: Path = REPO_ROOT / "config" / "school-tuke-fei.json"
     receipt_file: Path = REPO_ROOT / "config" / "receipt.json"
     app_now: str = ""  # freeze "now" (ISO datetime) for tests and demo rehearsals
+    demo_mode: bool = False  # opt-in: enables the time machine (PUT/DELETE /api/clock)
 
     # what the student follows
     courses_csv: str = Field("UX", alias="COURSES")
@@ -42,7 +43,6 @@ class Settings(BaseSettings):
     # crawling of public course sites
     crawl_enabled: bool = True
     crawl_interval_s: int = 6 * 3600
-    ai_navigation: bool = True
     extra_course_hosts_csv: str = Field("", alias="EXTRA_COURSE_HOSTS")
 
     # PERUN (OpenAI-compatible) models
