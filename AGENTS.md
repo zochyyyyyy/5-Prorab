@@ -11,13 +11,18 @@ then read `CONTRACT.md` and `README.md`. These rules override your defaults.
 
 | Role | Owner | Owns (may edit) |
 |---|---|---|
-| Integrator / lead + simulator | Richard | repo root, `README.md`, `CONTRACT.md`, `docs/`, `simulator/`, deploy, Devpost, pitch |
+| Project lead + integrator + simulator | Richard | repo root, `README.md`, `CONTRACT.md`, `docs/`, `config/`, `simulator/`, CI, Docker, Devpost, pitch |
+| **Senior developer lead (tech lead)** + backend | Vlad | `backend/` except `backend/app/ai/`; technical decisions, code review |
 | Frontend | Dmytro | `frontend/` |
-| Backend | Vlad | `backend/` except `backend/app/ai/` |
 | AI | Tomáš | `backend/app/ai/` (PERUN extraction, quote check, confidence, eval set) |
 
+**Tech lead (Vlad)** decides technical questions (architecture, libraries, data model, code quality
+standards), reviews pull requests and has the final word on whether code is ready to merge.
+**Project lead (Richard)** decides scope and priorities, owns the timeline, demo and Devpost.
+
 - Edit **only** files in your own area. Need a change elsewhere? Tell the owner on Discord.
-- Shared files (`CONTRACT.md`, root configs, `.env.example`, CI) are changed **only by the integrator**.
+- Shared files (`CONTRACT.md`, root configs, `.env.example`, CI) are changed **only by the integrator
+  (Richard)**; any change to `CONTRACT.md` also needs the tech lead's (Vlad's) approval.
 - Dependencies: frontend owner manages `frontend/package.json`, backend owner manages
   `backend/requirements.txt`. AI role may add its own libs there – announce it on Discord.
 
@@ -27,8 +32,10 @@ then read `CONTRACT.md` and `README.md`. These rules override your defaults.
 2. New branch per task: `feat/<area>-<thing>`, `fix/<area>-<thing>` (area = fe / be / ai / infra).
 3. Small commits, English, Conventional Commits: `feat(fe): add result list`, `fix(be): handle empty input`.
 4. Before pushing: `git pull --rebase origin main`, make sure it builds/runs.
-5. Open a PR to `main`. Integrator merges (target: within 15 min). If the integrator is busy,
-   a PR that touches **only your own folder** and runs may be merged by its author.
+5. Open a PR to `main` with a short description (what, why, how to test). **The tech lead (Vlad)
+   reviews and merges** (target: within 15 min); Vlad's own PRs are reviewed by Richard. If the
+   reviewer is busy for more than 15 min, a PR that touches **only your own folder**, passes CI and
+   runs may be merged by its author – say so on Discord.
 6. Merge often (every 1–2 h). `main` must always run. Never force-push `main`.
 7. Never commit `.env`, API keys, `node_modules`, build output or large binaries.
 8. Do not reformat files you did not change – it causes merge conflicts.
@@ -39,7 +46,8 @@ then read `CONTRACT.md` and `README.md`. These rules override your defaults.
 
 `CONTRACT.md` is the single source of truth for the API between frontend and backend
 (endpoints, request/response JSON). Frontend codes against it with mock data until the backend is ready.
-A change to the contract = message on Discord + integrator updates the file.
+A change to the contract = message on Discord + approval by the tech lead (Vlad) + the integrator
+(Richard) updates the file.
 
 ## 4. Default stack (may change after the challenge is announced)
 

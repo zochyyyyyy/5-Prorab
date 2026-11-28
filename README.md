@@ -84,8 +84,8 @@ API between frontend and backend: [CONTRACT.md](CONTRACT.md). Team rules for hum
 
 ## Team
 
-Richard Palocsányi (lead, simulator, integration) · Dmytro Didichenko (frontend) · Vladyslav Teteruk
-(backend) · Tomáš Miženko (AI)
+Richard Palocsányi (project lead, simulator, integration) · Vladyslav Teteruk (senior developer lead,
+backend) · Dmytro Didichenko (frontend) · Tomáš Miženko (AI)
 
 ## Prompt for your AI assistant (team members)
 
