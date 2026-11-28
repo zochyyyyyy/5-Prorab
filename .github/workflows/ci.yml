@@ -50,3 +50,28 @@ jobs:
       - run: npm run build
       - name: Tests
         run: npm test
+
+  docker:
+    name: docker compose (build + smoke test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build all images
+        run: docker compose build
+      - name: Start the stack
+        run: docker compose up -d
+      - name: Smoke test (simulator, backend, frontend + API proxy)
+        run: |
+          for i in $(seq 1 45); do curl -fs http://localhost:8100/health && break; sleep 2; done
+          for i in $(seq 1 45); do curl -fs http://localhost:8000/api/health && break; sleep 2; done
+          curl -fs http://localhost:8100/health
+          curl -fs http://localhost:8000/api/health
+          curl -fs -o /dev/null http://localhost:8080/
+          curl -fs http://localhost:8080/api/health
+          curl -fs "http://localhost:8100/moodle/webservice/rest/server.php?wstoken=demo-moodle-token&wsfunction=core_webservice_get_site_info&moodlewsrestformat=json"
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --tail=80
+      - name: Stop
+        if: always()
+        run: docker compose down -v
