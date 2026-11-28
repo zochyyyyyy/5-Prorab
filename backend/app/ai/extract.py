@@ -45,6 +45,7 @@ _KIND_ALIASES = {
 MAX_TEXT_CHARS = 60_000
 EXTRACT_TIMEOUT_S = 60
 EXTRACT_RETRIES = 2
+SEMESTER_WEEKS = 14
 UNCERTAIN_BELOW = 0.6  # CONTRACT.md: confidence < 0.6 => flag "uncertain" (UI: verify)
 _WEEK_RE = re.compile(r"(\d{1,2})\.\s*t[yý][zž]d|\bweek\s+(\d{1,2})\b", re.IGNORECASE)
 _SUBMISSION_RE = re.compile(r"odovzd|term[ií]n|submission|deadline", re.IGNORECASE)
@@ -198,6 +199,10 @@ def build_items(raw_items: list, text: str, source: dict, reference: date) -> li
 
         deadline_raw = _s(raw.get("deadline_raw"))
         relative = bool(raw.get("deadline_relative")) or is_relative(deadline_raw)
+        bare = re.fullmatch(r"(\d{1,2})\.?", deadline_raw or "")
+        if relative and bare and 1 <= int(bare.group(1)) <= SEMESTER_WEEKS:
+            # schedule tables list the week as a bare number ("5" next to "1. odovzdávka")
+            deadline_raw = f"{int(bare.group(1))}. týždeň"
         deadline = parse_deadline(_s(raw.get("deadline")), reference)
         if deadline is None and deadline_raw and not relative:
             deadline = parse_deadline(deadline_raw, reference)
@@ -352,6 +357,36 @@ def extract(text: str, source: dict, reference: date | None = None) -> list[Item
             raw_items = []
         cache.put(key, raw_items)
     return build_items(raw_items, text, source, reference)
+
+
+def extract_course_page(
+    url: str,
+    course_code: str | None = None,
+    course_name: str | None = None,
+    source_id: str | None = None,
+    courses: list[dict] | None = None,
+    reference: date | None = None,
+) -> list[Item]:
+    """extract() for one REAL public course page: fetch politely, HTML -> text, extract.
+
+    Falls back to the cached/committed snapshot when the page cannot be fetched (then the
+    evidence fetched_at is the snapshot time). Use app.ai.pages.fetch_page() directly if the
+    backend needs the Source status ("ok" / "stale").
+    """
+    from app.ai.pages import fetch_page
+
+    page = fetch_page(url)
+    source = {
+        "id": source_id or f"src_{(course_code or 'page').lower()}",
+        "type": "course_page",
+        "url": url,
+        "title": page.title,
+        "fetched_at": page.fetched_at,
+        "course_code": course_code,
+        "course_name": course_name,
+        "courses": courses,
+    }
+    return extract(page.text, source, reference)
 
 
 def mail_text(message: dict) -> str:
