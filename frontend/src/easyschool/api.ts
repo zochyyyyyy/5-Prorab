@@ -2,6 +2,7 @@ import { syncClock } from './clock.ts'
 import { createDemoApi } from './demo.ts'
 import type {
   Change,
+  ClockStatus,
   Course,
   Health,
   EasySchoolApi,
@@ -177,6 +178,11 @@ export function createLiveApi(base = '/api', fetcher: typeof fetch = fetch): Eas
     reminders: () => request<ReminderSettings>('/settings/reminders'),
     saveReminders: (settings) => request<ReminderSettings>('/settings/reminders', 'PUT', settings),
     receipt: () => request<Receipt>('/receipt'),
+    clock: async () => {
+      const status = await request<ClockStatus>('/clock')
+      syncClock(status?.now)
+      return status
+    },
     notify: () => request<{ sent: boolean }>('/notify/test', 'POST', { channel: 'discord' }),
     calendar: async () => {
       let response: Response

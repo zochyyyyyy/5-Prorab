@@ -16,8 +16,9 @@ import {
 } from './domain'
 import { Icon, type IconName } from './Icon'
 import { TaskDialog } from './TaskDialog'
+import { WeekOverview } from './WeekOverview'
 import { ChangesView, CoursesView, Empty, ReceiptView, RemindersView, SourcesView } from './Views'
-import type { EasySchoolApi, SyncResult, Task, TaskPatch, Workspace } from './types'
+import type { ClockStatus, EasySchoolApi, SyncResult, Task, TaskPatch, Workspace } from './types'
 import './styles.css'
 
 type View = 'week' | 'changes' | 'courses' | 'sources' | 'reminders' | 'receipt'
@@ -69,6 +70,7 @@ export default function EasySchoolApp() {
   const [allDates, setAllDates] = useState(false)
   const [install, setInstall] = useState<InstallPrompt | null>(null)
   const [calendarNow, setCalendarNow] = useState(() => appNow())
+  const [clockStatus, setClockStatus] = useState<ClockStatus | null>(null)
   const [resetConfirm, setResetConfirm] = useState(false)
   const demo = api?.mode === 'demo'
   const busy = connecting || loading || syncing || pending
@@ -87,6 +89,16 @@ export default function EasySchoolApp() {
         setSelectedTask(null)
         setLoading(true)
         setApi(client)
+        setClockStatus(null)
+        client
+          .clock?.()
+          .then((status) => {
+            if (!active) return
+            setClockStatus(status)
+            setWeek(weekStart())
+            setCalendarNow(appNow())
+          })
+          .catch(() => setClockStatus(null))
         setWeek(weekStart())
         setCalendarNow(appNow())
         setConnecting(false)
@@ -247,7 +259,6 @@ export default function EasySchoolApp() {
   }
   const weekTasks = workspace.tasks.filter((task) => inWeek(task, week))
   const weekActive = weekTasks.filter((task) => !['done', 'dismissed'].includes(task.status))
-  const reviewTasks = weekActive.filter(needsReview)
   const confirmed = workspace.tasks.filter((task) => task.status === 'confirmed' && task.deadline)
   const calendarUnsafe = workspace.tasks.some(
     (task) =>
@@ -339,6 +350,10 @@ export default function EasySchoolApp() {
       const result = await api.sync(ids)
       setSyncResult(result)
       reloadWorkspace()
+      api
+        .clock?.()
+        .then(setClockStatus)
+        .catch(() => undefined)
       const failed = result.sources.filter((source) => source.status === 'error').length
       setToast(
         `${demo ? 'Demo sync' : 'Sync'} complete · ${result.new} new, ${result.changed} changed${failed ? ` · ${failed} source needs attention` : ''}.`,
@@ -378,9 +393,7 @@ export default function EasySchoolApp() {
       setPending(false)
     }
   }
-  const nextStep = reviewTasks.find((task) => task.flags.includes('conflict')) ?? reviewTasks[0]
   const today = localDate(calendarNow)
-  const thisWeek = weekStart(calendarNow, false)
   const sectionError =
     view === 'week' ? errors.tasks : view === 'reminders' ? errors.settings : errors[view]
 
@@ -616,105 +629,14 @@ export default function EasySchoolApp() {
             <>
               {view === 'week' && (
                 <>
-                  <section className="r-week-heading">
-                    <div className="r-page-title">
-                      <div className="r-eyebrow">A LITTLE CLARITY FOR THE DAYS AHEAD</div>
-                      <h1>
-                        Your week,
-                        <br />
-                        in a good place<span>.</span>
-                      </h1>
-                      <p>Everything you need to do. Without the five-tab shuffle.</p>
-                      <div className="r-week-label">
-                        <Icon name="calendar" size={15} />
-                        {dateLabel(week, { day: 'numeric', month: 'long' })} –{' '}
-                        {dateLabel(addDays(week, 6), {
-                          day: 'numeric',
-                          month: 'long',
-                          year: 'numeric',
-                        })}
-                        <span>Bratislava time</span>
-                      </div>
-                    </div>
-                    <div className="r-focus-card">
-                      <div className="r-focus-art" aria-hidden="true">
-                        <i />
-                        <i />
-                        <i />
-                        <b />
-                        <span />
-                      </div>
-                      <span className="r-eyebrow">YOUR NEXT SMALL STEP</span>
-                      <h2>
-                        {nextStep?.flags.includes('conflict')
-                          ? 'Two sources.\nOne deadline to settle.'
-                          : nextStep
-                            ? 'A quick look.\nThen one less worry.'
-                            : 'A little breathing room.'}
-                      </h2>
-                      <p>
-                        {nextStep
-                          ? nextStep.flags.includes('conflict')
-                            ? 'The teacher’s message and the portal disagree. Check the quotes before you plan.'
-                            : 'Review the original source and make this task part of your plan.'
-                          : 'No tasks need your review in this week’s overview.'}
-                      </p>
-                      {nextStep ? (
-                        <button onClick={() => openTask(nextStep.id)}>
-                          Review task <Icon name="arrow" size={15} />
-                        </button>
-                      ) : (
-                        <button onClick={() => navigate('sources')}>
-                          Check your sources <Icon name="arrow" size={15} />
-                        </button>
-                      )}
-                    </div>
-                  </section>
-                  <section className="r-stats" aria-label="Weekly task statistics">
-                    <div>
-                      <span className="r-stat-icon r-mint">
-                        <Icon name="grid" />
-                      </span>
-                      <span>
-                        <small>ON YOUR LIST</small>
-                        <strong>
-                          {weekActive.length}
-                          <em>things to do</em>
-                        </strong>
-                      </span>
-                      <i>
-                        {week === thisWeek
-                          ? 'This week'
-                          : week === addDays(thisWeek, 7)
-                            ? 'Next week'
-                            : 'Selected week'}
-                      </i>
-                    </div>
-                    <div>
-                      <span className="r-stat-icon r-sand">
-                        <Icon name="alert" />
-                      </span>
-                      <span>
-                        <small>A QUICK HUMAN CHECK</small>
-                        <strong>
-                          {reviewTasks.length}
-                          <em>to review</em>
-                        </strong>
-                      </span>
-                    </div>
-                    <div>
-                      <span className="r-stat-icon r-lilac">
-                        <Icon name="check" />
-                      </span>
-                      <span>
-                        <small>READY FOR YOUR CALENDAR</small>
-                        <strong>
-                          {weekActive.filter((task) => task.status === 'confirmed').length}
-                          <em>confirmed</em>
-                        </strong>
-                      </span>
-                    </div>
-                  </section>
+                  <WeekOverview
+                    tasks={workspace.tasks}
+                    week={week}
+                    currentWeek={weekStart()}
+                    clock={clockStatus}
+                    now={calendarNow}
+                    onOpen={openTask}
+                  />{' '}
                   <div className="r-overview-layout">
                     <section className="r-board" aria-labelledby="coming-up-title">
                       <div className="r-section-heading">

@@ -10,6 +10,8 @@ import {
   publicCourseUrl,
   needsReview,
   safeUrl,
+  teachingWeekLabel,
+  weekPlan,
   weekStart,
 } from '../src/easyschool/domain.ts'
 import { createFixtures } from '../src/easyschool/fixtures.ts'
@@ -160,4 +162,42 @@ test('demo state persists locally and does not modify exported objects by refere
     (await createDemoApi({ now, storage, delay: 0 }).reminders()).quiet_hours.from,
     '21:00',
   )
+})
+
+test('week plan: due this week, the two weeks after, decisions and overdue', () => {
+  const base = createFixtures(now).tasks[0]
+  const t = (id: string, deadline: string | null, extra: Partial<typeof base> = {}) => ({
+    ...base,
+    id,
+    deadline,
+    status: 'proposed' as const,
+    flags: [] as typeof base.flags,
+    conflict: null,
+    ...extra,
+  })
+  const plan = weekPlan(
+    [
+      t('due', '2026-12-02T09:10:00+01:00'),
+      t('soon', '2026-12-10T23:59:00+01:00'),
+      t('far', '2027-01-20T23:59:00+01:00'),
+      t('nodate', null),
+      t('clash', '2026-12-03T23:59:00+01:00', { flags: ['conflict'] }),
+      t('late', '2026-11-23T00:00:00+01:00'),
+      t('done', '2026-12-01T12:00:00+01:00', { status: 'done' }),
+    ],
+    '2026-11-30',
+  )
+  const ids = (list: { id: string }[]) => list.map((x) => x.id)
+  assert.deepEqual(ids(plan.due), ['due'])
+  assert.deepEqual(ids(plan.coming), ['soon'])
+  assert.deepEqual(ids(plan.decide).sort(), ['clash', 'nodate'])
+  assert.deepEqual(ids(plan.overdue), ['late'])
+})
+
+test('teaching week label follows the backend clock and the shown week', () => {
+  const clock = { planning_week: 11, weeks: 13 }
+  assert.equal(teachingWeekLabel(clock, '2026-11-30', '2026-11-30'), 'Teaching week 11 of 13')
+  assert.equal(teachingWeekLabel(clock, '2026-12-07', '2026-11-30'), 'Teaching week 12 of 13')
+  assert.equal(teachingWeekLabel(clock, '2026-12-21', '2026-11-30'), 'Exam period')
+  assert.equal(teachingWeekLabel(null, '2026-11-30', '2026-11-30'), null)
 })
