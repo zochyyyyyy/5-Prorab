@@ -140,6 +140,19 @@ def test_exercises_and_submission_in_same_week_are_merged():
     assert len(first.evidence) == 3 and all(e["quote_verified"] for e in first.evidence)
 
 
+def test_bare_week_number_from_schedule_table():
+    text = "5\n1. odovzdávka - Výskum, návrh a papierový prototyp"
+    raw = [
+        {"kind": "assignment", "title": "1. odovzdávka", "deadline_raw": "5",
+         "deadline_relative": True, "quote": "1. odovzdávka - Výskum, návrh a papierový prototyp"},
+        {"kind": "assignment", "title": "Iné", "deadline_raw": "5", "deadline_relative": False,
+         "quote": "1. odovzdávka - Výskum, návrh a papierový prototyp"},
+    ]  # fmt: skip
+    week, plain = extract_mod.build_items(raw, text, SOURCE, REF)
+    assert week.deadline_raw == "5. týždeň" and week.deadline_relative
+    assert plain.deadline_raw == "5"  # not marked relative by the model -> left as is
+
+
 def test_items_without_deadline_are_not_merged():
     raw = [
         {"kind": "assignment", "title": "Úloha 1 - Návrh hry", "quote": "Úloha 1 - Návrh hry"},
