@@ -1,6 +1,6 @@
 # API contract v2 – frontend ⇄ backend
 
-Product **Radar** (Challenge 5): one place for everything a TUKE student has to do for school.
+Product **EasySchool** (Challenge 5): one place for everything a TUKE student has to do for school.
 Owner: integrator (Richard). Change only via Discord + integrator. Frontend codes against this file with
 mock data until the backend is ready; the backend must return exactly these shapes.
 
@@ -172,7 +172,7 @@ A failing source never fails the whole sync: it is reported with `status: "error
 {
   "items": [
     { "label": "Manual check of all portals", "value": 23, "unit": "min", "kind": "measured" },
-    { "label": "Radar sync + review",          "value": 1.5, "unit": "min", "kind": "measured" },
+    { "label": "EasySchool sync + review",          "value": 1.5, "unit": "min", "kind": "measured" },
     { "label": "Sources checked automatically", "value": 9, "unit": "sources", "kind": "measured" },
     { "label": "Re-typing into calendar avoided", "value": 14, "unit": "entries", "kind": "simulated" }
   ]

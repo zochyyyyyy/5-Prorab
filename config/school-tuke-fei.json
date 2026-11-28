@@ -1,5 +1,5 @@
 {
-  "_comment": "School profile = the only school-specific part of Radar. Another school = another profile + connectors. All values below are REAL public data, verified on 2026-11-28; sources listed per field.",
+  "_comment": "School profile = the only school-specific part of EasySchool. Another school = another profile + connectors. All values below are REAL public data, verified on 2026-11-28; sources listed per field.",
   "school": "TUKE – Fakulta elektrotechniky a informatiky",
   "department": "Katedra počítačov a informatiky (KPI)",
   "timezone": "Europe/Bratislava",
@@ -36,7 +36,7 @@
     { "code": "DBS", "name": "Databázové systémy", "page": "https://kurzy.kpi.fei.tuke.sk/dbs/index.html" }
   ],
   "fetch_policy": {
-    "user_agent": "RadarHackathonBot/0.1 (DT IT Hackathon 2026, team Prorab)",
+    "user_agent": "EasySchoolHackathonBot/0.1 (DT IT Hackathon 2026, team Prorab)",
     "min_seconds_between_requests_same_host": 10,
     "cache_snapshots": true,
     "note": "kpi.fei.tuke.sk robots.txt sets Crawl-delay: 10; kurzy.kpi.fei.tuke.sk has no robots.txt – we apply the same delay."
