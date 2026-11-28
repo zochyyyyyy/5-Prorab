@@ -16,7 +16,9 @@ import sys
 from datetime import date
 
 from app.ai import pages
+from app.ai.client import AIUnavailable
 from app.ai.extract import Item, extract
+from app.ai.pass_rules import extract_pass_rules
 
 
 def refresh_course_pages(
@@ -24,18 +26,26 @@ def refresh_course_pages(
     courses: list[dict] | None = None,
     reference: date | None = None,
     max_age_s: float = 900,
+    with_pass_rules: bool = True,
 ) -> list[dict]:
     """entries: [{"code", "name", "url", "id"?}] – default: all pages in the school profile.
 
     Returns one dict per page: url, course_code, source_id, status ("ok" | "stale" | "error"),
-    changed, first_seen, fetched, added_lines, removed_lines, fetched_at, error, items (Item).
+    changed, first_seen, fetched, added_lines, removed_lines, fetched_at, error, items (Item),
+    pass_rules (PassRules | None – credit rules for Course.points_needed / points_max).
     A failing page never stops the others (CONTRACT.md: a failing source never fails the sync).
     """
     results = []
     for entry in entries if entries is not None else pages.profile_course_pages():
         url, code = entry["url"], entry.get("code")
         source_id = entry.get("id") or f"src_{(code or 'page').lower()}"
-        result = {"url": url, "course_code": code, "source_id": source_id, "items": []}
+        result = {
+            "url": url,
+            "course_code": code,
+            "source_id": source_id,
+            "items": [],
+            "pass_rules": None,
+        }
         try:
             check = pages.check_page(url, max_age_s=max_age_s)
         except Exception as exc:  # offline and no stored copy
@@ -57,19 +67,25 @@ def refresh_course_pages(
             "course_name": entry.get("name"),
             "courses": courses,
         }
-        items: list[Item] = extract(page.text, source, reference)
+        status, error = page.status, page.error
+        try:
+            items: list[Item] = extract(page.text, source, reference)
+        except AIUnavailable as exc:  # PERUN down: page text is fine, extraction is not
+            items, status, error = [], "error", str(exc)
+        rules = extract_pass_rules(page.text, code) if with_pass_rules else None  # regex fallback
         results.append(
             result
             | {
-                "status": page.status,
+                "status": status,
                 "changed": check.changed,
                 "first_seen": check.first_seen,
                 "fetched": check.fetched,
                 "added_lines": check.added_lines,
                 "removed_lines": check.removed_lines,
                 "fetched_at": page.fetched_at,
-                "error": page.error,
+                "error": error,
                 "items": items,
+                "pass_rules": rules,
             }
         )
     return results
@@ -94,6 +110,10 @@ def main() -> int:
         for it in r["items"]:
             when = it.deadline or it.deadline_raw or "?"
             out.write(f"        [{it.kind}] {it.title[:60]} @ {when}\n".encode())
+        if r["pass_rules"]:
+            pr = r["pass_rules"]
+            rule = f"{pr.points_needed}/{pr.points_max} {pr.flags or ''} {pr.pass_rules_text}"
+            out.write(f"        pass: {rule[:110]}\n".encode())
         if r["error"]:
             out.write(f"        error: {r['error']}\n".encode())
     return 0

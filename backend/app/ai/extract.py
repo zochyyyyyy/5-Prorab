@@ -14,11 +14,18 @@ timetable (deadline_relative=True, deadline_resolved_by="none" -> "timetable").
 import json
 import logging
 import re
+import time
 from dataclasses import asdict, dataclass, field
 from datetime import date, datetime
 
 from app.ai import cache, prompts
-from app.ai.client import get_client, get_extract_effort, get_extract_model
+from app.ai.client import (
+    AIUnavailable,
+    get_client,
+    get_extract_effort,
+    get_extract_model,
+    get_fallback_model,
+)
 from app.ai.deadlines import TZ, is_relative, parse_deadline
 from app.ai.jsonparse import parse_json_object
 from app.ai.quotes import normalize, verify_quote
@@ -45,6 +52,10 @@ _KIND_ALIASES = {
 MAX_TEXT_CHARS = 60_000
 EXTRACT_TIMEOUT_S = 60
 EXTRACT_RETRIES = 2
+# after every model failed, skip PERUN for this long so a sync with many sources fails fast
+PERUN_COOLDOWN_S = 60.0
+_down_until = 0.0
+_down_reason = ""
 SEMESTER_WEEKS = 14
 UNCERTAIN_BELOW = 0.6  # CONTRACT.md: confidence < 0.6 => flag "uncertain" (UI: verify)
 _WEEK_RE = re.compile(r"(\d{1,2})\.\s*t[yý][zž]d|\bweek\s+(\d{1,2})\b", re.IGNORECASE)
@@ -70,6 +81,8 @@ class Item:
     flags: list[str] = field(default_factory=list)  # "uncertain" only; backend adds the rest
     quote_match: str = "missing"  # exact | normalized | partial | missing (debug / eval)
     evidence: list[dict] = field(default_factory=list)  # CONTRACT.md Evidence objects
+    # when the source itself was written (mail date); relative deadlines count from here
+    source_date: str | None = None
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -109,13 +122,23 @@ def _courses_block(courses: list[dict] | None) -> str:
     return "\n".join(f"{c['code']} = {c.get('name') or ''}".rstrip() for c in courses)
 
 
+def _stems(text: str) -> set[str]:
+    """First 6 letters of each word with 6+ letters (Slovak inflection: bakalársky/bakalárskej)."""
+    return {w[:6] for w in re.findall(r"[a-z]{6,}", normalize(text))}
+
+
 def resolve_course(
-    code: str | None, name: str | None, text: str, courses: list[dict] | None
+    code: str | None,
+    name: str | None,
+    text: str,
+    courses: list[dict] | None,
+    title: str | None = None,
 ) -> tuple[str | None, str | None]:
     """Map the model's course guess (or the text itself) to one of the student's known courses.
 
     Deterministic, so a course is never invented: model code -> model name -> code inside the
-    model's strings -> the only course the source text mentions. Unknown courses stay as given.
+    model's strings -> the only course the source text mentions -> the only course whose name
+    shares a word stem with the item title. Unknown courses stay as given.
     """
     if not courses:
         return code, name
@@ -145,12 +168,60 @@ def resolve_course(
     ]
     if len(mentioned) == 1:
         return pick(mentioned[0])
+    title_stems = _stems(title or "")
+    by_stem = [c for c in courses if title_stems & _stems(c.get("name") or "")]
+    if len(by_stem) == 1:
+        return pick(by_stem[0])
     return code, name
 
 
-def _call_model(text: str, source: dict, reference: date) -> str:
-    # short timeout + few retries: one slow source must not stall the whole sync
+def _complete_with(client, model: str, messages: list[dict]) -> str:
+    """One JSON-mode completion; optional params a model rejects are dropped and retried."""
+    kwargs = {"model": model, "messages": messages, "temperature": 0.1}
+    optional = {"response_format": {"type": "json_object"}}
+    effort = get_extract_effort()
+    if effort:
+        optional["reasoning_effort"] = effort
+    while True:
+        try:
+            resp = client.chat.completions.create(**kwargs, **optional)
+            return resp.choices[0].message.content or ""
+        except Exception as exc:
+            rejected = next((name for name in optional if name in str(exc)), None)
+            if rejected is None:
+                raise
+            log.warning("%s rejected by %s, retrying without it", rejected, model)
+            optional.pop(rejected)
+
+
+def complete_json(messages: list[dict]) -> str:
+    """JSON-mode chat completion with the extraction model, then the fallback model.
+
+    Short timeout + few retries per model: one slow source must not stall a sync. Raises
+    AIConfigError when PERUN is not configured and AIUnavailable when no model answered –
+    callers report that as an error of the one source, never of the whole sync.
+    """
+    global _down_until, _down_reason
     client = get_client().with_options(timeout=EXTRACT_TIMEOUT_S, max_retries=EXTRACT_RETRIES)
+    if time.monotonic() < _down_until:  # PERUN just failed: fail fast instead of ~30 s/source
+        raise AIUnavailable(f"PERUN unavailable (cooling down after: {_down_reason})")
+    models = [get_extract_model()]
+    fallback = get_fallback_model()
+    if fallback and fallback not in models:
+        models.append(fallback)
+    last: Exception | None = None
+    for model in models:
+        try:
+            return _complete_with(client, model, messages)
+        except Exception as exc:  # 429 / 503 / timeout / connection
+            log.warning("PERUN model %s failed: %s: %s", model, type(exc).__name__, exc)
+            last = exc
+    _down_until = time.monotonic() + PERUN_COOLDOWN_S
+    _down_reason = f"{type(last).__name__}: {last}"
+    raise AIUnavailable(f"PERUN unavailable ({', '.join(models)}): {last}") from last
+
+
+def _call_model(text: str, source: dict, reference: date) -> str:
     messages = [
         {"role": "system", "content": prompts.EXTRACT_SYSTEM},
         {
@@ -164,22 +235,7 @@ def _call_model(text: str, source: dict, reference: date) -> str:
             ),
         },
     ]
-    kwargs = {"model": get_extract_model(), "messages": messages, "temperature": 0.1}
-    optional = {"response_format": {"type": "json_object"}}
-    effort = get_extract_effort()
-    if effort:
-        optional["reasoning_effort"] = effort
-    while True:
-        try:
-            resp = client.chat.completions.create(**kwargs, **optional)
-            break
-        except Exception as exc:  # a model may reject an optional param -> drop it and retry
-            rejected = next((name for name in optional if name in str(exc)), None)
-            if rejected is None:
-                raise
-            log.warning("%s rejected by %s, retrying without it", rejected, kwargs["model"])
-            optional.pop(rejected)
-    return resp.choices[0].message.content or ""
+    return complete_json(messages)
 
 
 def build_items(raw_items: list, text: str, source: dict, reference: date) -> list[Item]:
@@ -223,7 +279,14 @@ def build_items(raw_items: list, text: str, source: dict, reference: date) -> li
             _s(raw.get("course_name")) or source.get("course_name"),
             text,
             source.get("courses"),
+            title=title,
         )
+        known = {c["code"].lower() for c in source.get("courses") or []}
+        if known and (course_code or "").lower() not in known:
+            if kind == "other":
+                continue  # not about any of the student's courses (library, survey…)
+            if "uncertain" not in flags:
+                flags.append("uncertain")  # e.g. Erasmus: let the student decide
 
         key = (kind, title.lower(), deadline)
         if key in seen:
@@ -247,6 +310,7 @@ def build_items(raw_items: list, text: str, source: dict, reference: date) -> li
                 confidence=confidence,
                 flags=flags,
                 quote_match=check.match,
+                source_date=source.get("published_at"),
                 evidence=[
                     {
                         "source_id": source.get("id"),
@@ -419,6 +483,30 @@ def extract_mail(
         "url": url,
         "title": message.get("subject"),
         "fetched_at": datetime.now(TZ).isoformat(timespec="seconds"),
+        "published_at": message.get("date"),
         "courses": courses,
     }
     return extract(mail_text(message), source, reference)
+
+
+def extract_mails(
+    messages: list[dict],
+    reference: date | None = None,
+    source_id: str = "src_mail",
+    mail_base_url: str | None = None,
+    courses: list[dict] | None = None,
+) -> dict:
+    """extract_mail() for a whole mailbox that never fails the sync because of PERUN.
+
+    Returns {"items": [Item], "errors": [{"id", "error"}]}: a mail whose extraction failed
+    (PERUN down for every model) is reported in errors and skipped; the others still count.
+    AIConfigError (no key) is raised – that is a setup problem, not a per-mail error.
+    """
+    items: list[Item] = []
+    errors: list[dict] = []
+    for message in messages:
+        try:
+            items += extract_mail(message, reference, source_id, mail_base_url, courses)
+        except AIUnavailable as exc:
+            errors.append({"id": message.get("id"), "error": str(exc)})
+    return {"items": items, "errors": errors}

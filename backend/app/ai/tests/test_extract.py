@@ -180,6 +180,20 @@ def test_resolve_course_variants():
     assert r(None, None, both, COURSES) == (None, None)  # ambiguous -> no guess
     assert r("ZAP", "Programovanie", "ZAP", COURSES) == ("ZAP", "Programovanie")  # unknown stays
     assert r("UX", None, "", None) == ("UX", None)  # no course list -> unchanged
+    bproj = COURSES + [{"code": "BProj", "name": "Bakalársky projekt"}]
+    assert r(None, None, "osnova", bproj, title="Osnova bakalárskej práce")[0] == "BProj"
+    assert r(None, None, "x", bproj, title="Úloha")[0] is None  # no shared stem -> no guess
+
+
+def test_other_items_outside_student_courses_are_dropped():
+    text = "Prihlášky na Erasmus+ posielajte do 18. 12. 2026 12:00."
+    raw = [{"kind": "other", "title": "Erasmus+", "deadline": "2026-12-18T12:00", "quote": text}]
+    with_courses = SOURCE | {"courses": COURSES}
+    assert extract_mod.build_items(raw, text, with_courses, REF) == []
+    assert len(extract_mod.build_items(raw, text, SOURCE, REF)) == 1  # no course list: kept
+    as_assignment = [raw[0] | {"kind": "assignment"}]
+    (item,) = extract_mod.build_items(as_assignment, text, with_courses, REF)
+    assert item.course_code is None and item.flags == ["uncertain"]  # kept, student decides
 
 
 def test_unknown_deadline_is_uncertain_even_with_high_confidence():

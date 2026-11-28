@@ -18,10 +18,16 @@ DEFAULT_BASE_URL = "https://api.telit-hackathon2026.com/v1"
 # default 44-56 s (~14k reasoning tokens); all quotes verified exactly in each case.
 DEFAULT_EXTRACT_MODEL = "gpt-oss-120b"
 DEFAULT_EXTRACT_EFFORT = "low"
+# second try when the extraction model fails (429/503/timeouts under hackathon load)
+DEFAULT_FALLBACK_MODEL = "deepseek-v4.1-flash"
 
 
 class AIConfigError(RuntimeError):
-    pass
+    """PERUN is not configured (no key) – a setup problem, not a temporary outage."""
+
+
+class AIUnavailable(RuntimeError):
+    """PERUN did not answer with any model – treat as an error of THIS source only."""
 
 
 def get_model() -> str:
@@ -36,6 +42,12 @@ def get_extract_effort() -> str | None:
     """reasoning_effort for extraction; PERUN_EXTRACT_EFFORT=none sends no effort at all."""
     effort = os.getenv("PERUN_EXTRACT_EFFORT") or DEFAULT_EXTRACT_EFFORT
     return None if effort.lower() == "none" else effort
+
+
+def get_fallback_model() -> str | None:
+    """Model tried when the extraction model fails; PERUN_FALLBACK_MODEL=none disables it."""
+    model = os.getenv("PERUN_FALLBACK_MODEL") or DEFAULT_FALLBACK_MODEL
+    return None if model.lower() == "none" else model
 
 
 @lru_cache(maxsize=1)

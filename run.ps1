@@ -36,8 +36,8 @@ if (-not (Test-Path (Join-Path $frontend 'node_modules'))) {
     Pop-Location
 }
 
-Start-EasySchoolWindow 'EasySchool simulator :8100' (Join-Path $root 'simulator') "& '$simPy' -m uvicorn app.main:app --port 8100 --reload"
-Start-EasySchoolWindow 'EasySchool backend :8000' (Join-Path $root 'backend') "& '$backPy' -m uvicorn app.main:app --port 8000 --reload"
+Start-EasySchoolWindow 'EasySchool simulator :8100' (Join-Path $root 'simulator') "& '$simPy' -m uvicorn app.main:app --port 8100 --reload --env-file '$root\.env'"
+Start-EasySchoolWindow 'EasySchool backend :8000' (Join-Path $root 'backend') "& '$backPy' -m uvicorn app.main:app --port 8000 --reload --env-file '$root\.env'"
 Start-EasySchoolWindow 'EasySchool frontend :5173' $frontend 'npm run dev'
 
 Write-Host ''

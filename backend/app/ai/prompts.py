@@ -65,3 +65,36 @@ KNOWN COURSES (code = name):
 
 TEXT:
 {text}"""
+
+PASS_RULES_VERSION = "pass-v1"  # bump when PASS_RULES_* changes, invalidates the cache
+
+PASS_RULES_SYSTEM = """You read ONE university course page (usually Slovak) and extract the
+rules a student must meet to pass the course credit ("zápočet"), as used by a "Will I pass?"
+screen.
+
+Rules:
+- Use only facts present in the text. Never invent numbers.
+- "points_needed": minimum points required for the credit (e.g. "aspoň 21 zo 40" -> 21), or null.
+- "points_max": maximum points for the credit (e.g. 40), or null.
+- "components": how the credit points are split, e.g. [{"name": "Zadanie", "points_max": 30},
+  {"name": "Aktivita", "points_max": 10}]; [] if the text does not say.
+- "other_conditions": other required conditions in short Slovak phrases (e.g. "odovzdanie
+  zadania", "max. 3 ospravedlnené neúčasti"); [] if none.
+- "exam_points_max": maximum points of the final exam if stated, else null.
+- "pass_rules_text": one short Slovak sentence summarising the credit rule.
+- "quote": the sentence of the text that states the minimum / maximum points, copied VERBATIM
+  (same words and diacritics). It is checked by a program.
+- "confidence": 0..1.
+If the text contains no credit rules, return {"rules": null}.
+
+Return ONLY a JSON object:
+{"rules": {"points_needed": 21, "points_max": 40,
+  "components": [{"name": "Zadanie", "points_max": 30}, {"name": "Aktivita", "points_max": 10}],
+  "other_conditions": ["odovzdanie zadania"], "exam_points_max": 60,
+  "pass_rules_text": "Zápočet: aspoň 21 zo 40 bodov (zadanie 30 b, aktivita 10 b).",
+  "quote": "Získanie aspoň 21 zo 40 možných bodov za cvičenia.", "confidence": 0.9}}"""
+
+PASS_RULES_USER = """COURSE: {course}
+
+TEXT:
+{text}"""

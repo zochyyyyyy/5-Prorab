@@ -242,9 +242,17 @@ def _send_template(state: SimState, tpl: dict[str, Any] | None, extra: dict[str,
 
 def _move_deadline(state: SimState, cfg: dict[str, Any]) -> dict[str, Any]:
     a = state.get_assignment(cfg["assignment_id"])
+    if a.get("scenario_moved"):
+        # A double click in the live demo must not move the deadline twice.
+        return {
+            "applied": False,
+            "message": f"Termín „{a['name']}“ už bol posunutý (použi Reset).",
+            "assignment": state.assignment_admin(a),
+        }
     days = int(cfg.get("days", 2))
     old_due = a["due"]
     a, changes = state.update_assignment(a["id"], due=old_due + timedelta(days=days))
+    a["scenario_moved"] = True
     course = state.courses[a["course_code"]]
     state.add_event(
         "assignment.updated",
