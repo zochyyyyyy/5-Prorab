@@ -161,3 +161,15 @@ def test_pages_render_with_simulation_badge(client) -> None:
         assert "SIMULATION" in response.text, path
     assert client.get("/admin", follow_redirects=False).status_code in (302, 307)
     assert client.get("/static/admin.js").status_code == 200
+
+
+def test_move_deadline_scenario_is_idempotent(client) -> None:
+    first = client.post("/admin/api/scenarios/move-deadline").json()
+    assert first["applied"] is True
+    due_after_first = first["assignment"]["due"]
+    second = client.post("/admin/api/scenarios/move-deadline").json()
+    assert second["applied"] is False
+    assert second["assignment"]["due"] == due_after_first
+    client.post("/admin/api/reset")
+    again = client.post("/admin/api/scenarios/move-deadline").json()
+    assert again["applied"] is True

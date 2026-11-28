@@ -40,7 +40,7 @@ Tests and lint: `python -m pytest` · `ruff check .` · `ruff format --check .`
   is used. Otherwise the calendar is shifted by whole weeks so the base week is week 11
   (`/semester` then says `"is_real": false`).
 - All datetimes are ISO 8601 with offset, Europe/Bratislava. Moodle uses unix timestamps.
-- Errors (non-Moodle): HTTP 4xx with `{"error": "message"}` like CONTRACT.md.
+- Errors (non-Moodle): HTTP 4xx with `{"error": "message"}` (the simulator does not send the `code` field that CONTRACT.md defines for the backend).
 
 ## Endpoints
 

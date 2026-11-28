@@ -103,6 +103,14 @@
       selected = li.dataset.id; opened.add(selected); renderList(); renderReader();
     });
 
+    // Deep links like /mail/#msg-012 (used as evidence URLs) open that message directly.
+    function selectFromHash() {
+      const id = decodeURIComponent(location.hash.replace(/^#/, ""));
+      if (id) { selected = id; opened.add(id); }
+    }
+    selectFromHash();
+    window.addEventListener("hashchange", () => { selectFromHash(); renderList(); renderReader(); });
+
     SIM.api("/mais/api/student").then((s) => {
       document.getElementById("owner").textContent = `${s.name} <${s.email}>`;
     }).catch(() => {});

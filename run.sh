@@ -13,8 +13,8 @@ setup_venv backend
 [ -d frontend/node_modules ] || (cd frontend && npm install)
 
 trap 'kill 0' EXIT
-(cd simulator && .venv/bin/python -m uvicorn app.main:app --port 8100 --reload) &
-(cd backend && .venv/bin/python -m uvicorn app.main:app --port 8000 --reload) &
+(cd simulator && .venv/bin/python -m uvicorn app.main:app --port 8100 --reload --env-file ../.env) &
+(cd backend && .venv/bin/python -m uvicorn app.main:app --port 8000 --reload --env-file ../.env) &
 (cd frontend && npm run dev) &
 echo "App http://localhost:5173 | API http://localhost:8000/api/health | Simulator http://localhost:8100/admin/"
 wait
