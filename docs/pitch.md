@@ -43,41 +43,46 @@ openai-api, pwa
 
 **Links:** https://github.com/zochyyyyyy/5-Prorab · demo video (YouTube unlisted, Sunday)
 
-## 2. Hassle Receipt – how to measure (today, before 20:00)
+## 2. Hassle Receipt – measured live on stage
 
-Who: one teammate who did NOT build the feature. Tools: stopwatch, a sheet of paper.
+We do not put invented "minutes saved" on a slide. Instead we time the manual way LIVE:
 
-**Before (manual):**
-1. Start the stopwatch. Using your OWN real student accounts, find every obligation for the next 7 days
-   across: all course pages, Moodle, MAIS, school mail, Teams.
-2. Write each obligation into a calendar the way you normally would.
-3. Stop. Record: total minutes, number of portals opened, number of logins, number of calendar entries
-   typed, number of obligations found, anything missed or unclear.
+1. A stopwatch is visible on screen (phone stopwatch held to the camera, or a browser stopwatch tab).
+2. Teammate A starts it and does the manual search for ONE course: open the public course page,
+   find the assignment ("pred začatím 6. cvičenia" / "6. týždeň"), look up which semester week it is
+   today, switch to Moodle to check the submission. Stop after ~20 s: "…and that is one course of five."
+3. Teammate B clicks **Sync** in EasySchool. The app shows its own sync time (`duration_ms` from
+   `/api/sync`) and the whole week appears with sources and quotes.
 
-**After (EasySchool):** open EasySchool → Sync → review flagged items → confirm → export calendar. Record minutes.
+Numbers we may say out loud, and how we label them:
 
-**Rules:** only the NUMBERS go into the slides and `/api/receipt`, never personal data. Label every
-number `measured`, `estimated` or `simulated`. If we run out of time to measure something, it is
-`estimated` – never presented as measured.
+| Number | Kind | Where it comes from |
+|---|---|---|
+| seconds of the manual search shown on the stopwatch | measured (live) | stopwatch on stage |
+| EasySchool sync time | measured (live) | `SyncResult.duration_ms` |
+| sources checked, tasks found, conflicts, uncertain items | measured (live) | `SyncResult` and the board |
+| "five portals, separate logins" | fact about TUKE | course pages, Moodle, MAIS, mail, Teams |
+| live deadline change in Moodle/mail | simulated | simulator admin panel |
 
-| Item | Before | After | Kind |
-|---|---|---|---|
-| Time to know the week's obligations | X min | X min | measured |
-| Portals / logins | X / X | 1 / 0 | measured |
-| Calendar entries typed by hand | X | 0 | measured |
-| Deadline changes noticed automatically | 0 | yes (live demo) | simulated |
+Rule: only numbers that came out of the app or the stopwatch are called "measured"; anything else is
+"estimated" or "simulated" and is labelled so.
 
 ## 3. Pitch – 3 minutes (rehearse 3× on Sunday morning)
 
-| Time | Who speaks | What is on screen | Line |
+| Time | Who | What is on screen | Line |
 |---|---|---|---|
-| 0:00 | Richard | Receipt slide | "Every Sunday, X minutes in Y portals just to know what to submit." |
-| 0:20 | Richard | EasySchool → **Sync** | "One click. Real course pages plus Moodle, MAIS, mail, timetable." |
-| 0:50 | Tomáš | task card with quote | "Every deadline has its source. 'Week 6' and 'next lab' are resolved from the timetable." |
-| 1:15 | Tomáš | conflict card | "Moodle says Friday, the teacher's mail says Thursday – EasySchool shows both and asks." |
-| 1:35 | Vlad | admin panel → move deadline | "The teacher just moved a deadline…" → card turns *changed*, Discord beeps |
-| 2:05 | Dmytro | confirm → calendar → Will I pass? | "Confirmed tasks go to the calendar. And: you need 7 more points in KP." |
-| 2:30 | Richard | real vs simulated slide | "Course pages and AI are real; Moodle and MAIS are simulated behind the same API a real Moodle uses. Next: real Moodle token, browser extension, other schools – and the same engine for employees." |
+| 0:00 | Richard | title slide | "Every Sunday evening: what do I have to submit this week? Five portals, five logins." |
+| 0:10 | A + stopwatch | manual search on the real UX course page | "Let's try one course by hand…" – stop at ~0:30 |
+| 0:30 | B | EasySchool → **Sync** | "One click. Real course pages plus Moodle, MAIS, mail and timetable." |
+| 0:50 | Tomáš | task card with quote | "Every deadline has its source. 'Before the 6th lab' becomes a date from the real semester calendar." |
+| 1:15 | Tomáš | conflict card | "Moodle says Wednesday, the teacher's mail says Friday – EasySchool shows both quotes and asks." |
+| 1:35 | Vlad | simulator admin → move deadline → Sync | "The teacher just moved a deadline…" → card turns *changed*, Discord beeps |
+| 2:05 | Dmytro | confirm → calendar export → Will I pass? | "Confirmed tasks go to the calendar. And ISI: 16 more points needed." |
+| 2:30 | Richard | real vs simulated slide | "Course pages, calendar and AI are real; Moodle and MAIS are simulated behind the same API a real Moodle uses. Next: real Moodle token, browser extension, other schools – and the same engine for employees." |
 | 2:55 | all | – | "EasySchool. Make the Sunday panic disappear." |
+
+Before the pitch: start the stack, set the demo preset in `.env` (see `.env.example`), run
+`python -m app.ai.warmup` in `backend/` and `python scripts/e2e_check.py` (all PASS), reset the simulator
+(`/admin/` → Reset).
 
 Backup: if anything fails live, play the recorded video from the same point.
