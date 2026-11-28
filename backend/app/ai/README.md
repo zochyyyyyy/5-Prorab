@@ -17,13 +17,13 @@ from app.ai.tasks import merge_across_sources, public, resolve_relative, to_task
 
 courses = [{"code": e["course_code"], "name": e["course_name"]} for e in mais_enrollments]
 mails = extract_mails(sim_messages, mail_base_url=SIM_BASE_URL, courses=courses)
-pages = refresh_course_pages(courses=courses)              # all real course pages, polite
+pages = refresh_course_pages(courses=courses)  # all real course pages, polite
 
-tasks = moodle_tasks                                         # backend's own Moodle mapping
+tasks = moodle_tasks  # backend's own Moodle mapping
 tasks += [to_task(i) for i in mails["items"]]
 tasks += [to_task(i) for p in pages for i in p["items"]]
-tasks = [resolve_relative(t, semester, occurrences) for t in tasks]   # /semester, /timetable.json
-board = [public(t) for t in merge_across_sources(tasks)]   # one card per obligation, conflicts
+tasks = [resolve_relative(t, semester, occurrences) for t in tasks]  # /semester, /timetable.json
+board = [public(t) for t in merge_across_sources(tasks)]  # one card per obligation, conflicts
 
 # Source status for SyncResult: mails["errors"], p["status"] ("ok" | "stale" | "error")
 # Course fields: p["pass_rules"].points_needed / points_max / pass_rules_text
