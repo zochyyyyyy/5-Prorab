@@ -1,4 +1,4 @@
-"""Radar SIMULATOR – FastAPI app factory.
+"""EasySchool SIMULATOR – FastAPI app factory.
 
 Run: uvicorn app.main:app --port 8100 --reload
 """
@@ -20,7 +20,7 @@ from .pages import STATIC_DIR, page
 from .state import SimState
 
 DESCRIPTION = """
-**SIMULATION** of TUKE portals the Radar app cannot access in the demo
+**SIMULATION** of TUKE portals the EasySchool app cannot access in the demo
 (Moodle Web Services, MAIS, school mailbox, timetable). All people and data are fictional;
 only the course codes/names and the semester calendar are real (KPI FEI TUKE).
 Live-demo control panel: [/admin/](/admin/).
@@ -29,7 +29,7 @@ Live-demo control panel: [/admin/](/admin/).
 
 def create_app() -> FastAPI:
     app = FastAPI(
-        title="Radar SIMULATOR (TUKE portals)",
+        title="EasySchool SIMULATOR (TUKE portals)",
         version="0.1.0",
         description=DESCRIPTION,
     )

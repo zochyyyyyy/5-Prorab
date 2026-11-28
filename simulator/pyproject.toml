@@ -1,7 +1,7 @@
 [project]
-name = "radar-simulator"
+name = "easyschool-simulator"
 version = "0.1.0"
-description = "Simulated TUKE portals (Moodle, MAIS, mailbox, timetable) for the Radar demo"
+description = "Simulated TUKE portals (Moodle, MAIS, mailbox, timetable) for the EasySchool demo"
 requires-python = ">=3.11"
 
 [tool.ruff]

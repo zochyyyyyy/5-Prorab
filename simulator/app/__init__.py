@@ -1,1 +1,1 @@
-"""Radar SIMULATOR – fake TUKE portals (Moodle, MAIS, mailbox, timetable) for the live demo."""
+"""EasySchool SIMULATOR – fake TUKE portals (Moodle, MAIS, mailbox, timetable) for the live demo."""

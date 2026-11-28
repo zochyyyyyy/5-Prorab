@@ -1,6 +1,6 @@
 {
   "_readme": [
-    "SIMULATION seed for the Radar demo. All people, mails, grades and exam terms are FICTIONAL.",
+    "SIMULATION seed for the EasySchool demo. All people, mails, grades and exam terms are FICTIONAL.",
     "Course codes and names are the real KPI FEI TUKE 3rd-year subjects; rename them ONLY here (courses[].name) - mails use {{course:CODE}} placeholders.",
     "Dates are relative. {week, weekday, time}: week relative to base_monday (weekday 0 = Monday).",
     "{semester_week, weekday, time}: teaching week of the semester calendar. {exam_week, weekday, time}: week of the exam period.",

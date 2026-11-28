@@ -1,6 +1,6 @@
-# Radar SIMULATOR (port 8100)
+# EasySchool SIMULATOR (port 8100)
 
-**SIMULATION** of the TUKE portals the Radar app cannot access in the demo: Moodle Web
+**SIMULATION** of the TUKE portals the EasySchool app cannot access in the demo: Moodle Web
 Services, the MAIS study system, the school mailbox (Teams/Moodle/MAIS/teacher notifications)
 and the timetable. The backend calls it over HTTP. Every HTML page shows a **SIMULATION** badge.
 
@@ -150,7 +150,7 @@ across resets, so poll `GET /admin/api/events?since_id=<last seen>` to show "cha
 
 A scenario that was already applied returns `{"applied": false}`; use reset.
 
-## Demo story (what Radar should find)
+## Demo story (what EasySchool should find)
 
 Persona checks the coming week on Sunday 29 Nov 2026 evening (base week = semester week 11).
 

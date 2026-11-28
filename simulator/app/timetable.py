@@ -89,7 +89,7 @@ def build_ics(state: SimState) -> str:
     lines = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
-        "PRODID:-//Radar//TUKE Timetable SIMULATION//SK",
+        "PRODID:-//EasySchool//TUKE Timetable SIMULATION//SK",
         "CALSCALE:GREGORIAN",
         "METHOD:PUBLISH",
         f"X-WR-CALNAME:Rozvrh {state.student_name} – {sem.name} (SIMULATION)",
@@ -105,7 +105,7 @@ def build_ics(state: SimState) -> str:
             description = (
                 f"{course['name']} ({slot['label']})\n"
                 f"Vyučujúci: {slot['teacher']}\n"
-                f"SIMULATION – fiktívny rozvrh pre demo Radar"
+                f"SIMULATION – fiktívny rozvrh pre demo EasySchool"
             )
             lines += [
                 "BEGIN:VEVENT",
@@ -118,8 +118,8 @@ def build_ics(state: SimState) -> str:
                 f"LOCATION:{escape_text(slot['room'])}",
                 f"DESCRIPTION:{escape_text(description)}",
                 f"CATEGORIES:{category},SIMULATION",
-                f"X-RADAR-COURSE:{escape_text(course['code'])}",
-                f"X-RADAR-TYPE:{slot['type']}",
+                f"X-EASYSCHOOL-COURSE:{escape_text(course['code'])}",
+                f"X-EASYSCHOOL-TYPE:{slot['type']}",
                 "TRANSP:OPAQUE",
                 "END:VEVENT",
             ]
