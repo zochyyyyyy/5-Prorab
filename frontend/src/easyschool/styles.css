@@ -1,4 +1,4 @@
-.radar-app {
+.easyschool-app {
   --r-ink: #253b32;
   --r-muted: #7d8781;
   --r-green: #3c6150;
@@ -13,51 +13,67 @@
   line-height: 1.5;
   color-scheme: light;
 }
-.radar-app * {
+.r-connection-note {
+  margin: 0;
+  padding: 12px 30px;
+  background: #fff3d7;
+  color: #654a15;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.r-source-presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  grid-column: 1 / -1;
+  font-size: 12px;
+}
+.easyschool-app * {
   box-sizing: border-box;
 }
-.radar-app button,
-.radar-app input,
-.radar-app select {
+.easyschool-app button,
+.easyschool-app input,
+.easyschool-app select {
   font: inherit;
 }
-.radar-app button {
+.easyschool-app button {
   cursor: pointer;
 }
-.radar-app button:disabled {
+.easyschool-app button:disabled {
   cursor: not-allowed;
   opacity: 0.5;
 }
-.radar-app button,
-.radar-app a,
-.radar-app input,
-.radar-app select {
+.easyschool-app button,
+.easyschool-app a,
+.easyschool-app input,
+.easyschool-app select {
   outline-offset: 4px;
 }
-.radar-app :focus-visible {
+.easyschool-app :focus-visible {
   outline: 3px solid #799e86;
 }
-.radar-app a {
+.easyschool-app a {
   text-decoration: none;
   color: inherit;
 }
-.radar-app svg {
+.easyschool-app svg {
   flex-shrink: 0;
 }
-.radar-app h1,
-.radar-app h2,
-.radar-app h3,
-.radar-app p {
+.easyschool-app h1,
+.easyschool-app h2,
+.easyschool-app h3,
+.easyschool-app p {
   margin: 0;
 }
-.radar-app button {
+.easyschool-app button {
   transition:
     background 0.15s,
     border-color 0.15s,
     transform 0.15s;
 }
-.radar-app input,
-.radar-app select {
+.easyschool-app input,
+.easyschool-app select {
   color: var(--r-ink);
 }
 .r-sidebar {
@@ -217,7 +233,7 @@
   letter-spacing: 1.3px;
   color: #91ad9a;
 }
-.r-small-radar {
+.r-small-easyschool {
   color: #b1ca96;
 }
 .r-sidebar-art {
@@ -1588,8 +1604,8 @@
   font-size: 11px;
   color: #637058;
 }
-.radar-app input:not([type='checkbox']),
-.radar-app select {
+.easyschool-app input:not([type='checkbox']),
+.easyschool-app select {
   background: #fff;
   border: 1px solid #dde5d3;
   border-radius: 6px;
@@ -1598,7 +1614,7 @@
   min-width: 0;
   color: #627452;
 }
-.radar-app input::placeholder {
+.easyschool-app input::placeholder {
   color: #676f60;
 }
 .r-source-form > .r-button {
@@ -1863,7 +1879,7 @@
   font-size: 11px;
   color: #657356;
 }
-.radar-app input[type='checkbox'] {
+.easyschool-app input[type='checkbox'] {
   accent-color: #6f9353;
   width: 15px;
   height: 15px;
@@ -1966,7 +1982,7 @@
   color: #67735b;
   max-width: 550px;
 }
-.r-radar-art {
+.r-easyschool-art {
   height: 195px;
   width: 195px;
   position: relative;
@@ -1981,20 +1997,20 @@
   );
   border: 1px solid #b2c88e77;
 }
-.r-radar-art > i {
+.r-easyschool-art > i {
   position: absolute;
   inset: 28px;
   border: 1px solid #b2c88e77;
   border-radius: 50%;
 }
-.r-radar-art > i:nth-child(2) {
+.r-easyschool-art > i:nth-child(2) {
   inset: 56px;
 }
-.r-radar-art > i:nth-child(3) {
+.r-easyschool-art > i:nth-child(3) {
   inset: 84px;
   background: #b3c98f55;
 }
-.r-radar-art > span {
+.r-easyschool-art > span {
   position: absolute;
   top: 39px;
   right: 51px;
@@ -2539,17 +2555,17 @@ body:has(.r-task-dialog[open]) {
     padding: 30px;
     gap: 25px;
   }
-  .r-radar-art {
+  .r-easyschool-art {
     width: 135px;
     height: 135px;
   }
-  .r-radar-art > i {
+  .r-easyschool-art > i {
     inset: 20px;
   }
-  .r-radar-art > i:nth-child(2) {
+  .r-easyschool-art > i:nth-child(2) {
     inset: 40px;
   }
-  .r-radar-art > i:nth-child(3) {
+  .r-easyschool-art > i:nth-child(3) {
     inset: 60px;
   }
   .r-receipt-hero h2 {
@@ -3062,7 +3078,7 @@ body:has(.r-task-dialog[open]) {
     padding: 29px 24px;
     align-items: flex-start;
   }
-  .r-radar-art {
+  .r-easyschool-art {
     width: 135px;
     height: 135px;
     align-self: center;
@@ -3187,7 +3203,7 @@ body:has(.r-task-dialog[open]) {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .radar-app *,
+  .easyschool-app *,
   .r-task-dialog * {
     animation: none !important;
     transition: none !important;

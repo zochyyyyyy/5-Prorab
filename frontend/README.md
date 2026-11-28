@@ -1,7 +1,6 @@
 # EasySchool frontend
 
-Dmytro's frontend for team Prorab. Active implementation: `src/radar/`.
-The component namespace remains `radar` for compatibility; the product is EasySchool.
+Dmytro's frontend for team Prorab. Active implementation: `src/easyschool/`.
 
 ## Run and review
 
@@ -28,6 +27,9 @@ Click Connect live workspace to retry. Once live, failed writes never fall back 
 - Hassle Receipt with measured/estimated/simulated labels; demo figures are explicitly simulated.
 - Installable app manifest and generated service worker; static UI only, no API response caching.
 - Demo reset/persistence, partial-read errors and no automatic write retries.
+- School-profile shortcuts for KP, UX and DBS; synthetic courses aligned with the team profile.
+- All-dates task browsing, including undated project milestones and work outside the selected week.
+- Nullable AI extraction fields remain reviewable; unknown points/rules never imply a passed threshold.
 
 ## Contract and boundaries
 
@@ -57,3 +59,5 @@ CSS-parser override fixes the inherited typography dependency advisory without d
 Done: EasySchool frontend and v2 client, synthetic walkthrough, explicit review safeguards and PWA shell.
 Next: Vlad reviews this frontend-only branch, then verifies it against the integrated backend/simulator.
 Live backend integration is not claimed by the standalone demo. Web push is explicitly unavailable.
+Main at `c689cdb` includes the simulator and AI helpers, but its backend still exposes the old health/API.
+The connection notice explains this instead of claiming the synthetic workspace is live.

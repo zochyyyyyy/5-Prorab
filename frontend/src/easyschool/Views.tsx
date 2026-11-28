@@ -2,6 +2,7 @@ import { useState } from 'react'
 import {
   deadlineLabel,
   dateLabel,
+  courseThreshold,
   kindNames,
   publicCourseUrl,
   safeUrl,
@@ -271,6 +272,26 @@ export function SourcesView({
             }
           }}
         >
+          <div className="r-source-presets">
+            <span>School profile pages:</span>
+            {[
+              ['KP', 'https://kurzy.kpi.fei.tuke.sk/kp/pages/info.html'],
+              ['UX', 'https://kurzy.kpi.fei.tuke.sk/ux/index.html'],
+              ['DBS', 'https://kurzy.kpi.fei.tuke.sk/dbs/index.html'],
+            ].map(([code, page]) => (
+              <button
+                key={code}
+                type="button"
+                className="r-button r-small"
+                onClick={() => {
+                  setName(code)
+                  setUrl(page)
+                }}
+              >
+                Use {code}
+              </button>
+            ))}
+          </div>
           <label>
             Course or page name
             <input
@@ -434,99 +455,128 @@ export function CoursesView({
         </Empty>
       ) : (
         <div className="r-course-grid">
-          {courses.map((course) => (
-            <article className="r-course-card" key={course.code}>
-              <div className="r-course-card-top">
-                <span className={'r-course-code r-course-' + course.code}>{course.code}</span>
-                <span
-                  className={
-                    'r-badge ' +
-                    (course.pass_status === 'at_risk' || course.pass_status === 'failed'
-                      ? 'r-amber'
-                      : course.pass_status === 'unknown'
-                        ? ''
-                        : 'r-green')
-                  }
-                >
-                  {names[course.pass_status]}
-                </span>
-              </div>
-              <h3>{course.name}</h3>
-              <small>
-                {course.credits} credits · {course.open_tasks} open{' '}
-                {course.open_tasks === 1 ? 'task' : 'tasks'}
-              </small>
-              <div className="r-points">
-                <strong>
-                  {course.points_current}
-                  <span> / {course.points_max} points</span>
-                </strong>
-                <span>{course.points_needed} needed</span>
-              </div>
-              <div
-                className="r-progress"
-                role="progressbar"
-                aria-label={course.name + ' recorded points'}
-                aria-valuemin={0}
-                aria-valuemax={course.points_max}
-                aria-valuenow={course.points_current}
-              >
-                <span
-                  style={{
-                    width: `${Math.min(100, course.points_max ? (course.points_current / course.points_max) * 100 : 0)}%`,
-                  }}
-                />
-                <i
-                  style={{
-                    left: `${Math.min(100, course.points_max ? (course.points_needed / course.points_max) * 100 : 0)}%`,
-                  }}
-                />
-              </div>
-              <p className="r-pass-rule">
-                {course.pass_rules_text || 'No pass rule was found. Check the course information.'}
-              </p>
-              <div className="r-course-needed">
-                {course.points_still_needed > 0 ? (
-                  <>
-                    <Icon name="spark" size={15} />
-                    {course.points_still_needed} more points to meet the recorded threshold
-                  </>
-                ) : (
-                  <>
-                    <Icon name="check" size={15} />
-                    Recorded points meet this threshold
-                  </>
-                )}
-              </div>
-              {course.exam_terms.map((term) => (
-                <div className="r-exam-term" key={term.id}>
-                  <div>
-                    <strong>{deadlineLabel(term.date)}</strong>
-                    <small>{term.room}</small>
-                  </div>
+          {courses.map((course) => {
+            const threshold = courseThreshold(course)
+            return (
+              <article className="r-course-card" key={course.code}>
+                <div className="r-course-card-top">
+                  <span className={'r-course-code r-course-' + course.code}>{course.code}</span>
                   <span
-                    className={'r-badge ' + (term.capacity - term.registered <= 3 ? 'r-amber' : '')}
+                    className={
+                      'r-badge ' +
+                      (course.pass_status === 'at_risk' || course.pass_status === 'failed'
+                        ? 'r-amber'
+                        : course.pass_status === 'unknown'
+                          ? ''
+                          : 'r-green')
+                    }
                   >
-                    {term.is_registered
-                      ? 'Registered'
-                      : !term.registration_open
-                        ? 'Registration closed'
-                        : `${Math.max(0, term.capacity - term.registered)} / ${term.capacity} places left`}
+                    {names[course.pass_status]}
                   </span>
                 </div>
-              ))}
-              <div className="r-course-footer">
-                <span>
-                  {course.next_deadline
-                    ? `Next: ${dateLabel(course.next_deadline)}`
-                    : 'No upcoming deadline'}
-                </span>
-                <button className="r-text-button" onClick={() => onCourse(course.code)}>
-                  View tasks <Icon name="arrow" size={14} />
-                </button>
-              </div>
-            </article>
-          ))}
+                <h3>{course.name}</h3>
+                <small>
+                  {course.credits === null ? 'Credits unverified' : `${course.credits} credits`} ·{' '}
+                  {course.open_tasks} open {course.open_tasks === 1 ? 'task' : 'tasks'}
+                </small>
+                <div className="r-points">
+                  <strong>
+                    {course.points_current ?? '—'}
+                    <span> / {course.points_max ?? 'unknown'} points</span>
+                  </strong>
+                  <span>
+                    {threshold.known ? `${course.points_needed} needed` : 'Threshold unverified'}
+                  </span>
+                </div>
+                {course.points_max !== null &&
+                  course.points_max > 0 &&
+                  course.points_current !== null && (
+                    <div
+                      className="r-progress"
+                      role="progressbar"
+                      aria-label={course.name + ' recorded points'}
+                      aria-valuemin={0}
+                      aria-valuemax={course.points_max}
+                      aria-valuenow={course.points_current}
+                    >
+                      <span
+                        style={{
+                          width: `${Math.max(0, Math.min(100, (course.points_current / course.points_max) * 100))}%`,
+                        }}
+                      />
+                      {threshold.known && (
+                        <i
+                          style={{
+                            left: `${Math.min(100, (course.points_needed! / course.points_max) * 100)}%`,
+                          }}
+                        />
+                      )}
+                    </div>
+                  )}
+                <p className="r-pass-rule">
+                  {course.pass_rules_text ||
+                    'No pass rule was found. Check the course information.'}
+                </p>
+                <div className="r-course-needed">
+                  {!threshold.known ? (
+                    <>
+                      <Icon name="alert" size={15} />
+                      Check the original rules before planning your points.
+                    </>
+                  ) : threshold.remaining! > 0 ? (
+                    <>
+                      <Icon name="spark" size={15} />
+                      {threshold.remaining} more points to meet the recorded threshold
+                    </>
+                  ) : (
+                    <>
+                      <Icon name="check" size={15} />
+                      Recorded points meet this threshold
+                    </>
+                  )}
+                </div>
+                {safeUrl(course.url) && (
+                  <a
+                    className="r-text-button"
+                    href={safeUrl(course.url)!}
+                    target="_blank"
+                    rel="noreferrer noopener"
+                  >
+                    Read original course rules <Icon name="external" size={14} />
+                  </a>
+                )}
+                {course.exam_terms.map((term) => (
+                  <div className="r-exam-term" key={term.id}>
+                    <div>
+                      <strong>{deadlineLabel(term.date)}</strong>
+                      <small>{term.room}</small>
+                    </div>
+                    <span
+                      className={
+                        'r-badge ' + (term.capacity - term.registered <= 3 ? 'r-amber' : '')
+                      }
+                    >
+                      {term.is_registered
+                        ? 'Registered'
+                        : !term.registration_open
+                          ? 'Registration closed'
+                          : `${Math.max(0, term.capacity - term.registered)} / ${term.capacity} places left`}
+                    </span>
+                  </div>
+                ))}
+                <div className="r-course-footer">
+                  <span>
+                    {course.next_deadline
+                      ? `Next: ${dateLabel(course.next_deadline)}`
+                      : 'No upcoming deadline'}
+                  </span>
+                  <button className="r-text-button" onClick={() => onCourse(course.code)}>
+                    View tasks <Icon name="arrow" size={14} />
+                  </button>
+                </div>
+              </article>
+            )
+          })}
         </div>
       )}
       <p className="r-section-note r-course-footnote">
@@ -962,7 +1012,7 @@ export function ReceiptView({ receipt, demo }: { receipt: Receipt; demo: boolean
         obtained.
       </PageTitle>
       <div className="r-receipt-hero">
-        <div className="r-radar-art" aria-hidden="true">
+        <div className="r-easyschool-art" aria-hidden="true">
           <i />
           <i />
           <i />
