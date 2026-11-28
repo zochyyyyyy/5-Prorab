@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Školská pošta – SIMULATION</title>
+  <link rel="stylesheet" href="/static/sim.css">
+  <style>
+    .mailbox { display: grid; grid-template-columns: minmax(280px, 420px) 1fr; gap: 1rem; align-items: start; }
+    @media (max-width: 850px) { .mailbox { grid-template-columns: 1fr; } }
+    .filters { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.75rem; }
+    .filters button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    #search { width: 100%; margin-bottom: 0.75rem; }
+    #list { list-style: none; margin: 0; padding: 0; max-height: 70vh; overflow-y: auto; }
+    #list li { padding: 0.6rem 0.5rem; border-bottom: 1px solid var(--line); cursor: pointer; border-radius: 6px; }
+    #list li:hover { background: #f1f4fa; }
+    #list li.selected { background: var(--accent-soft); }
+    #list li.unread .subj { font-weight: 700; }
+    #list li.fresh { animation: flash 3s ease-out; }
+    #list .meta { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.8rem; color: var(--muted); }
+    #list .subj { margin: 0.15rem 0; }
+    #reader h2 { font-size: 1.15rem; }
+    #reader .hdr { font-size: 0.85rem; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 0.6rem; margin-bottom: 0.8rem; }
+    #reader pre { white-space: pre-wrap; font: inherit; margin: 0; }
+  </style>
+</head>
+<body>
+  <div class="sim-banner">
+    <span class="sim-badge">SIMULATION</span>
+    <span>Simulovaná školská schránka – fiktívne e-maily</span>
+    <nav><a href="/">Úvod</a><a href="/admin/">Admin</a><a href="/moodle/">Moodle</a><a href="/mais/">MAIS</a><a href="/mail/" aria-current="page">Pošta</a></nav>
+  </div>
+  <main class="page">
+    <div class="page-head">
+      <h1>Doručená pošta – <span id="owner">…</span></h1>
+      <span class="muted" id="count"></span>
+    </div>
+    <div class="mailbox">
+      <section class="card">
+        <div class="filters" id="filters"></div>
+        <input id="search" type="search" placeholder="Hľadať v predmete, odosielateľovi, texte…" aria-label="Hľadať">
+        <ul id="list"></ul>
+      </section>
+      <section class="card" id="reader"><p class="empty">Vyberte správu zo zoznamu.</p></section>
+    </div>
+  </main>
+  <script src="/static/common.js"></script>
+  <script>
+    "use strict";
+    let messages = [];
+    let filter = "all";
+    let selected = null;
+    const known = new Set();
+    const opened = new Set();
+
+    function renderFilters() {
+      const systems = ["all", ...Object.keys(SIM.SYSTEM_LABELS)];
+      document.getElementById("filters").innerHTML = systems.map((s) =>
+        `<button data-sys="${s}" class="${s === filter ? "active" : ""}">${s === "all" ? "Všetko" : SIM.SYSTEM_LABELS[s]}</button>`).join("");
+    }
+
+    function renderList(freshIds = new Set()) {
+      const q = document.getElementById("search").value.trim().toLowerCase();
+      const items = messages.filter((m) => (filter === "all" || m.system === filter) &&
+        (!q || `${m.subject} ${m.from_name} ${m.body}`.toLowerCase().includes(q)));
+      document.getElementById("list").innerHTML = items.map((m) => {
+        const unread = !m.read && !opened.has(m.id);
+        const cls = [unread ? "unread" : "", m.id === selected ? "selected" : "", freshIds.has(m.id) ? "fresh" : ""].join(" ");
+        return `<li data-id="${SIM.esc(m.id)}" class="${cls}">
+          <div class="meta"><span>${SIM.systemPill(m.system)} ${SIM.esc(m.from_name)}</span><span>${SIM.esc(SIM.fmt(m.date))}</span></div>
+          <div class="subj">${SIM.esc(m.subject)}</div></li>`;
+      }).join("") || '<li class="empty">Žiadne správy.</li>';
+      document.getElementById("count").textContent = `${items.length} z ${messages.length} správ`;
+    }
+
+    function renderReader() {
+      const m = messages.find((x) => x.id === selected);
+      const box = document.getElementById("reader");
+      if (!m) { box.innerHTML = '<p class="empty">Vyberte správu zo zoznamu.</p>'; return; }
+      box.innerHTML = `<h2>${SIM.esc(m.subject)}</h2>
+        <div class="hdr">${SIM.systemPill(m.system)} <strong>${SIM.esc(m.from_name)}</strong> &lt;${SIM.esc(m.from_email)}&gt;<br>
+        Komu: ${SIM.esc(m.to)} · ${SIM.esc(SIM.fmt(m.date))} · <code>${SIM.esc(m.id)}</code></div>
+        <pre>${SIM.esc(m.body)}</pre>`;
+    }
+
+    async function refresh() {
+      const data = await SIM.api("/mail/api/messages");
+      const fresh = new Set(known.size ? data.filter((m) => !known.has(m.id)).map((m) => m.id) : []);
+      data.forEach((m) => known.add(m.id));
+      messages = data;
+      renderList(fresh);
+      renderReader();
+      if (fresh.size) SIM.toast(`Nová pošta: ${fresh.size}`);
+    }
+
+    document.getElementById("filters").addEventListener("click", (ev) => {
+      const b = ev.target.closest("button"); if (!b) return;
+      filter = b.dataset.sys; renderFilters(); renderList();
+    });
+    document.getElementById("search").addEventListener("input", () => renderList());
+    document.getElementById("list").addEventListener("click", (ev) => {
+      const li = ev.target.closest("li[data-id]"); if (!li) return;
+      selected = li.dataset.id; opened.add(selected); renderList(); renderReader();
+    });
+
+    SIM.api("/mais/api/student").then((s) => {
+      document.getElementById("owner").textContent = `${s.name} <${s.email}>`;
+    }).catch(() => {});
+    renderFilters();
+    refresh().catch((e) => SIM.toast(e.message, "error"));
+    setInterval(() => refresh().catch(() => {}), 4000);
+  </script>
+</body>
+</html>
