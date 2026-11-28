@@ -29,6 +29,9 @@ def test_start_urls_must_be_allowed_https_hosts():
     assert "IP" in allowed_start_url("https://169.254.169.254/latest/", HOSTS)
     assert "IP" in allowed_start_url("https://[::1]/x.html", HOSTS)
     assert "not allowed" in allowed_start_url("https://internal.local/x.html", HOSTS)
+    assert "ports" in allowed_start_url("https://kurzy.kpi.fei.tuke.sk:8080/kp/", HOSTS)
+    assert "port" in allowed_start_url("https://kurzy.kpi.fei.tuke.sk:99999/kp/", HOSTS)
+    assert allowed_start_url("https://kurzy.kpi.fei.tuke.sk:443/kp/", HOSTS) is None
 
 
 def test_api_rejects_sources_outside_the_allow_list(client):

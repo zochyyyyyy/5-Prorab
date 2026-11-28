@@ -54,6 +54,12 @@ def allowed_start_url(url: str, allowed_hosts: set[str]) -> str | None:
     if not parts.hostname or "@" in parts.netloc:
         return "invalid host"
     try:
+        port = parts.port
+    except ValueError:
+        return "invalid port"
+    if port not in (None, 443):
+        return "non-default ports are not allowed"
+    try:
         ipaddress.ip_address(parts.hostname)
         return "IP addresses are not allowed, use the site's host name"
     except ValueError:
