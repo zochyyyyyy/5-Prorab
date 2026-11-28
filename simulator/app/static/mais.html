@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MAIS – študijný systém (SIMULATION)</title>
+  <link rel="stylesheet" href="/static/sim.css">
+  <style>
+    .mais-head { background: #1d6fa8; color: #fff; border-radius: var(--radius); padding: 1rem 1.2rem; margin: 0.5rem 0 1rem; }
+    .mais-head h1 { color: #fff; }
+    .mais-head .muted { color: #d6e7f5; }
+    .tabs { display: flex; gap: 0.4rem; margin-bottom: 1rem; flex-wrap: wrap; }
+    .tabs button.active { background: #1d6fa8; color: #fff; border-color: #1d6fa8; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="sim-banner">
+    <span class="sim-badge">SIMULATION</span>
+    <span>Simulovaný študijný systém MAIS – fiktívna študentka a fiktívne termíny</span>
+    <nav><a href="/">Úvod</a><a href="/admin/">Admin</a><a href="/moodle/">Moodle</a><a href="/mais/" aria-current="page">MAIS</a><a href="/mail/">Pošta</a></nav>
+  </div>
+  <main class="page">
+    <div class="mais-head">
+      <h1 id="name">MAIS</h1>
+      <div class="muted" id="study">…</div>
+    </div>
+    <div class="tabs" id="tabs">
+      <button data-tab="terms" class="active">Termíny skúšok</button>
+      <button data-tab="enrollments">Zápisný list</button>
+      <button data-tab="grades">Hodnotenie</button>
+    </div>
+    <section class="card" data-panel="terms">
+      <h2>Termíny skúšok</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Predmet</th><th>Dátum</th><th>Miestnosť</th><th>Druh</th><th>Obsadenosť</th><th>Prihlasovanie</th><th></th></tr></thead>
+        <tbody id="terms"></tbody>
+      </table></div>
+    </section>
+    <section class="card" data-panel="enrollments" hidden>
+      <h2>Zápisný list</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Kód</th><th>Predmet</th><th>Kredity</th><th>Ukončenie</th><th>Vyučujúci</th><th>Podmienky</th></tr></thead>
+        <tbody id="enrollments"></tbody>
+      </table></div>
+    </section>
+    <section class="card" data-panel="grades" hidden>
+      <h2>Hodnotenie</h2>
+      <p id="average" class="muted"></p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Akad. rok</th><th>Semester</th><th>Predmet</th><th>Kredity</th><th>Známka</th></tr></thead>
+        <tbody id="grades"></tbody>
+      </table></div>
+    </section>
+  </main>
+  <script src="/static/common.js"></script>
+  <script>
+    "use strict";
+    const REG = { open: ["otvorené", "ok"], not_open: ["ešte neotvorené", "info"], closed: ["uzavreté", "bad"] };
+
+    async function loadTerms() {
+      const terms = await SIM.api("/mais/api/exam-terms");
+      document.getElementById("terms").innerHTML = terms.map((t) => {
+        const ratio = t.registered / t.capacity;
+        const cls = ratio >= 0.9 ? "bad" : ratio >= 0.7 ? "warn" : "";
+        const [label, pill] = REG[t.registration_state] || [t.registration_state, ""];
+        const action = t.is_registered
+          ? `<span class="pill ok">prihlásená</span> <button data-act="unregister" data-id="${t.id}">Odhlásiť</button>`
+          : `<button class="btn-primary" data-act="register" data-id="${t.id}" ${t.registration_state !== "open" || t.is_full ? "disabled" : ""}>Prihlásiť</button>`;
+        return `<tr>
+          <td><strong>${SIM.esc(t.course_code)}</strong><br><small>${SIM.esc(t.course_name)}</small></td>
+          <td>${SIM.esc(SIM.fmt(t.date))}</td><td>${SIM.esc(t.room)}</td><td>${SIM.esc(t.kind)}</td>
+          <td>${t.registered}/${t.capacity} ${t.is_full ? '<span class="pill bad">plný</span>' : ""}
+            <div class="bar ${cls}"><span style="width:${Math.min(100, ratio * 100)}%"></span></div></td>
+          <td><span class="pill ${pill}">${label}</span><br><small>${SIM.esc(SIM.fmt(t.registration_open))} – ${SIM.esc(SIM.fmt(t.registration_close))}</small></td>
+          <td>${action}</td></tr>`;
+      }).join("");
+    }
+
+    async function loadOther() {
+      const [s, enr, gr] = await Promise.all([
+        SIM.api("/mais/api/student"), SIM.api("/mais/api/enrollments"), SIM.api("/mais/api/grades"),
+      ]);
+      document.getElementById("name").textContent = `${s.name} (${s.id})`;
+      document.getElementById("study").textContent =
+        `${s.degree} ${s.study_program}, ${s.year}. ročník, ${s.study_form} forma · ${s.faculty_short} – ${s.university} · ${s.semester}`;
+      document.getElementById("enrollments").innerHTML = enr.map((e) => `<tr>
+        <td><strong>${SIM.esc(e.course_code)}</strong></td>
+        <td>${SIM.esc(e.course_name)}${e.public_page ? `<br><a href="${SIM.esc(e.public_page)}" target="_blank" rel="noopener">verejná stránka predmetu (reálna)</a>` : ""}</td>
+        <td>${e.credits}</td><td>${SIM.esc(e.completion)}</td><td>${SIM.esc(e.teacher)}</td>
+        <td><small>${SIM.esc(e.pass_rules)}</small></td></tr>`).join("");
+      document.getElementById("average").textContent =
+        `Vážený študijný priemer: ${gr.weighted_average_text ?? "—"} · získané kredity: ${gr.credits_earned}`;
+      document.getElementById("grades").innerHTML = [
+        ...gr.current.map((c) => `<tr><td>${SIM.esc(s.academic_year)}</td><td>ZS</td><td>${SIM.esc(c.course_code)} – ${SIM.esc(c.course_name)}</td><td>${c.credits}</td><td><span class="pill">zatiaľ bez hodnotenia</span></td></tr>`),
+        ...gr.history.map((h) => `<tr><td>${SIM.esc(h.academic_year)}</td><td>${SIM.esc(h.semester)}</td><td>${SIM.esc(h.course_code)} – ${SIM.esc(h.course_name)}</td><td>${h.credits}</td><td><strong>${SIM.esc(h.grade)}</strong></td></tr>`),
+      ].join("");
+    }
+
+    document.getElementById("tabs").addEventListener("click", (ev) => {
+      const b = ev.target.closest("button"); if (!b) return;
+      document.querySelectorAll("#tabs button").forEach((x) => x.classList.toggle("active", x === b));
+      document.querySelectorAll("[data-panel]").forEach((p) => { p.hidden = p.dataset.panel !== b.dataset.tab; });
+    });
+    document.getElementById("terms").addEventListener("click", async (ev) => {
+      const b = ev.target.closest("button[data-act]"); if (!b) return;
+      b.disabled = true;
+      try {
+        await SIM.api(`/mais/api/exam-terms/${b.dataset.id}/${b.dataset.act}`, { method: "POST" });
+        SIM.toast(b.dataset.act === "register" ? "Prihlásenie na termín prebehlo." : "Odhlásenie z termínu prebehlo.");
+      } catch (e) { SIM.toast(e.message, "error"); }
+      await loadTerms();
+    });
+
+    loadOther().catch((e) => SIM.toast(e.message, "error"));
+    loadTerms().catch((e) => SIM.toast(e.message, "error"));
+    setInterval(() => loadTerms().catch(() => {}), 5000);
+  </script>
+</body>
+</html>

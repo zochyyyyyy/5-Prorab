@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ovládací panel – Radar Simulator (SIMULATION)</title>
+  <link rel="stylesheet" href="/static/sim.css">
+  <style>
+    .scenarios { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.75rem; }
+    .scenario {
+      text-align: left; padding: 0.9rem 1rem; border: 2px solid var(--accent); background: var(--accent-soft);
+      border-radius: 12px; min-height: 96px;
+    }
+    .scenario strong { display: block; font-size: 1.05rem; color: var(--accent); margin-bottom: 0.25rem; }
+    .scenario span { font-size: 0.85rem; color: var(--muted); }
+    .scenario:hover { background: #dbe6fb; }
+    .reset-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 1rem; flex-wrap: wrap; }
+    .btn-big { font-size: 1.05rem; padding: 0.7rem 1.2rem; font-weight: 600; border-radius: 10px; }
+    #events { list-style: none; margin: 0; padding: 0; max-height: 520px; overflow-y: auto; font-size: 0.85rem; }
+    #events li { padding: 0.45rem 0; border-bottom: 1px solid var(--line); }
+    #events li.new { background: #fff7db; }
+    #events time { display: block; color: var(--muted); font-size: 0.75rem; }
+    .mail-form { display: grid; grid-template-columns: 1fr 1fr 160px; gap: 0.6rem; }
+    .mail-form .full { grid-column: 1 / -1; }
+    .mail-form input, .mail-form textarea, .mail-form select { width: 100%; }
+    @media (max-width: 700px) { .mail-form { grid-template-columns: 1fr; } }
+    td input[type="number"] { width: 5rem; }
+    td input.name { width: 100%; min-width: 220px; }
+    .clock { font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="sim-banner">
+    <span class="sim-badge">SIMULATION</span>
+    <span>Ovládací panel simulátora – fiktívne dáta pre živé demo</span>
+    <nav><a href="/">Úvod</a><a href="/admin/" aria-current="page">Admin</a><a href="/moodle/">Moodle</a><a href="/mais/">MAIS</a><a href="/mail/">Pošta</a><a href="/docs">API</a></nav>
+  </div>
+  <main class="page stack">
+    <div class="page-head">
+      <h1>Ovládací panel simulátora</h1>
+      <span class="clock muted" id="clock">načítavam…</span>
+    </div>
+
+    <div class="grid grid-2">
+      <section class="card">
+        <h2>Scenáre pre živé demo</h2>
+        <p class="muted">Každý scenár zmení simulované portály a zapíše udalosť – Radar ju uvidí pri ďalšej synchronizácii.</p>
+        <div class="scenarios" id="scenarios"></div>
+        <div class="reset-row">
+          <span class="muted">Reset obnoví pôvodný stav zo seed súboru (vrátane e-mailov).</span>
+          <button class="btn-danger btn-big" id="reset">Reset do pôvodného stavu</button>
+        </div>
+      </section>
+      <section class="card">
+        <h2>Udalosti <small id="event-count"></small></h2>
+        <ol id="events"></ol>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2>Moodle – zadania</h2>
+      <div class="table-wrap"><table id="assignments">
+        <thead><tr><th>Predmet</th><th>Názov</th><th>Termín (Europe/Bratislava)</th><th>Stav</th><th>Body</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </section>
+
+    <section class="card">
+      <h2>MAIS – termíny skúšok</h2>
+      <div class="table-wrap"><table id="terms">
+        <thead><tr><th>Predmet</th><th>Termín</th><th>Druh</th><th>Prihlasovanie</th><th>Prihlásení</th><th>Kapacita</th><th>Jana prihlásená</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </section>
+
+    <section class="card">
+      <h2>Poslať simulovaný e-mail</h2>
+      <form class="mail-form" id="mail-form">
+        <div><label for="mf-from">Odosielateľ</label><input id="mf-from" name="from_name" required value="doc. Ing. Marek Vzorový, PhD."></div>
+        <div><label for="mf-subject">Predmet</label><input id="mf-subject" name="subject" required placeholder="napr. UX – zmena miestnosti cvičenia"></div>
+        <div><label for="mf-system">Systém</label>
+          <select id="mf-system" name="system">
+            <option value="teacher">učiteľ</option><option value="teams">Teams</option><option value="moodle">Moodle</option>
+            <option value="mais">MAIS</option><option value="faculty">fakulta</option><option value="other">iné</option>
+          </select></div>
+        <div class="full"><label for="mf-body">Text</label><textarea id="mf-body" name="body" rows="4" placeholder="Dobrý deň, …"></textarea></div>
+        <div class="full"><button class="btn-primary btn-big" type="submit">Odoslať do schránky</button></div>
+      </form>
+    </section>
+  </main>
+  <script src="/static/common.js"></script>
+  <script src="/static/admin.js"></script>
+</body>
+</html>

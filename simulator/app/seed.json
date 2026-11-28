@@ -1,0 +1,606 @@
+{
+  "_readme": [
+    "SIMULATION seed for the Radar demo. All people, mails, grades and exam terms are FICTIONAL.",
+    "Course codes and names are the real KPI FEI TUKE 3rd-year subjects; rename them ONLY here (courses[].name) - mails use {{course:CODE}} placeholders.",
+    "Dates are relative. {week, weekday, time}: week relative to base_monday (weekday 0 = Monday).",
+    "{semester_week, weekday, time}: teaching week of the semester calendar. {exam_week, weekday, time}: week of the exam period.",
+    "{exam_offset_days, time}: relative to the exam term date (registration windows only).",
+    "Placeholders in mails: course, code, teacher, teacher_email, assign, due, grade, max, points, points_needed, points_missing, date, datetime, dm, dmy (W:D[:HH:MM]), student, academic_year, semester_name.",
+    "Seed mails must be dated in week <= -1 with weekday <= 4 (or week <= -2) so they are in the past on every run day."
+  ],
+  "semester": {
+    "name": "ZS 2026/2027",
+    "academic_year": "2026/2027",
+    "teaching_start": "2026-09-21",
+    "teaching_end": "2026-12-18",
+    "exam_start": "2027-01-04",
+    "exam_end": "2027-02-12",
+    "source": "https://schedule.kpi.fei.tuke.sk/",
+    "story_week": 11
+  },
+  "student": {
+    "id": "100001",
+    "moodle_userid": 100001,
+    "username": "js100001",
+    "first_name": "Jana",
+    "last_name": "Študentová",
+    "email": "jana.studentova@student.tuke-sim.sk",
+    "university": "Technická univerzita v Košiciach",
+    "faculty": "Fakulta elektrotechniky a informatiky",
+    "faculty_short": "FEI",
+    "department": "Katedra počítačov a informatiky (KPI)",
+    "study_program": "Informatika",
+    "degree": "Bc.",
+    "study_form": "denná",
+    "year": 3
+  },
+  "courses": [
+    {
+      "code": "ISI",
+      "name": "Inteligentné systémy v informatike",
+      "credits": 6,
+      "teacher": {"name": "Ing. Eva Ukážková, PhD.", "email": "eva.ukazkova@tuke-sim.sk"},
+      "moodle_course_id": 201,
+      "completion": "skúška",
+      "pass_rules": "Zápočet: min. 25 z 50 bodov (4 zadania po 10 bodov + priebežný test 10 bodov). Bez zápočtu sa nie je možné prihlásiť na skúšku. Skúška: písomná, max. 50 bodov.",
+      "points_needed": 25,
+      "points_max": 50,
+      "public_page": null,
+      "slots": [
+        {"id": "ISI-P", "type": "lecture", "weekday": 0, "start": "09:10", "end": "10:40", "room": "PK6 C2.07"},
+        {"id": "ISI-C", "type": "lab", "weekday": 2, "start": "13:00", "end": "14:30", "room": "L9 B5.21"}
+      ],
+      "assignments": [
+        {
+          "id": 2101,
+          "name": "Zadanie 1 – Prehľadávanie stavového priestoru",
+          "intro": "Implementujte algoritmy BFS, DFS a A* pre riešenie hlavolamu 8-puzzle a porovnajte počet expandovaných uzlov. Odovzdajte zdrojový kód a krátky report (PDF).",
+          "due": {"week": -6, "weekday": 2, "time": "23:59"},
+          "max_points": 10,
+          "status": "submitted",
+          "grade": 4,
+          "feedback": "Algoritmus A* nefunguje pre neriešiteľné stavy, report je príliš stručný."
+        },
+        {
+          "id": 2102,
+          "name": "Zadanie 2 – Rozhodovacie stromy",
+          "intro": "Natrénujte rozhodovací strom na priloženom datasete, vyhodnoťte presnosť krížovou validáciou a interpretujte najdôležitejšie atribúty. Odovzdajte Jupyter notebook.",
+          "due": {"week": -3, "weekday": 2, "time": "23:59"},
+          "max_points": 10,
+          "status": "new",
+          "grade": null
+        },
+        {
+          "id": 2103,
+          "name": "Zadanie 3 – Neurónová sieť",
+          "intro": "Navrhnite a natrénujte jednoduchú doprednú neurónovú sieť na klasifikáciu ručne písaných číslic. Odovzdajte notebook s grafmi priebehu učenia a krátke zhodnotenie.",
+          "due": {"week": 0, "weekday": 6, "time": "23:59"},
+          "max_points": 10,
+          "status": "new",
+          "grade": null
+        },
+        {
+          "id": 2104,
+          "name": "Zadanie 4 – Genetický algoritmus",
+          "intro": "Pomocou genetického algoritmu vyriešte problém obchodného cestujúceho pre 30 miest a experimentálne porovnajte vplyv operátorov kríženia a mutácie.",
+          "due": {"week": 2, "weekday": 2, "time": "23:59"},
+          "max_points": 10,
+          "status": "new",
+          "grade": null
+        },
+        {
+          "id": 2105,
+          "name": "Bonusové zadanie – Expertný systém",
+          "intro": "Dobrovoľné bonusové zadanie: navrhnite malý pravidlový expertný systém (min. 15 pravidiel) na odporúčanie voliteľných predmetov. Body sa pripočítavajú k bodom zo zadaní.",
+          "due": {"week": 1, "weekday": 3, "time": "23:59"},
+          "max_points": 5,
+          "status": "new",
+          "grade": null,
+          "published": false,
+          "_note": "Announced by mail msg-005, NOT in Moodle until scenario 'new-assignment'."
+        }
+      ],
+      "extra_grade_items": [
+        {"id": 2190, "name": "Priebežný test", "graderaw": 5, "grademax": 10, "graded": {"week": -2, "weekday": 0, "time": "12:00"}}
+      ],
+      "exam_terms": [
+        {"id": 1, "kind": "riadny", "date": {"exam_week": 2, "weekday": 1, "time": "09:00"}, "room": "PK6 C2.07", "capacity": 60, "registered": 41, "is_registered": false,
+         "registration_open": {"week": -1, "weekday": 2, "time": "18:00"}, "registration_close": {"exam_offset_days": -1, "time": "12:00"}, "note": "Podmienkou je udelený zápočet."},
+        {"id": 2, "kind": "riadny", "date": {"exam_week": 3, "weekday": 3, "time": "09:00"}, "room": "PK6 C2.07", "capacity": 60, "registered": 22, "is_registered": false,
+         "registration_open": {"week": -1, "weekday": 2, "time": "18:00"}, "registration_close": {"exam_offset_days": -1, "time": "12:00"}, "note": "Podmienkou je udelený zápočet."},
+        {"id": 3, "kind": "opravný", "date": {"exam_week": 5, "weekday": 2, "time": "09:00"}, "room": "PK6 C1.16", "capacity": 40, "registered": 0, "is_registered": false,
+         "registration_open": {"exam_offset_days": -14, "time": "08:00"}, "registration_close": {"exam_offset_days": -1, "time": "12:00"}, "note": "Len opravný termín."}
+      ]
+    },
+    {
+      "code": "MSP",
+      "name": "Manažment softvérových projektov",
+      "credits": 5,
+      "teacher": {"name": "prof. Ing. Ján Fiktívny, CSc.", "email": "jan.fiktivny@tuke-sim.sk"},
+      "moodle_course_id": 202,
+      "completion": "skúška",
+      "pass_rules": "Zápočet: min. 26 z 50 bodov za tímový projekt (3 etapy: 15 + 15 + 20 bodov) a prezentácia projektu na cvičení. Skúška: ústna.",
+      "points_needed": 26,
+      "points_max": 50,
+      "public_page": null,
+      "slots": [
+        {"id": "MSP-P", "type": "lecture", "weekday": 1, "start": "09:10", "end": "10:40", "room": "PK6 C2.07"},
+        {"id": "MSP-C", "type": "lab", "weekday": 3, "start": "10:50", "end": "12:20", "room": "BN 3.14"}
+      ],
+      "assignments": [
+        {
+          "id": 2201,
+          "name": "Etapa 1 – Projektový zámer a WBS",
+          "intro": "Tím odovzdá projektový zámer (ciele, rozsah, zainteresované strany) a štruktúru prác WBS do úrovne pracovných balíkov.",
+          "due": {"week": -5, "weekday": 3, "time": "23:59"},
+          "max_points": 15,
+          "status": "submitted",
+          "grade": 12,
+          "graded": {"week": -3, "weekday": 4, "time": "14:25"}
+        },
+        {
+          "id": 2202,
+          "name": "Etapa 2 – Harmonogram a riadenie rizík",
+          "intro": "Vypracujte harmonogram projektu (Ganttov diagram, kritická cesta) a register rizík s pravdepodobnosťou, dopadom a opatreniami.",
+          "due": {"week": -2, "weekday": 3, "time": "23:59"},
+          "max_points": 15,
+          "status": "submitted",
+          "grade": null,
+          "_note": "Submitted, not graded yet - target of scenario 'grade-published'."
+        },
+        {
+          "id": 2203,
+          "name": "Etapa 3 – Priebežná správa a riadenie zmien",
+          "intro": "Odovzdajte priebežnú správu o stave projektu (plán vs. skutočnosť, earned value), záznamy zo stretnutí tímu a návrh riešenia jednej zmenovej požiadavky.",
+          "due": {"week": 0, "weekday": 3, "time": "23:59"},
+          "max_points": 20,
+          "status": "new",
+          "grade": null,
+          "_note": "Target of scenario 'move-deadline'."
+        }
+      ],
+      "extra_grade_items": [],
+      "exam_terms": [
+        {"id": 4, "kind": "riadny", "date": {"exam_week": 2, "weekday": 0, "time": "08:00"}, "room": "BN 3.14", "capacity": 30, "registered": 28, "is_registered": false,
+         "registration_open": {"week": -1, "weekday": 2, "time": "18:00"}, "registration_close": {"exam_offset_days": -3, "time": "12:00"}, "note": "Ústna skúška, poradie podľa prihlásenia."},
+        {"id": 5, "kind": "riadny", "date": {"exam_week": 4, "weekday": 1, "time": "08:00"}, "room": "BN 3.14", "capacity": 30, "registered": 9, "is_registered": false,
+         "registration_open": {"week": -1, "weekday": 2, "time": "18:00"}, "registration_close": {"exam_offset_days": -1, "time": "12:00"}, "note": "Ústna skúška."}
+      ]
+    },
+    {
+      "code": "UX",
+      "name": "Používateľské rozhrania a používateľský zážitok",
+      "credits": 6,
+      "teacher": {"name": "doc. Ing. Marek Vzorový, PhD.", "email": "marek.vzorovy@tuke-sim.sk"},
+      "moodle_course_id": 203,
+      "completion": "skúška",
+      "pass_rules": "Zápočet: aspoň 21 zo 40 možných bodov za cvičenia. Semestrálne zadanie sa odovzdáva v troch priebežných častiach (10 + 15 + 15 bodov). Skúška: max. 60 bodov.",
+      "points_needed": 21,
+      "points_max": 40,
+      "public_page": "https://kurzy.kpi.fei.tuke.sk/ux/index.html",
+      "slots": [
+        {"id": "UX-P", "type": "lecture", "weekday": 2, "start": "10:50", "end": "12:20", "room": "PK6 C1.16"},
+        {"id": "UX-C", "type": "lab", "weekday": 3, "start": "07:30", "end": "09:00", "room": "L9 B5.21"}
+      ],
+      "assignments": [
+        {
+          "id": 2301,
+          "name": "Zadanie – časť 1: Analýza používateľov a persony",
+          "intro": "Prvá priebežná časť semestrálneho zadania: analýza cieľovej skupiny, 2 persony a scenáre použitia navrhovanej aplikácie.",
+          "due": {"week": -5, "weekday": 2, "time": "23:59"},
+          "max_points": 10,
+          "status": "submitted",
+          "grade": 8,
+          "graded": {"week": -4, "weekday": 0, "time": "10:10"}
+        },
+        {
+          "id": 2302,
+          "name": "Zadanie – časť 2: Prototyp používateľského rozhrania",
+          "intro": "Druhá priebežná časť: interaktívny prototyp (low-fi aj hi-fi) hlavných obrazoviek aplikácie a odôvodnenie návrhových rozhodnutí.",
+          "due": {"week": 0, "weekday": 2, "time": "23:59"},
+          "max_points": 15,
+          "status": "new",
+          "grade": null,
+          "_note": "CONFLICT: Moodle says Wednesday, teacher mail msg-001 moves it to Friday 23:59 (Moodle not updated)."
+        },
+        {
+          "id": 2303,
+          "name": "Zadanie – časť 3: Testovanie použiteľnosti",
+          "intro": "Tretia priebežná časť: test použiteľnosti prototypu s min. 5 účastníkmi, vyhodnotenie dotazníkom SUS a návrh úprav. Tretiu časť odovzdajte do konca 12. týždňa semestra.",
+          "due": {"semester_week": 12, "weekday": 6, "time": "23:59"},
+          "max_points": 15,
+          "status": "new",
+          "grade": null,
+          "_note": "Week-number deadline ('do konca 12. týždňa') anchored to the semester calendar."
+        }
+      ],
+      "extra_grade_items": [],
+      "exam_terms": [
+        {"id": 6, "kind": "riadny", "date": {"exam_week": 3, "weekday": 0, "time": "10:00"}, "room": "PK6 C1.16", "capacity": 40, "registered": 15, "is_registered": false,
+         "registration_open": {"week": -1, "weekday": 2, "time": "18:00"}, "registration_close": {"exam_offset_days": -1, "time": "12:00"}, "note": "Písomná skúška, max. 60 bodov. Podmienkou je zápočet."},
+        {"id": 7, "kind": "riadny", "date": {"exam_week": 4, "weekday": 4, "time": "10:00"}, "room": "PK6 C1.16", "capacity": 40, "registered": 6, "is_registered": false,
+         "registration_open": {"week": -1, "weekday": 2, "time": "18:00"}, "registration_close": {"exam_offset_days": -1, "time": "12:00"}, "note": "Písomná skúška, max. 60 bodov. Podmienkou je zápočet."},
+        {"id": 8, "kind": "opravný", "date": {"exam_week": 5, "weekday": 3, "time": "10:00"}, "room": "PK6 C1.16", "capacity": 30, "registered": 0, "is_registered": false,
+         "registration_open": {"exam_offset_days": -14, "time": "08:00"}, "registration_close": {"exam_offset_days": -1, "time": "12:00"}, "note": "Len opravný termín."}
+      ]
+    },
+    {
+      "code": "SMART-IoT",
+      "name": "Internet vecí a chytré zariadenia",
+      "credits": 5,
+      "teacher": {"name": "Ing. Lucia Testovacia, PhD.", "email": "lucia.testovacia@tuke-sim.sk"},
+      "moodle_course_id": 204,
+      "completion": "skúška",
+      "pass_rules": "Zápočet: laboratórne protokoly (10 × 3 body) a semestrálny projekt (30 bodov), na zápočet min. 31 z 60 bodov. Protokol z cvičenia sa odovzdáva do začiatku nasledujúceho cvičenia. Účasť na cvičeniach je povinná (max. 2 absencie). Skúška: písomná.",
+      "points_needed": 31,
+      "points_max": 60,
+      "public_page": null,
+      "slots": [
+        {"id": "SMART-IoT-P", "type": "lecture", "weekday": 0, "start": "13:00", "end": "14:30", "room": "PK6 C1.16"},
+        {"id": "SMART-IoT-C", "type": "lab", "weekday": 1, "start": "13:00", "end": "14:30", "room": "V4 P27 (IoT laboratórium)"}
+      ],
+      "assignments": [
+        {
+          "id": 2401,
+          "name": "Protokol 6 – Bezdrôtová komunikácia (LoRa)",
+          "intro": "Protokol z cvičenia: meranie dosahu a spotreby pri komunikácii LoRa. Odovzdáva sa do začiatku nasledujúceho cvičenia.",
+          "due": {"week": -2, "weekday": 1, "time": "13:00"},
+          "max_points": 3,
+          "status": "submitted",
+          "grade": 2
+        },
+        {
+          "id": 2402,
+          "name": "Protokol 7 – Senzory a MQTT",
+          "intro": "Protokol z cvičenia: zber dát zo senzorov a publikovanie meraní cez MQTT broker. Odovzdáva sa do začiatku nasledujúceho cvičenia.",
+          "due": {"week": -1, "weekday": 1, "time": "13:00"},
+          "max_points": 3,
+          "status": "submitted",
+          "grade": 3,
+          "graded": {"week": -1, "weekday": 3, "time": "14:55"}
+        },
+        {
+          "id": 2403,
+          "name": "Protokol 8 – Node-RED dashboard",
+          "intro": "Protokol z cvičenia: vizualizácia meraní v Node-RED dashboarde a nastavenie upozornení. Odovzdáva sa do začiatku nasledujúceho cvičenia.",
+          "due": {"week": 0, "weekday": 1, "time": "13:00"},
+          "max_points": 3,
+          "status": "new",
+          "grade": null
+        },
+        {
+          "id": 2404,
+          "name": "Semestrálny projekt – chytré zariadenie",
+          "intro": "Navrhnite a zrealizujte vlastné chytré zariadenie (ESP32 + senzory + cloudová vizualizácia). Odovzdajte zdrojový kód, schému zapojenia a 3-minútové video.",
+          "due": {"week": 2, "weekday": 6, "time": "23:59"},
+          "open_from": {"week": -6, "weekday": 0, "time": "08:00"},
+          "max_points": 30,
+          "status": "new",
+          "grade": null
+        }
+      ],
+      "extra_grade_items": [
+        {"id": 2490, "name": "Protokoly 1–5 (súhrn)", "graderaw": 13, "grademax": 15, "graded": {"week": -3, "weekday": 4, "time": "09:00"}}
+      ],
+      "exam_terms": [
+        {"id": 9, "kind": "riadny", "date": {"exam_week": 2, "weekday": 4, "time": "12:00"}, "room": "PK6 C2.07", "capacity": 45, "registered": 30, "is_registered": true,
+         "registration_open": {"week": -1, "weekday": 2, "time": "18:00"}, "registration_close": {"exam_offset_days": -1, "time": "12:00"}, "note": "Písomná skúška."},
+        {"id": 10, "kind": "riadny", "date": {"exam_week": 5, "weekday": 0, "time": "12:00"}, "room": "PK6 C2.07", "capacity": 45, "registered": 4, "is_registered": false,
+         "registration_open": {"week": -1, "weekday": 2, "time": "18:00"}, "registration_close": {"exam_offset_days": -1, "time": "12:00"}, "note": "Písomná skúška."}
+      ]
+    },
+    {
+      "code": "BProj",
+      "name": "Bakalársky projekt",
+      "credits": 4,
+      "teacher": {"name": "Ing. Tomáš Príkladný, PhD.", "email": "tomas.prikladny@tuke-sim.sk"},
+      "moodle_course_id": 205,
+      "completion": "klasifikovaný zápočet",
+      "pass_rules": "Klasifikovaný zápočet: rešerš (20 bodov) a priebežná správa (20 bodov), spolu min. 21 z 40 bodov, a aspoň 4 konzultácie s vedúcim práce počas semestra.",
+      "points_needed": 21,
+      "points_max": 40,
+      "public_page": null,
+      "slots": [
+        {"id": "BProj-K", "type": "lab", "label": "konzultácia", "weekday": 3, "start": "14:40", "end": "16:10", "room": "PK6 C3.05 (kancelária vedúceho)"}
+      ],
+      "assignments": [
+        {
+          "id": 2501,
+          "name": "Rešerš – kapitola 1",
+          "intro": "Odovzdajte prvú kapitolu bakalárskej práce – prehľad súčasného stavu riešenej problematiky (min. 10 strán, citácie podľa normy STN ISO 690).",
+          "due": {"week": -4, "weekday": 6, "time": "23:59"},
+          "max_points": 20,
+          "status": "submitted",
+          "grade": 17
+        },
+        {
+          "id": 2502,
+          "name": "Priebežná správa o stave projektu",
+          "intro": "Stručne popíšte, čo ste počas semestra urobili, aký je stav implementácie a plán do konca semestra (2–3 strany PDF).",
+          "due": {"week": 0, "weekday": 4, "time": "12:00"},
+          "max_points": 20,
+          "status": "new",
+          "grade": null
+        }
+      ],
+      "extra_grade_items": [],
+      "exam_terms": []
+    }
+  ],
+  "grade_history": [
+    {"academic_year": "2025/2026", "semester": "LS", "course_code": "OS", "course_name": "Operačné systémy", "credits": 6, "grade": "B"},
+    {"academic_year": "2025/2026", "semester": "LS", "course_code": "PS", "course_name": "Počítačové siete", "credits": 6, "grade": "A"},
+    {"academic_year": "2025/2026", "semester": "LS", "course_code": "DBS", "course_name": "Databázové systémy", "credits": 6, "grade": "C"},
+    {"academic_year": "2025/2026", "semester": "LS", "course_code": "WEB", "course_name": "Webové technológie", "credits": 5, "grade": "A"},
+    {"academic_year": "2025/2026", "semester": "ZS", "course_code": "OOP", "course_name": "Objektovo orientované programovanie", "credits": 6, "grade": "B"},
+    {"academic_year": "2025/2026", "semester": "ZS", "course_code": "AZA", "course_name": "Algoritmy a zložitosť", "credits": 6, "grade": "D"}
+  ],
+  "messages": [
+    {
+      "id": "msg-001", "system": "teacher", "read": false,
+      "from_name": "{{teacher:UX}}", "from_email": "{{teacher_email:UX}}",
+      "date": {"week": -1, "weekday": 3, "time": "16:42"},
+      "subject": "{{code:UX}} – posun termínu: {{assign:2302}}",
+      "body": "Dobrý deň,\n\nkvôli plánovanej odstávke školského GitLabu posúvam termín odovzdania zadania „{{assign:2302}}“. Namiesto pôvodného termínu ({{due:2302}}) môžete túto časť odovzdať až do piatka {{dm:0:4}} 23:59.\n\nTermín v Moodle zatiaľ nie je zmenený, opravím ho, keď sa dostanem k počítaču. Platí termín z tohto e-mailu.\n\nS pozdravom\n{{teacher:UX}}",
+      "_note": "(a) CONFLICT: moves assignment 2302 to Friday 23:59, Moodle still shows Wednesday."
+    },
+    {
+      "id": "msg-002", "system": "teacher", "read": false,
+      "from_name": "{{teacher:SMART-IoT}}", "from_email": "{{teacher_email:SMART-IoT}}",
+      "date": {"week": -1, "weekday": 1, "time": "14:52"},
+      "subject": "{{course:SMART-IoT}} – príprava na budúce cvičenie",
+      "body": "Ahojte,\n\nna dnešnom cvičení sme nestihli zapojiť senzor DHT22. Do budúceho cvičenia si každý pripraví schému zapojenia senzora DHT22 k doske ESP32 (stačí odfotená schéma z papiera alebo export z Fritzingu) a nahrá ju do úlohy v MS Teams.\n\nBez prípravy nebudete môcť na cvičení pokračovať a cvičenie sa vám nezaráta ako absolvované.\n\n{{teacher:SMART-IoT}}",
+      "_note": "(b) RELATIVE deadline 'do budúceho cvičenia' = next SMART-IoT lab (timetable, Tuesday 13:00 of week 0)."
+    },
+    {
+      "id": "msg-003", "system": "teams", "read": true,
+      "from_name": "Microsoft Teams", "from_email": "noreply-teams@tuke-sim.sk",
+      "date": {"week": -1, "weekday": 1, "time": "14:55"},
+      "subject": "Nová úloha: Príprava – schéma zapojenia DHT22",
+      "body": "{{teacher:SMART-IoT}} pridala novú úlohu v tíme „{{course:SMART-IoT}} – cvičenia“.\n\nÚloha: Príprava – schéma zapojenia DHT22\nTermín odovzdania: bez termínu\nBody: bez hodnotenia\n\nOtvorte Microsoft Teams a zobrazte úlohu.",
+      "_note": "Teams copy of (b) without a due date."
+    },
+    {
+      "id": "msg-004", "system": "teacher", "read": true,
+      "from_name": "{{teacher:MSP}}", "from_email": "{{teacher_email:MSP}}",
+      "date": {"week": -1, "weekday": 2, "time": "10:05"},
+      "subject": "{{code:MSP}} – prezentácie projektov",
+      "body": "Dobrý deň,\n\nprezentácie tímových projektov budú prebiehať na cvičeniach v decembri. Presný termín prezentácie pre jednotlivé tímy upresním neskôr. Pripravte si 10-minútovú prezentáciu stavu projektu (max. 8 slajdov) a ukážku nástroja na riadenie úloh, ktorý tím používa.\n\nOdovzdanie etapy 3 v Moodle platí bez zmeny.\n\n{{teacher:MSP}}",
+      "_note": "(c) AMBIGUOUS: 'termín upresním neskôr'."
+    },
+    {
+      "id": "msg-005", "system": "teacher", "read": false,
+      "from_name": "{{teacher:ISI}}", "from_email": "{{teacher_email:ISI}}",
+      "date": {"week": -1, "weekday": 4, "time": "11:20"},
+      "subject": "{{code:ISI}} – bonusové zadanie",
+      "body": "Dobrý deň,\n\npre študentov, ktorým chýbajú body na zápočet, zverejňujem dobrovoľné bonusové zadanie „{{assign:2105}}“. Úlohou je navrhnúť malý pravidlový expertný systém (min. 15 pravidiel) na odporúčanie voliteľných predmetov.\n\nTermín odovzdania: {{due:2105}}\nMaximum: {{max:2105}} bodov\n\nZadanie pridám do Moodle v priebehu víkendu, odovzdávať sa bude cez Moodle.\n\nS pozdravom\n{{teacher:ISI}}",
+      "_note": "(d) NEW assignment announced by mail, NOT yet in Moodle (scenario 'new-assignment' publishes it)."
+    },
+    {
+      "id": "msg-006", "system": "mais", "read": false,
+      "from_name": "MAIS – študijný systém", "from_email": "mais-noreply@tuke-sim.sk",
+      "date": {"week": -1, "weekday": 2, "time": "18:02"},
+      "subject": "MAIS: Zverejnené termíny skúšok – {{semester_name}}",
+      "body": "Vážená študentka, vážený študent,\n\nv systéme MAIS boli zverejnené termíny skúšok pre zimný semester akademického roka {{academic_year}}. Prihlasovanie na riadne termíny je otvorené od {{datetime:-1:2:18:00}}.\n\nZverejnené termíny pre vaše zapísané predmety:\n- {{course:ISI}} – 3 termíny\n- {{course:MSP}} – 2 termíny\n- {{course:UX}} – 3 termíny\n- {{course:SMART-IoT}} – 2 termíny\n\nKapacita termínov je obmedzená. Na skúšku sa môžete prihlásiť najneskôr do uzávierky prihlasovania uvedenej pri termíne.\n\nToto je automaticky generovaná správa, neodpovedajte na ňu.",
+      "_note": "(e) MAIS exam terms published."
+    },
+    {
+      "id": "msg-007", "system": "teams", "read": false,
+      "from_name": "Microsoft Teams", "from_email": "noreply-teams@tuke-sim.sk",
+      "date": {"week": -1, "weekday": 3, "time": "16:50"},
+      "subject": "{{teacher:UX}} zverejnil príspevok v tíme {{course:UX}}",
+      "body": "{{teacher:UX}} v kanáli Všeobecné (tím {{course:UX}}):\n\n„Kolegovia, odovzdanie 2. časti zadania sa posúva na piatok 23:59, podrobnosti máte v e-maile. Moodle opravím neskôr.“\n\nOdpovedať v Microsoft Teams",
+      "_note": "Teams confirmation of conflict (a)."
+    },
+    {
+      "id": "msg-008", "system": "moodle", "read": true,
+      "from_name": "Moodle TUKE", "from_email": "moodle-noreply@tuke-sim.sk",
+      "date": {"week": -1, "weekday": 4, "time": "08:00"},
+      "subject": "Pripomienka termínu: {{assign:2302}}",
+      "body": "Dobrý deň, {{student}},\n\nblíži sa termín odovzdania zadania „{{assign:2302}}“ v kurze {{course:UX}}.\n\nTermín odovzdania: {{due:2302}}\nStav odovzdania: Nič nebolo odovzdané\n\nZadanie odovzdáte v Moodle: Kurzy → {{code:UX}} → {{assign:2302}}.\n\nToto je automatická správa systému Moodle TUKE (SIMULÁCIA).",
+      "_note": "Moodle reminder still shows the ORIGINAL (Wednesday) date - part of conflict (a)."
+    },
+    {
+      "id": "msg-009", "system": "moodle", "read": true,
+      "from_name": "Moodle TUKE", "from_email": "moodle-noreply@tuke-sim.sk",
+      "date": {"week": -4, "weekday": 0, "time": "10:12"},
+      "subject": "Ohodnotené: {{assign:2301}}",
+      "body": "{{teacher:UX}} ohodnotil(a) vaše odovzdanie zadania „{{assign:2301}}“ v kurze {{course:UX}}.\n\nHodnotenie: {{grade:2301}}\n\nSpätnú väzbu nájdete v Moodle pri zadaní."
+    },
+    {
+      "id": "msg-010", "system": "moodle", "read": true,
+      "from_name": "{{teacher:ISI}} (Moodle)", "from_email": "moodle-noreply@tuke-sim.sk",
+      "date": {"week": -1, "weekday": 0, "time": "09:30"},
+      "subject": "{{code:ISI}}: Oznamy – konzultácie k zadaniu 3",
+      "body": "{{teacher:ISI}} pridala príspevok do fóra Oznamy v kurze {{course:ISI}}:\n\nKonzultácie k zadaniu „{{assign:2103}}“ budú v stredu po cvičení (14:40) v miestnosti L9 B5.21. Termín odovzdania zadania je {{due:2103}}, neskoré odovzdania nebudú akceptované.\n\nPripomínam podmienku zápočtu: min. {{points_needed:ISI}} bodov z 50.\n\nPre zobrazenie príspevku prejdite do Moodle."
+    },
+    {
+      "id": "msg-011", "system": "teacher", "read": false,
+      "from_name": "{{teacher:ISI}}", "from_email": "{{teacher_email:ISI}}",
+      "date": {"week": -1, "weekday": 0, "time": "12:10"},
+      "subject": "{{code:ISI}} – upozornenie na nedostatok bodov",
+      "body": "Dobrý deň, pani Študentová,\n\nevidujem, že ste neodovzdali zadanie „{{assign:2102}}“. Spolu s priebežným testom máte zatiaľ {{points:ISI}} bodov z potrebných {{points_needed:ISI}} na zápočet. Na získanie zápočtu teda potrebujete zo zostávajúcich zadaní získať aspoň {{points_missing:ISI}} bodov.\n\nOdporúčam prísť na konzultácie v stredu.\n\nS pozdravom\n{{teacher:ISI}}",
+      "_note": "Course close to failing: 9 of 25 points, 20 points still available."
+    },
+    {
+      "id": "msg-012", "system": "teacher", "read": true,
+      "from_name": "{{teacher:BProj}}", "from_email": "{{teacher_email:BProj}}",
+      "date": {"week": -1, "weekday": 0, "time": "08:15"},
+      "subject": "{{course:BProj}} – konzultácia a priebežná správa",
+      "body": "Dobrý deň,\n\nnajbližšia konzultácia bude vo štvrtok {{dm:0:3}} o 14:40 v mojej kancelárii PK6 C3.05. Najneskôr do {{due:2502}} mi prosím odovzdajte priebežnú správu cez Moodle.\n\nAk sa nemôžete zúčastniť, dajte mi vedieť vopred.\n\n{{teacher:BProj}}"
+    },
+    {
+      "id": "msg-013", "system": "faculty", "read": true,
+      "from_name": "FEI Newsletter", "from_email": "newsletter@tuke-sim.sk",
+      "date": {"week": -2, "weekday": 4, "time": "09:00"},
+      "subject": "FEI Newsletter – novinky z fakulty",
+      "body": "Milí študenti,\n\nprinášame prehľad noviniek:\n• Fakultné laboratórium robotiky má nové otváracie hodiny.\n• Študentská vedecká konferencia: prihlasovanie príspevkov je otvorené.\n• Nová séria prednášok „Ľudia z praxe“ – každý druhý utorok v aule.\n\nCelý newsletter nájdete na webe fakulty.\n\nAk už nechcete dostávať newsletter, odhláste sa v nastaveniach profilu.",
+      "_note": "(f) noise"
+    },
+    {
+      "id": "msg-014", "system": "other", "read": true,
+      "from_name": "Študentská jedáleň", "from_email": "jedalen@tuke-sim.sk",
+      "date": {"week": -1, "weekday": 4, "time": "10:00"},
+      "subject": "Jedálny lístok na týždeň od {{dm:0:0}}",
+      "body": "Jedálny lístok – výdajňa Menza 1\n\nPondelok: kapustnica, kuracie prsia na prírodno, ryža\nUtorok: hrachová polievka, bravčový guláš, knedľa\nStreda: brokolicový krém, vyprážaný syr, hranolky\nŠtvrtok: paradajková polievka, sviečková na smotane\nPiatok: fazuľová polievka, rybie filé, zemiakový šalát\n\nDobrú chuť! Ceny pre študentov nájdete na webe jedálne.",
+      "_note": "(f) noise – canteen menu"
+    },
+    {
+      "id": "msg-015", "system": "other", "read": false,
+      "from_name": "Kariérne centrum", "from_email": "kariera@tuke-sim.sk",
+      "date": {"week": -1, "weekday": 2, "time": "13:00"},
+      "subject": "Pozvánka: Burza IT pracovných príležitostí",
+      "body": "Pozývame vás na Burzu IT pracovných príležitostí, ktorá sa uskutoční {{dmy:1:2}} o 10:00 vo foyeri hlavnej budovy. Príďte sa porozprávať s firmami o stážach a brigádach. Registrácia nie je potrebná.\n\nKariérne centrum",
+      "_note": "(f) noise – optional event"
+    },
+    {
+      "id": "msg-016", "system": "faculty", "read": true,
+      "from_name": "Študijné oddelenie FEI", "from_email": "studijne-fei@tuke-sim.sk",
+      "date": {"week": -1, "weekday": 3, "time": "09:00"},
+      "subject": "Zmena úradných hodín študijného oddelenia",
+      "body": "Oznamujeme študentom, že v týždni od {{dm:0:0}} budú úradné hodiny študijného oddelenia skrátené: pondelok a streda 9:00 – 11:00. V piatok bude študijné oddelenie zatvorené.\n\nĎakujeme za pochopenie."
+    },
+    {
+      "id": "msg-017", "system": "moodle", "read": true,
+      "from_name": "Adam Kolega (Moodle)", "from_email": "moodle-noreply@tuke-sim.sk",
+      "date": {"week": -1, "weekday": 2, "time": "20:15"},
+      "subject": "{{code:UX}}: Diskusia – otázka k 2. časti zadania",
+      "body": "Adam Kolega pridal príspevok do fóra Diskusia v kurze {{course:UX}}:\n\n„Dobrý deň, musí byť hi-fi prototyp klikateľný vo Figme, alebo stačia exportované obrazovky? Ďakujem.“\n\nPre zobrazenie diskusie prejdite do Moodle."
+    },
+    {
+      "id": "msg-018", "system": "mais", "read": true,
+      "from_name": "MAIS – študijný systém", "from_email": "mais-noreply@tuke-sim.sk",
+      "date": {"week": -3, "weekday": 1, "time": "11:00"},
+      "subject": "MAIS: Potvrdenie o návšteve školy",
+      "body": "Vaša žiadosť o potvrdenie o návšteve školy bola spracovaná. Potvrdenie si môžete stiahnuť v systéme MAIS v časti Žiadosti → Potvrdenia.\n\nToto je automaticky generovaná správa."
+    },
+    {
+      "id": "msg-019", "system": "teams", "read": true,
+      "from_name": "Microsoft Teams", "from_email": "noreply-teams@tuke-sim.sk",
+      "date": {"week": -1, "weekday": 1, "time": "09:00"},
+      "subject": "Pozvánka na stretnutie: Konzultácie MSP – etapa 3",
+      "body": "{{teacher:MSP}} vás pozýva na online stretnutie v Microsoft Teams.\n\nKonzultácie {{code:MSP}} – etapa 3 (nepovinné)\nKedy: {{datetime:0:2:16:20}} – 17:50\nKde: Microsoft Teams, tím {{course:MSP}}\n\nPripojiť sa cez Microsoft Teams"
+    },
+    {
+      "id": "msg-020", "system": "faculty", "read": true,
+      "from_name": "Referát zahraničných vzťahov FEI", "from_email": "erasmus-fei@tuke-sim.sk",
+      "date": {"week": -2, "weekday": 2, "time": "10:30"},
+      "subject": "Erasmus+ – výberové konanie na letný semester",
+      "body": "Milí študenti,\n\notvárame výberové konanie na študijné pobyty Erasmus+ v letnom semestri. Prihlášky spolu s motivačným listom a výpisom výsledkov z MAIS posielajte do {{dmy:2:4}} 12:00.\n\nInformačné stretnutie sa uskutoční {{dmy:0:1}} o 15:00 v zasadačke dekanátu.",
+      "_note": "Optional deadline (not a course obligation)."
+    },
+    {
+      "id": "msg-021", "system": "other", "read": false,
+      "from_name": "Univerzitná knižnica", "from_email": "kniznica@tuke-sim.sk",
+      "date": {"week": -1, "weekday": 3, "time": "07:00"},
+      "subject": "Upozornenie: blíži sa koniec výpožičnej lehoty",
+      "body": "Vážená čitateľka,\n\nvýpožičná lehota nasledujúcich dokumentov končí {{dmy:0:4}}:\n• Úvod do strojového učenia (učebnica)\n• Riadenie IT projektov v praxi (skriptá)\n\nVýpožičku môžete predĺžiť online v čitateľskom konte alebo dokumenty vrátiť vo výpožičnom oddelení.",
+      "_note": "Non-course personal deadline (library)."
+    },
+    {
+      "id": "msg-022", "system": "moodle", "read": true,
+      "from_name": "Moodle TUKE", "from_email": "moodle-noreply@tuke-sim.sk",
+      "date": {"week": -1, "weekday": 3, "time": "15:00"},
+      "subject": "Ohodnotené: {{assign:2402}}",
+      "body": "{{teacher:SMART-IoT}} ohodnotil(a) vaše odovzdanie zadania „{{assign:2402}}“ v kurze {{course:SMART-IoT}}.\n\nHodnotenie: {{grade:2402}}\n\nSpätnú väzbu nájdete v Moodle pri zadaní."
+    },
+    {
+      "id": "msg-023", "system": "moodle", "read": true,
+      "from_name": "Moodle TUKE", "from_email": "moodle-noreply@tuke-sim.sk",
+      "date": {"week": -3, "weekday": 4, "time": "14:30"},
+      "subject": "Ohodnotené: {{assign:2201}}",
+      "body": "{{teacher:MSP}} ohodnotil(a) vaše odovzdanie zadania „{{assign:2201}}“ v kurze {{course:MSP}}.\n\nHodnotenie: {{grade:2201}}\n\nSpätnú väzbu nájdete v Moodle pri zadaní."
+    },
+    {
+      "id": "msg-024", "system": "teams", "read": true,
+      "from_name": "Microsoft Teams", "from_email": "noreply-teams@tuke-sim.sk",
+      "date": {"week": -2, "weekday": 1, "time": "13:20"},
+      "subject": "{{teacher:BProj}} zdieľal(a) súbor: Šablóna záverečnej práce.docx",
+      "body": "{{teacher:BProj}} zdieľal(a) súbor v tíme {{course:BProj}}:\n\nŠablóna záverečnej práce.docx\n\nOtvoriť v Microsoft Teams"
+    },
+    {
+      "id": "msg-025", "system": "faculty", "read": true,
+      "from_name": "Dekanát FEI", "from_email": "dekanat-fei@tuke-sim.sk",
+      "date": {"week": -1, "weekday": 0, "time": "07:30"},
+      "subject": "Študentská anketa kvality výučby",
+      "body": "Milí študenti,\n\npomôžte nám zlepšiť výučbu a vyplňte anonymnú anketu kvality výučby za zimný semester. Anketa je otvorená do {{dmy:1:6}}. Vyplnenie trvá približne 10 minút.\n\nĎakujeme,\ndekanát FEI",
+      "_note": "Optional (survey)."
+    },
+    {
+      "id": "msg-026", "system": "other", "read": true,
+      "from_name": "Študentský športový klub", "from_email": "klub@tuke-sim.sk",
+      "date": {"week": -1, "weekday": 2, "time": "19:30"},
+      "subject": "Futsalový turnaj fakúlt – hľadáme hráčov",
+      "body": "Ahojte,\n\nv sobotu {{dm:1:5}} organizujeme futsalový turnaj fakúlt v telocvični na internátoch. Ak máte záujem hrať za FEI, odpíšte na tento e-mail. Tešíme sa!",
+      "_note": "(f) noise – event"
+    },
+    {
+      "id": "msg-027", "system": "moodle", "read": true,
+      "from_name": "Moodle TUKE", "from_email": "moodle-noreply@tuke-sim.sk",
+      "date": {"week": -1, "weekday": 4, "time": "09:00"},
+      "subject": "Pripomienka termínu: {{assign:2403}}",
+      "body": "Dobrý deň, {{student}},\n\nblíži sa termín odovzdania zadania „{{assign:2403}}“ v kurze {{course:SMART-IoT}}.\n\nTermín odovzdania: {{due:2403}}\nStav odovzdania: Nič nebolo odovzdané\n\nToto je automatická správa systému Moodle TUKE (SIMULÁCIA)."
+    },
+    {
+      "id": "msg-028", "system": "teacher", "read": true,
+      "from_name": "{{teacher:MSP}}", "from_email": "{{teacher_email:MSP}}",
+      "date": {"week": -2, "weekday": 4, "time": "11:00"},
+      "subject": "Re: Otázka k harmonogramu",
+      "body": "Dobrý deň,\n\náno, kritickú cestu vyznačte priamo v Ganttovom diagrame. Etapu 2 budem hodnotiť priebežne, výsledky budú v Moodle najneskôr do konca budúceho týždňa.\n\n{{teacher:MSP}}\n\n> Dobrý deň, máme v harmonograme vyznačiť aj kritickú cestu? Ďakujem, {{student}}"
+    },
+    {
+      "id": "msg-029", "system": "teacher", "read": false,
+      "from_name": "{{teacher:BProj}}", "from_email": "{{teacher_email:BProj}}",
+      "date": {"week": -1, "weekday": 3, "time": "18:20"},
+      "subject": "Osnova bakalárskej práce",
+      "body": "Dobrý deň, pani Študentová,\n\nna základe dnešnej konzultácie mi prosím pošlite e-mailom podrobnú osnovu bakalárskej práce (kapitoly a podkapitoly) do konca 13. týždňa semestra. Osnovu nebudeme odovzdávať cez Moodle.\n\nS pozdravom\n{{teacher:BProj}}",
+      "_note": "WEEK-NUMBER deadline 'do konca 13. týždňa' (resolve via GET /semester), mail-only."
+    }
+  ],
+  "scenarios": {
+    "move-deadline": {
+      "title": "Učiteľ posunie termín",
+      "description": "Moodle: termín etapy 3 (MSP) +2 dni a učiteľ pošle e-mail.",
+      "assignment_id": 2203,
+      "days": 2,
+      "mail": {
+        "system": "teacher",
+        "from_name": "{{teacher:MSP}}",
+        "from_email": "{{teacher_email:MSP}}",
+        "subject": "{{code:MSP}} – posun termínu: {{assign:2203}}",
+        "body": "Dobrý deň,\n\nna základe vašich žiadostí posúvam termín odovzdania „{{assign:2203}}“ o {{days}} dni.\n\nPôvodný termín: {{old_due}}\nNový termín: {{due:2203}}\n\nTermín v Moodle je už aktualizovaný.\n\nS pozdravom\n{{teacher:MSP}}"
+      }
+    },
+    "new-assignment": {
+      "title": "Nové zadanie v Moodle",
+      "description": "Učiteľka ISI zverejní v Moodle bonusové zadanie (ohlásené skôr e-mailom).",
+      "assignment_id": 2105,
+      "mail": {
+        "system": "moodle",
+        "from_name": "Moodle TUKE",
+        "from_email": "moodle-noreply@tuke-sim.sk",
+        "subject": "Nové zadanie v kurze {{code:ISI}}: {{assign:2105}}",
+        "body": "V kurze {{course:ISI}} bolo zverejnené nové zadanie „{{assign:2105}}“.\n\nTermín odovzdania: {{due:2105}}\nMaximum: {{max:2105}} bodov\n\nZadanie nájdete v Moodle: Kurzy → {{code:ISI}} → {{assign:2105}}.\n\nToto je automatická správa systému Moodle TUKE (SIMULÁCIA)."
+      }
+    },
+    "exam-filling-up": {
+      "title": "Termín skúšky sa zapĺňa",
+      "description": "MAIS: 1. riadny termín ISI sa zaplní na kapacitu − 1.",
+      "exam_term_id": 1
+    },
+    "grade-published": {
+      "title": "Zverejnené hodnotenie",
+      "description": "Moodle: učiteľ ohodnotí etapu 2 (MSP) a príde notifikácia.",
+      "assignment_id": 2202,
+      "grade": 11,
+      "feedback": "Harmonogram je prehľadný, v registri rizík chýbajú vlastníci rizík a plán reakcie pre dve najvážnejšie riziká.",
+      "mail": {
+        "system": "moodle",
+        "from_name": "Moodle TUKE",
+        "from_email": "moodle-noreply@tuke-sim.sk",
+        "subject": "Ohodnotené: {{assign:2202}}",
+        "body": "{{teacher:MSP}} ohodnotil(a) vaše odovzdanie zadania „{{assign:2202}}“ v kurze {{course:MSP}}.\n\nHodnotenie: {{grade:2202}}\nSpätná väzba: {{feedback}}\n\nPodrobnosti nájdete v Moodle pri zadaní."
+      }
+    }
+  }
+}

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Radar Simulator – SIMULATION</title>
+  <link rel="stylesheet" href="/static/sim.css">
+  <style>
+    .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1rem; }
+    .tile { display: block; text-decoration: none; color: inherit; }
+    .tile:hover { border-color: var(--accent); }
+    .tile h2 { color: var(--accent); }
+    code { background: #eef0f4; padding: 0 0.3rem; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <div class="sim-banner">
+    <span class="sim-badge">SIMULATION</span>
+    <span>Simulované školské portály pre demo Radar – všetky osoby a dáta sú fiktívne</span>
+    <nav><a href="/admin/">Admin</a><a href="/moodle/">Moodle</a><a href="/mais/">MAIS</a><a href="/mail/">Pošta</a><a href="/docs">API</a></nav>
+  </div>
+  <main class="page">
+    <div class="page-head">
+      <h1>Radar Simulator</h1>
+      <span class="muted" id="health">…</span>
+    </div>
+    <p class="muted">Tieto portály nahrádzajú systémy, ku ktorým v deme nemáme prístup. Skutočné sú len
+      kódy a názvy predmetov a kalendár semestra (KPI FEI TUKE).</p>
+    <div class="tiles">
+      <a class="card tile" href="/admin/"><h2>Ovládací panel</h2><p>Scenáre pre živé demo, úpravy termínov, reset.</p></a>
+      <a class="card tile" href="/moodle/"><h2>Moodle (SIM)</h2><p>Kurzy a zadania. API: <code>/moodle/webservice/rest/server.php</code></p></a>
+      <a class="card tile" href="/mais/"><h2>MAIS (SIM)</h2><p>Zápisný list, termíny skúšok, hodnotenia.</p></a>
+      <a class="card tile" href="/mail/"><h2>Školská pošta (SIM)</h2><p>E-maily z Teams, Moodle, MAIS a od učiteľov.</p></a>
+      <a class="card tile" href="/timetable.ics"><h2>Rozvrh (.ics)</h2><p>iCalendar s týždennými udalosťami. JSON: <code>/timetable.json</code></p></a>
+      <a class="card tile" href="/docs"><h2>API dokumentácia</h2><p>OpenAPI / Swagger pre backend.</p></a>
+    </div>
+  </main>
+  <script src="/static/common.js"></script>
+  <script>
+    SIM.api("/health").then((h) => {
+      document.getElementById("health").textContent =
+        `čas simulácie: ${SIM.fmt(h.now)} · základný pondelok ${h.base_monday} · ${h.semester_week ?? "?"}. týždeň`;
+    }).catch((e) => SIM.toast(e.message, "error"));
+  </script>
+</body>
+</html>

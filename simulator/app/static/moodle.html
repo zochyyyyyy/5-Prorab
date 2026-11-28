@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Moodle TUKE – SIMULATION</title>
+  <link rel="stylesheet" href="/static/sim.css">
+  <style>
+    .moodle-head { background: #c25e00; color: #fff; border-radius: var(--radius); padding: 1rem 1.2rem; margin: 0.5rem 0 1rem; }
+    .moodle-head h1 { color: #fff; }
+    .moodle-head .muted { color: #ffe3c7; }
+    .courses { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 1rem; }
+    @media (max-width: 500px) { .courses { grid-template-columns: 1fr; } }
+    .course h2 { color: #c25e00; }
+    .course .rules { font-size: 0.85rem; color: var(--muted); }
+    .assign { padding: 0.55rem 0; border-top: 1px solid var(--line); }
+    .assign.highlight { background: #fff3c4; border-radius: 6px; }
+    .assign .row { display: flex; justify-content: space-between; gap: 0.5rem; align-items: baseline; }
+    .assign p { margin: 0.2rem 0 0; font-size: 0.85rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="sim-banner">
+    <span class="sim-badge">SIMULATION</span>
+    <span>Simulovaný Moodle – fiktívne zadania a hodnotenia</span>
+    <nav><a href="/">Úvod</a><a href="/admin/">Admin</a><a href="/moodle/" aria-current="page">Moodle</a><a href="/mais/">MAIS</a><a href="/mail/">Pošta</a></nav>
+  </div>
+  <main class="page">
+    <div class="moodle-head">
+      <h1>TUKE Moodle SIMULATION</h1>
+      <div class="muted" id="who">…</div>
+    </div>
+    <div class="courses" id="courses"></div>
+  </main>
+  <script src="/static/common.js"></script>
+  <script>
+    "use strict";
+    const params = new URLSearchParams(location.search);
+    const focusCmid = params.get("cmid");
+    const focusCourse = params.get("course");
+
+    function statusPill(a, now) {
+      if (a.grade !== null) return `<span class="pill ok">ohodnotené ${a.grade}/${a.max_points}</span>`;
+      if (a.status === "submitted") return '<span class="pill info">odovzdané</span>';
+      if (new Date(a.due) < new Date(now)) return '<span class="pill bad">neodovzdané, po termíne</span>';
+      return '<span class="pill warn">neodovzdané</span>';
+    }
+
+    async function load() {
+      const st = await SIM.api("/admin/api/state");
+      document.getElementById("who").textContent = `Prihlásená: ${st.student.name} · ${st.semester.name}`;
+      document.getElementById("courses").innerHTML = st.courses.map((c) => {
+        const items = st.assignments.filter((a) => a.course_code === c.code && a.published);
+        const hl = String(c.moodle_course_id) === focusCourse ? ' style="outline:3px solid #c25e00"' : "";
+        return `<section class="card course"${hl} id="course-${c.moodle_course_id}">
+          <h2>${SIM.esc(c.code)} – ${SIM.esc(c.name)}</h2>
+          <div class="rules">${SIM.esc(c.teacher)} · body: <strong>${c.points_earned}</strong> / potrebné ${c.points_needed} z ${c.points_max}<br>${SIM.esc(c.pass_rules)}</div>
+          ${items.map((a) => `<div class="assign ${String(a.cmid) === focusCmid ? "highlight" : ""}" id="cmid-${a.cmid}">
+              <div class="row"><strong>${SIM.esc(a.name)}</strong>${statusPill(a, st.now)}</div>
+              <div class="row"><small>Termín: ${SIM.esc(SIM.fmt(a.due))} (${SIM.esc(SIM.rel(a.due, st.now))})</small><small>max. ${a.max_points} b.</small></div>
+              <p>${SIM.esc(a.intro)}</p></div>`).join("") || '<p class="empty">Žiadne zadania.</p>'}
+        </section>`;
+      }).join("");
+      const target = focusCmid ? document.getElementById(`cmid-${focusCmid}`) : focusCourse ? document.getElementById(`course-${focusCourse}`) : null;
+      if (target && !load.scrolled) { target.scrollIntoView({ block: "center" }); load.scrolled = true; }
+    }
+    load().catch((e) => SIM.toast(e.message, "error"));
+    setInterval(() => load().catch(() => {}), 5000);
+  </script>
+</body>
+</html>
