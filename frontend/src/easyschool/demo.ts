@@ -1,20 +1,20 @@
 import { createFixtures } from './fixtures.ts'
 import { addDays, demoCalendar, fromLocalInput, localDate, sortTasks, weekStart } from './domain.ts'
-import type { RadarApi, Task, Workspace } from './types.ts'
+import type { EasySchoolApi, Task, Workspace } from './types.ts'
 
 type Store = Pick<Storage, 'getItem' | 'setItem'>
 export function resetDemoStorage() {
   try {
-    window.localStorage.removeItem('radar-demo-v2-' + weekStart())
+    window.localStorage.removeItem('easyschool-demo-v2-' + weekStart())
   } catch {
     /* Reset still works for an in-memory demo. */
   }
 }
 export function createDemoApi(
   options: { now?: Date; storage?: Store | null; delay?: number } = {},
-): RadarApi {
+): EasySchoolApi {
   const now = options.now ?? new Date()
-  const key = 'radar-demo-v2-' + weekStart(now)
+  const key = 'easyschool-demo-v2-' + weekStart(now)
   let data: Workspace = createFixtures(now)
   let syncCount = 0
   let storage = options.storage

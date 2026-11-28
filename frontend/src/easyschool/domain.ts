@@ -1,4 +1,4 @@
-import type { Task } from './types.ts'
+import type { Course, Task } from './types.ts'
 
 export const ZONE = 'Europe/Bratislava'
 export const kindNames = {
@@ -126,8 +126,28 @@ export function needsReview(task: Task) {
   return (
     task.status === 'proposed' ||
     !task.deadline ||
+    task.confidence < 0.6 ||
+    Boolean(task.conflict) ||
+    !task.evidence.length ||
+    task.evidence.some((e) => !e.quote_verified) ||
     task.flags.some((f) => f === 'conflict' || f === 'uncertain')
   )
+}
+export function courseThreshold(course: Course) {
+  const { points_current: current, points_needed: needed, points_max: maximum } = course
+  if (
+    course.pass_status === 'unknown' ||
+    current === null ||
+    needed === null ||
+    maximum === null ||
+    ![current, needed, maximum].every(Number.isFinite) ||
+    current < 0 ||
+    needed <= 0 ||
+    maximum <= 0 ||
+    needed > maximum
+  )
+    return { known: false, remaining: null }
+  return { known: true, remaining: Math.max(0, needed - current) }
 }
 export function inWeek(task: Task, start: string) {
   if (!task.deadline) return task.status === 'proposed'
@@ -156,7 +176,7 @@ export function demoCalendar(tasks: Task[], now = new Date()) {
     .map((task) =>
       [
         'BEGIN:VEVENT',
-        `UID:${escapeIcs(task.id)}@radar-demo`,
+        `UID:${escapeIcs(task.id)}@easyschool-demo`,
         `DTSTAMP:${utcIcs(now.toISOString())}`,
         `DTSTART:${utcIcs(task.deadline!)}`,
         `SUMMARY:${escapeIcs(`[DEMO] ${task.course_code}: ${task.title}`)}`,
@@ -168,7 +188,7 @@ export function demoCalendar(tasks: Task[], now = new Date()) {
   return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Prorab//Radar Demo//EN',
+    'PRODID:-//Prorab//EasySchool Demo//EN',
     ...events,
     'END:VCALENDAR',
     '',

@@ -2,18 +2,56 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   addDays,
+  courseThreshold,
   demoCalendar,
   fromLocalInput,
   inWeek,
   localDate,
   publicCourseUrl,
+  needsReview,
   safeUrl,
   weekStart,
-} from '../src/radar/domain.ts'
-import { createFixtures } from '../src/radar/fixtures.ts'
-import { createDemoApi } from '../src/radar/demo.ts'
+} from '../src/easyschool/domain.ts'
+import { createFixtures } from '../src/easyschool/fixtures.ts'
+import { createDemoApi } from '../src/easyschool/demo.ts'
 
 const now = new Date('2026-11-28T14:00:00Z')
+
+test('missing or unverified course rules never become a satisfied threshold', () => {
+  const course = createFixtures(now).courses[0]
+  assert.deepEqual(courseThreshold(course), { known: true, remaining: 7 })
+  assert.deepEqual(courseThreshold({ ...course, points_needed: null }), {
+    known: false,
+    remaining: null,
+  })
+  assert.deepEqual(courseThreshold({ ...course, points_needed: 0, points_max: 0 }), {
+    known: false,
+    remaining: null,
+  })
+  assert.deepEqual(courseThreshold({ ...course, pass_status: 'unknown', points_current: 40 }), {
+    known: false,
+    remaining: null,
+  })
+  assert.deepEqual(courseThreshold({ ...course, points_current: 25 }), {
+    known: true,
+    remaining: 0,
+  })
+})
+
+test('low confidence and unmatched evidence require review even when a producer omits the flag', () => {
+  const task = createFixtures(now).tasks.find((task) => task.status === 'confirmed')!
+  assert.equal(needsReview({ ...task, confidence: 0.4, flags: [] }), true)
+  assert.equal(needsReview({ ...task, evidence: [], flags: [] }), true)
+  assert.equal(
+    needsReview({
+      ...task,
+      evidence: task.evidence.map((e) => ({ ...e, quote_verified: false })),
+      flags: [],
+    }),
+    true,
+  )
+  assert.equal(needsReview({ ...task, flags: [] }), false)
+})
 
 test('Bratislava dates keep the local date and correct winter/summer offset', () => {
   assert.equal(fromLocalInput('2026-12-03T23:59'), '2026-12-03T23:59:00+01:00')
@@ -70,9 +108,9 @@ test('conflicted tasks require a source choice before confirmation; calendar exc
   assert.ok(!resolved.flags.includes('conflict'))
   await api.patchTask('demo_rest', { status: 'confirmed' })
   const ics = await (await api.calendar()).text()
-  assert.match(ics, /demo_rest@radar-demo/)
-  assert.doesNotMatch(ics, /demo_ui@radar-demo/)
-  assert.doesNotMatch(ics, /demo_lab@radar-demo/)
+  assert.match(ics, /demo_rest@easyschool-demo/)
+  assert.doesNotMatch(ics, /demo_ui@easyschool-demo/)
+  assert.doesNotMatch(ics, /demo_lab@easyschool-demo/)
 })
 
 test('calendar escapes injected fields instead of creating new calendar properties', () => {
