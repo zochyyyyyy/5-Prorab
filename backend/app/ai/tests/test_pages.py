@@ -74,6 +74,69 @@ def test_fetch_page_offline_uses_snapshot(dirs, monkeypatch):
         pages.fetch_page("https://kurzy.example/none.html")  # no snapshot -> error
 
 
+def _serve(monkeypatch, html_by_call: list[str], calls: list):
+    def fake_urlopen(req, timeout):
+        calls.append(req.full_url)
+        return FakeResponse(html_by_call[min(len(calls), len(html_by_call)) - 1])
+
+    monkeypatch.setattr(pages, "urlopen", fake_urlopen)
+
+
+def test_check_page_detects_update_and_skips_fresh_copy(dirs, monkeypatch):
+    url = "https://kurzy.example/dbs/index.html"
+    calls: list = []
+    v1 = "<p>Odovzdanie 1 – 5. týždeň</p>"
+    v2 = "<p>Odovzdanie 1 – 6. týždeň</p><p>Nový oznam</p>"
+    _serve(monkeypatch, [v1, v2], calls)
+
+    first = pages.check_page(url, max_age_s=0)
+    assert first.first_seen and not first.changed and first.fetched
+
+    cached = pages.check_page(url, max_age_s=3600)  # fresh copy -> no request
+    assert not cached.fetched and not cached.changed and len(calls) == 1
+
+    second = pages.check_page(url, max_age_s=0)
+    assert second.changed and second.fetched and len(calls) == 2
+    assert second.added_lines == ["Odovzdanie 1 – 6. týždeň", "Nový oznam"]
+    assert second.removed_lines == ["Odovzdanie 1 – 5. týždeň"]
+
+
+def test_check_page_compares_with_committed_snapshot(dirs, monkeypatch):
+    url = "https://kurzy.example/ux/index.html"
+    snap = dirs / "snapshots"
+    snap.mkdir()
+    data = {"url": url, "fetched_at": "2026-11-28T16:30:00+01:00", "text": "Stará verzia"}
+    (snap / f"{pages.snapshot_name(url)}.json").write_text(json.dumps(data), encoding="utf-8")
+    _serve(monkeypatch, ["<p>Nová verzia</p>"], [])
+    check = pages.check_page(url)
+    assert check.changed and not check.first_seen
+    assert check.added_lines == ["Nová verzia"] and check.removed_lines == ["Stará verzia"]
+
+
+def test_refresh_course_pages_reports_each_page(dirs, monkeypatch):
+    from app.ai import refresh
+
+    ok_url, bad_url = "https://kurzy.example/kp.html", "https://kurzy.example/missing.html"
+
+    def fake_urlopen(req, timeout):
+        if req.full_url == bad_url:
+            raise OSError("offline")
+        return FakeResponse("<p>KP info</p>")
+
+    monkeypatch.setattr(pages, "urlopen", fake_urlopen)
+    monkeypatch.setattr(refresh, "extract", lambda text, source, reference=None: [source["id"]])
+    entries = [{"code": "KP", "name": "Komponentové", "url": ok_url}, {"code": "X", "url": bad_url}]
+    ok, bad = refresh.refresh_course_pages(entries)
+    assert ok["status"] == "ok" and ok["items"] == ["src_kp"] and ok["first_seen"]
+    assert bad["status"] == "error" and "offline" in bad["error"] and bad["items"] == []
+
+
+def test_profile_lists_real_course_pages():
+    urls = [p["url"] for p in pages.profile_course_pages()]
+    assert "https://kurzy.kpi.fei.tuke.sk/kp/pages/info.html" in urls
+    assert all(u.startswith("https://") for u in urls)
+
+
 def test_extract_course_page_builds_course_source(monkeypatch):
     page = pages.Page("https://k/ux", "UX – Informácie\nText", "2026-11-28T16:30:00+01:00", "ok")
     monkeypatch.setattr(pages, "fetch_page", lambda url: page)
