@@ -1,19 +1,19 @@
 # One command for the whole demo:  docker compose up --build
 # Web app: http://localhost:8080   API: http://localhost:8000/api   Simulator admin: http://localhost:8100/admin/
+# Settings come from .env (see .env.example); only values that differ inside containers are set here.
+# Ports are bound to 127.0.0.1: the API has no login, so it must not be reachable from the network.
 services:
   simulator:
     build:
       context: .
       dockerfile: docker/simulator.Dockerfile
     ports:
-      - "8100:8100"
+      - "127.0.0.1:8100:8100"
     env_file:
       - path: .env
         required: false
     environment:
       TZ: Europe/Bratislava
-      SIM_MOODLE_TOKEN: ${SIM_MOODLE_TOKEN:-demo-moodle-token}
-      SIM_NOW: ${SIM_NOW:-}
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8100/health')"]
       interval: 10s
@@ -25,16 +25,15 @@ services:
       context: .
       dockerfile: docker/backend.Dockerfile
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     env_file:
       - path: .env
         required: false
     environment:
       TZ: Europe/Bratislava
       SIM_BASE_URL: http://simulator:8100
-      SIM_PUBLIC_URL: ${SIM_PUBLIC_URL:-http://localhost:8100}
-      SIM_MOODLE_TOKEN: ${SIM_MOODLE_TOKEN:-demo-moodle-token}
       DATABASE_URL: sqlite:////data/easyschool.db
+      AI_CACHE_DIR: /data/ai-cache
     volumes:
       - easyschool-data:/data
     depends_on:
@@ -46,7 +45,7 @@ services:
       context: .
       dockerfile: docker/frontend.Dockerfile
     ports:
-      - "8080:80"
+      - "127.0.0.1:8080:80"
     depends_on:
       - backend
 
