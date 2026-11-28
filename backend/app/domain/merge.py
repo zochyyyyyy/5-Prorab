@@ -10,7 +10,7 @@
 
 from dataclasses import dataclass
 
-from app import clock
+from app.core import clock
 from app.domain.deadlines import Resolution
 
 UNCERTAIN_BELOW = 0.6  # CONTRACT.md

@@ -3,20 +3,19 @@
 import hashlib
 import json
 import logging
-import os
 from pathlib import Path
+
+from app.core.config import get_settings
 
 log = logging.getLogger(__name__)
 
-DEFAULT_DIR = Path(__file__).resolve().parent / ".cache"
-
 
 def cache_dir() -> Path:
-    return Path(os.getenv("AI_CACHE_DIR") or DEFAULT_DIR)
+    return get_settings().ai_cache_dir
 
 
 def enabled() -> bool:
-    return os.getenv("AI_CACHE", "1") != "0"
+    return get_settings().ai_cache
 
 
 def make_key(*parts: str) -> str:

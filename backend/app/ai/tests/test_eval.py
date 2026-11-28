@@ -1,7 +1,7 @@
 import json
 
-from app.ai.eval import run_eval
 from app.ai.extract import mail_text
+from app.ai.tools.eval import run_eval
 
 COURSES = {"UX": "Používateľské rozhrania a používateľský zážitok"}
 

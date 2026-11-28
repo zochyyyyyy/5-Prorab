@@ -5,7 +5,7 @@ The MVP has no grade source yet (MAIS comes later), so points stay 0 and pass_st
 
 from datetime import datetime
 
-from app import clock
+from app.core import clock
 
 OPEN_STATUSES = {"proposed", "confirmed"}
 

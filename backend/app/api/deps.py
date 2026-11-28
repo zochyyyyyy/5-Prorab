@@ -3,8 +3,8 @@ from collections.abc import Iterator
 
 from fastapi import Request
 
-from app.config import Settings
-from app.store.db import connect
+from app.core.config import Settings
+from app.storage.db import connect
 
 
 def get_settings(request: Request) -> Settings:

@@ -20,18 +20,12 @@ Copy `../.env.example` to `../.env` (repo root) and put your personal `PERUN_API
 Without a key everything runs, but pages cannot be turned into tasks (the source reports
 `ai_unavailable`) and link selection falls back to the keyword filter.
 
-| Variable | Default | Meaning |
-|---|---|---|
-| `DATABASE_URL` | `backend/data/app.db` | `sqlite:///path` (compose uses `/data/easyschool.db`) |
-| `COURSES` | `UX` | Course codes from `config/school-tuke-fei.json` whose page is crawled |
-| `STUDENT_LABS` | – | Your lab times, e.g. `UX=st 09:10`, so "pred začatím N. cvičenia" is exact |
-| `CRAWL_ENABLED` | `true` | Background crawl at start and every `CRAWL_INTERVAL_S` (21600) |
-| `AI_NAVIGATION` | `true` | AI chooses which links to follow (keyword safety net always on) |
-| `EXTRA_COURSE_HOSTS` | – | More hosts allowed for `POST /api/sources` (https only) |
-| `DISCORD_WEBHOOK_URL` | – | Enables `POST /api/notify/test` |
-| `APP_NOW` | – | Freeze "now" (ISO datetime) for demos and tests |
+**Settings:** every variable, its default and its meaning is listed in
+[`../.env.example`](../.env.example). The code reads them in exactly one place,
+`app/core/config.py` (`Settings`); fixed values that are not per-environment live in
+`app/core/constants.py`.
 
-Crawl once by hand and see which pages were kept: `python -m app.sources.course_site`.
+Crawl once by hand and see which pages were kept: `python -m app.scrapers.course_site`.
 
 ## How a sync works
 
@@ -55,19 +49,26 @@ POST /api/sync
 
 ## Layout
 
-| Path | What |
-|---|---|
-| `app/main.py` | app factory, startup (DB, course sources, background crawler) |
-| `app/config.py`, `app/clock.py` | settings from env + school profile; "now" in Europe/Bratislava |
-| `app/api/` | REST endpoints, `schemas.py` = CONTRACT.md models, `errors.py` = `{error, code}` |
-| `app/domain/` | pure logic: semester, deadlines, matching, merge, diff, reminders, courses |
-| `app/sources/course_site/` | fetcher, HTML parsing, scope (allow-list), navigation, crawler |
-| `app/sync/` | sync pipeline, background crawl scheduler |
-| `app/store/` | SQLite schema and data access |
-| `app/exports/` | `calendar.ics`, Hassle Receipt |
-| `app/notify/` | Discord webhook |
-| `app/ai/` | AI module (Tomáš): `extract`, quotes, cache, eval; `navigate.py` link choice |
-| `tests/` | API, crawler, deadlines, pipeline tests on saved real UX pages (`fixtures/ux/`) |
+```
+app/
+├── main.py           creates the app: routes, startup (DB, course sources, background crawler)
+├── core/             shared, no business logic: config.py (Settings), constants.py, clock.py, errors.py
+├── api/              HTTP only: routes/ (one file per resource), schemas/ (CONTRACT.md models), deps.py
+├── domain/           pure logic, no I/O: semester, deadlines, matching, merge, diff, reminders, courses
+├── scrapers/         where data comes from
+│   ├── web/          shared for every site: fetcher (polite HTTP), html (text + links), scope (security)
+│   └── course_site/  crawl one course site, navigation (AI + keyword safety net)
+├── ai/               everything that calls the model (Tomáš): extract, navigate, pass_rules, prompts
+│   └── tools/        manual tools, not used at runtime: eval, try_extract, warmup
+├── services/         orchestration: sync.py (pipeline), scheduler.py (background crawl), tasks.py (API view)
+├── storage/          schema.sql, db.py, repositories/ (one file per table, SQL only)
+├── notifications/    channels/discord.py
+└── exports/          calendar.py (.ics), receipt.py (Hassle Receipt)
+tests/                mirrors app/: api/, domain/, scrapers/, services/, fixtures/ux (saved real pages)
+```
+
+Rule of thumb: `api` calls `services`, `services` use `domain` + `scrapers` + `storage`;
+`domain` imports nothing from the others, so it is tested without mocks.
 
 ## Checks (same as CI)
 

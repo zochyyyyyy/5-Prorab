@@ -136,7 +136,7 @@ Crawl by hand and list the pages it kept:
 
 ```powershell
 cd backend
-.\.venv\Scripts\python.exe -m app.sources.course_site
+.\.venv\Scripts\python.exe -m app.scrapers.course_site
 ```
 
 Run the backend checks (same as CI): `ruff check . ; ruff format --check . ; python -m pytest -q`

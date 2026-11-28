@@ -1,0 +1,87 @@
+"""Tasks as the API returns them: what the sources say + the student's own decisions +
+flags from unseen changes + reminder times."""
+
+import sqlite3
+from datetime import datetime
+
+from app.core import clock
+from app.domain.reminders import reminder_times
+from app.storage.db import loads
+from app.storage.repositories import changes as changes_repo
+from app.storage.repositories import reminder_settings
+from app.storage.repositories import tasks as tasks_repo
+
+TASK_DEFAULTS: dict = {
+    "course_code": "",
+    "course_name": "",
+    "kind": "other",
+    "title": "",
+    "description": "",
+    "deadline": None,
+    "deadline_raw": "",
+    "deadline_resolved_by": "none",
+    "deliverable": "",
+    "submit_where": "",
+    "points_max": None,
+    "submission_status": "unknown",
+    "confidence": 0.5,
+    "flags": [],
+    "conflict": None,
+    "evidence": [],
+}
+CHANGED_KINDS = {"deadline_changed", "updated"}
+
+
+def present(row: sqlite3.Row, unseen: set[str], settings: dict, now: datetime) -> dict:
+    data = {**TASK_DEFAULTS, **loads(row["data"], {})}
+    overrides: dict = loads(row["overrides"], {})
+    resolution: dict | None = loads(row["resolution"])
+    flags = set(data["flags"])
+    conflict = data["conflict"]
+
+    if conflict and resolution and resolution.get("values") == conflict["values"]:
+        data["deadline"] = resolution["value"]
+        data["deadline_resolved_by"] = "user"
+        conflict = None
+        flags.discard("conflict")
+    if "deadline" in overrides:  # the student's own date also settles any conflict
+        data["deadline"] = overrides["deadline"]
+        data["deadline_resolved_by"] = "user"
+        conflict = None
+        flags.discard("conflict")
+    for key in ("title", "submit_where"):
+        if key in overrides:
+            data[key] = overrides[key]
+
+    lead = (["new"] if "created" in unseen else []) + (
+        ["changed"] if unseen & CHANGED_KINDS else []
+    )
+    data["flags"] = lead + [f for f in ("conflict", "uncertain") if f in flags]
+    data["conflict"] = conflict
+    data["status"] = row["status"]
+    data["id"] = row["id"]
+    data["updated_at"] = row["updated_at"]
+
+    reminders: list[str] = []
+    if data["deadline"] and row["status"] != "dismissed":
+        times = reminder_times(
+            clock.parse(data["deadline"]), data["kind"], data["course_code"], settings, now
+        )
+        reminders = [clock.iso(t) for t in times]
+    data["reminders"] = reminders
+    return data
+
+
+def list_tasks(conn: sqlite3.Connection, now: datetime | None = None) -> list[dict]:
+    now = now or clock.now()
+    unseen = changes_repo.unseen_kinds(conn)
+    settings = reminder_settings.get(conn)
+    return [present(r, unseen.get(r["id"], set()), settings, now) for r in tasks_repo.rows(conn)]
+
+
+def get_task(conn: sqlite3.Connection, task_id: str, now: datetime | None = None) -> dict | None:
+    row = tasks_repo.row(conn, task_id)
+    if row is None:
+        return None
+    unseen = changes_repo.unseen_kinds(conn).get(task_id, set())
+    return present(row, unseen, reminder_settings.get(conn), now or clock.now())

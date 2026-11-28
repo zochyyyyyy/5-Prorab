@@ -56,11 +56,11 @@ board = [public(t) for t in merge_across_sources(tasks)]  # one card per obligat
 
 ```powershell
 cd backend
-python -m app.ai.warmup                       # before the demo: ~35 s once, then ~0 s
-python -m app.ai.try_extract https://kurzy.kpi.fei.tuke.sk/kp/pages/info.html --course KP
-python -m app.ai.eval.run_eval --no-cache --runs 3
+python -m app.ai.tools.warmup                       # before the demo: ~35 s once, then ~0 s
+python -m app.ai.tools.try_extract https://kurzy.kpi.fei.tuke.sk/kp/pages/info.html --course KP
+python -m app.ai.tools.eval.run_eval --no-cache --runs 3
 ```
-In Docker: `docker compose exec backend python -m app.ai.warmup --sim http://simulator:8100`.
+In Docker: `docker compose exec backend python -m app.ai.tools.warmup --sim http://simulator:8100`.
 
 ## Measured (2026-11-28)
 

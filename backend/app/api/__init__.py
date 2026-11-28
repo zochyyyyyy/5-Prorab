@@ -1,6 +1,16 @@
 from fastapi import APIRouter
 
-from app.api import changes, courses, exports, health, notify, settings, sources, sync, tasks
+from app.api.routes import (
+    changes,
+    courses,
+    exports,
+    health,
+    notify,
+    settings,
+    sources,
+    sync,
+    tasks,
+)
 
 router = APIRouter(prefix="/api")
 for module in (health, sources, sync, tasks, changes, courses, settings, notify, exports):

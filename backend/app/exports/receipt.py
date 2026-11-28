@@ -3,18 +3,11 @@ counts itself. Nothing is invented: without the file only the counted numbers ar
 
 import json
 import logging
-import os
 from pathlib import Path
-
-from app.config import REPO_ROOT
 
 log = logging.getLogger(__name__)
 
 KINDS = {"measured", "estimated", "simulated"}
-
-
-def receipt_file() -> Path:
-    return Path(os.getenv("RECEIPT_FILE") or REPO_ROOT / "config" / "receipt.json")
 
 
 def _file_items(path: Path) -> list[dict]:
@@ -36,9 +29,14 @@ def _file_items(path: Path) -> list[dict]:
 
 
 def build_receipt(
-    app_name: str, last_sync: dict | None, sources: list[dict], pages: int, tasks: list[dict]
+    measured_file: Path,
+    app_name: str,
+    last_sync: dict | None,
+    sources: list[dict],
+    pages: int,
+    tasks: list[dict],
 ) -> dict:
-    items = _file_items(receipt_file())
+    items = _file_items(measured_file)
     counted = []
     if last_sync:
         seconds = round(last_sync["duration_ms"] / 1000, 1)
