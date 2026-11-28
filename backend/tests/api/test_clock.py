@@ -48,6 +48,15 @@ def test_bad_requests(client, live_clock, payload):
     assert (r.status_code, r.json()["code"]) == (422, "validation_error")
 
 
+def test_broken_json_gets_a_clear_message(client, live_clock):
+    r = client.put(
+        "/api/clock", content='{"week": 5,}', headers={"content-type": "application/json"}
+    )
+    body = r.json()
+    assert (r.status_code, body["code"]) == (422, "validation_error")
+    assert body["error"].startswith("request body is not valid JSON (character 11")
+
+
 def test_offset_survives_a_restart(client, live_clock, settings):
     from app.services import clock as time_machine
 
