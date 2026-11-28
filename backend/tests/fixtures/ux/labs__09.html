@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="sk">
+  <head>
+    <title>Finálny prototyp v Reacte — Používateľské rozhrania a používateľský zážitok</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,700;1,400;1,700&family=Fira+Mono:wght@400;700&display=swap">
+    <link rel="stylesheet" type="text/css" href="../styles/light.css">
+    <meta name="it4kt-course-root" content=".." />
+
+
+
+
+
+
+
+  <script defer data-domain="ux.kurzy.kpi.fei.tuke.sk" src="https://plausible.kpi.fei.tuke.sk/js/script.js"></script>
+
+
+<!-- MathJax -->
+<script>
+MathJax = {
+  tex: {
+    inlineMath: [['$','$']],
+    displayMath: [['$$','$$']],
+    tags: 'ams'
+  }
+};
+</script>
+<script id="MathJax-script" async
+  src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js">
+</script>
+
+<!-- highlight.js -->
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0//styles/atom-one-light.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0//highlight.min.js"></script>
+
+
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0//languages/latex.min.js"></script>
+
+
+
+<!-- Objectives badges -->
+<link rel="stylesheet" href="../styles/tippy-light-border.css">
+<link rel="stylesheet" href="../styles/collapsible.css">
+<script defer src="../styles/tippy.all.min.js"></script>
+<script defer src="../styles/objectives.js"></script>
+<script defer src="../styles/collapsible.js"></script>
+<script>
+  it4ktTranslations = {
+    step: "krok",
+    steps: "kroky",
+    objectives: "ciele",
+    objective: "cieľ"
+}
+</script>
+
+<!-- Language picker -->
+<script defer src="../styles/language-picker.js"></script>
+
+<!-- Common initialization code -->
+<script defer src="../styles/common.js"></script>
+
+    <script defer src="../styles/light.js"></script>
+    <script defer src="../styles/medium-zoom.min.js"></script>
+  </head>
+  <body>
+    <div id="page" class="page">
+      <header class="page__header header">
+        <div class="course-title header__title">
+          <a class="course-title__link" href="..">Používateľské rozhrania a používateľský zážitok</a>
+        </div>
+
+        <a id="menu-toggle" class="page__toggle header__menu-button menu-button" href="#course-menu">
+          <svg class="icon icon--large">
+            <use xlink:href="../styles/feather-sprite.svg#menu"/>
+          </svg>
+        </a>
+
+        <div class="actions header__actions page__menu">
+          <span class="overviews">
+            <a class="actions__link actions__link--icon"
+               href="../overview.html"
+               title="Prehľad predmetu">
+              <svg class="icon">
+                <use xlink:href="../styles/feather-sprite.svg#calendar"/>
+              </svg>
+            </a>
+            <a class="actions__link actions__link--icon"
+               href="../objectives_overview.html"
+               title="Zoznam všetkých cieľov">
+              <svg class="icon icon">
+                <use xlink:href="../styles/feather-sprite.svg#check-circle"/>
+              </svg>
+            </a>
+          </span>
+          
+        </div>
+
+
+      </header>
+      <nav id="course-menu" class="page__sidebar page__menu">
+        
+
+<ul class="menu">
+  
+    <li>
+      
+        
+  
+    <a class="menu__item menu__link" href="../index.html"
+      >
+  
+    
+    <span class="menu__label">Informácie o predmete
+      
+    </span>
+  
+    </a>
+  
+
+      
+    </li>
+  
+    <li>
+      
+        
+  
+    <a class="menu__item menu__link" href="../ai.html"
+      >
+  
+    
+    <span class="menu__label">Pravidlá používania generatívnej AI
+      
+    </span>
+  
+    </a>
+  
+
+      
+    </li>
+  
+    <li>
+      
+        
+  
+    <a class="menu__item menu__link" href="../topics.html"
+      >
+  
+    
+    <span class="menu__label">Zoznam alternatívnych tém
+      
+    </span>
+  
+    </a>
+  
+
+      
+    </li>
+  
+    <li>
+      
+        <div class="menu__subtitle">Cvičenia</div>
+        <ul class="menu__submenu">
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link" href="01.html"
+      >
+  
+    
+      <span class="menu__week" title="1. týždeň">1</span>
+    
+    <span class="menu__label">Úvod do základov UX
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link" href="02.html"
+      >
+  
+    
+      <span class="menu__week" title="2. týždeň">2</span>
+    
+    <span class="menu__label">Výskum UX
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link" href="03.html"
+      >
+  
+    
+      <span class="menu__week" title="3. týždeň">3</span>
+    
+    <span class="menu__label">Konceptuálny model
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link" href="04.html"
+      >
+  
+    
+      <span class="menu__week" title="4. týždeň">4</span>
+    
+    <span class="menu__label">Scenáre použitia
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link" href="05.html"
+      >
+  
+    
+      <span class="menu__week" title="5. týždeň">5</span>
+    
+    <span class="menu__label">Papierový prototyp
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link" href="06.html"
+      >
+  
+    
+      <span class="menu__week" title="6. týždeň">6</span>
+    
+    <span class="menu__label"><i>High Fidelity</i> Prototypovanie I
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link" href="07.html"
+      >
+  
+    
+      <span class="menu__week" title="7. týždeň">7</span>
+    
+    <span class="menu__label"><i>High Fidelity</i> Prototypovanie II
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link" href="08.html"
+      >
+  
+    
+      <span class="menu__week" title="8. týždeň">8</span>
+    
+    <span class="menu__label">Vyhodnotenie digitálneho prototypu
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link is-active" href="09.html"
+      >
+  
+    
+      <span class="menu__week" title="9. týždeň">9</span>
+    
+    <span class="menu__label">Finálny prototyp v Reacte
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link" href="12.html"
+      >
+  
+    
+      <span class="menu__week" title="12. týždeň">12</span>
+    
+    <span class="menu__label">Odovzdanie finálneho projektu
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+        </ul>
+      
+    </li>
+  
+    <li>
+      
+        <div class="menu__subtitle">Zadania</div>
+        <ul class="menu__submenu">
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link" href="../assignments/bp.html"
+      >
+  
+    
+      <span class="menu__week" title="1. týždeň">1</span>
+    
+    <span class="menu__label">Zadanie
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link" href="../assignments/bp-1-figjam.html"
+      >
+  
+    
+      <span class="menu__week" title="5. týždeň">5</span>
+    
+    <span class="menu__label">1. odovzdávka - Výskum, návrh a papierový prototyp
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link" href="../assignments/bp-2-prototyp.html"
+      >
+  
+    
+      <span class="menu__week" title="9. týždeň">9</span>
+    
+    <span class="menu__label">2. odovzdávka - Testovanie a digitálny prototyp
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link" href="../assignments/bp-3-html.html"
+      >
+  
+    
+      <span class="menu__week" title="12. týždeň">12</span>
+    
+    <span class="menu__label">3. odovzdávka – Implementovaný prototyp a reflexia
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+        </ul>
+      
+    </li>
+  
+    <li>
+      
+        <div class="menu__subtitle">Prednášky</div>
+        <ul class="menu__submenu">
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link" href="../lectures/01.html"
+      >
+  
+    
+      <span class="menu__week" title="1. týždeň">1</span>
+    
+    <span class="menu__label">Úvod, základné princípy
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link" href="../lectures/02.html"
+      >
+  
+    
+      <span class="menu__week" title="2. týždeň">2</span>
+    
+    <span class="menu__label">Používateľské rozhrania a ich história
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link" href="../lectures/03.html"
+      >
+  
+    
+      <span class="menu__week" title="3. týždeň">3</span>
+    
+    <span class="menu__label">Návrh centrovaný na používateľa <br/> Konceptuálny model
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link" href="../lectures/04.html"
+      >
+  
+    
+      <span class="menu__week" title="4. týždeň">4</span>
+    
+    <span class="menu__label">Princípy a pravidlá pre dobré UX
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link" href="../lectures/05.html"
+      >
+  
+    
+      <span class="menu__week" title="5. týždeň">5</span>
+    
+    <span class="menu__label">Dizajnové myslenie, analýza, prototypovanie
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link" href="../lectures/06.html"
+      >
+  
+    
+      <span class="menu__week" title="6. týždeň">6</span>
+    
+    <span class="menu__label">Vyhodnotenie použiteľnosti, zber dát, meranie výkonu používateľa
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link" href="../lectures/07.html"
+      >
+  
+    
+      <span class="menu__week" title="7. týždeň">7</span>
+    
+    <span class="menu__label">Návrh rozloženia
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link" href="../lectures/08-unix.html"
+      >
+  
+    
+      <span class="menu__week" title="8. týždeň">8</span>
+    
+    <span class="menu__label">Použivateľské rozhrania systému Unix
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link" href="../lectures/09-web.html"
+      >
+  
+    
+      <span class="menu__week" title="9. týždeň">9</span>
+    
+    <span class="menu__label">Web
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+        </ul>
+      
+    </li>
+  
+    <li>
+      
+        <div class="menu__subtitle">Online zdroje</div>
+        <ul class="menu__submenu">
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link" href="../online-resources/domenova-analyza.html"
+      >
+  
+    
+    <span class="menu__label">Doménová analýza, Konceptuálny model
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+            <li>
+              
+  
+    <a class="menu__item menu__link" href="../online-resources/mini-videa.html"
+      >
+  
+    
+    <span class="menu__label">Mini-videá a tutoriály
+      
+    </span>
+  
+    </a>
+  
+
+            </li>
+          
+        </ul>
+      
+    </li>
+  
+    <li>
+      
+        
+  
+    <a class="menu__item menu__link" href="https://moodle.fei.tuke.sk/course/view.php?id=98"
+      target="_blank">
+  
+    
+    <span class="menu__label">Moodle
+      
+        <svg class="icon icon--inline"><use xlink:href="../styles/feather-sprite.svg#external-link"/></svg>
+      
+    </span>
+  
+    </a>
+  
+
+      
+    </li>
+  
+    <li>
+      
+        
+  
+    <a class="menu__item menu__link" href="https://teams.microsoft.com/l/team/19%3AjZa7lCUq7zBQtte52Or5UBS35MTVEucveeYrn25RWg81%40thread.tacv2/conversations?groupId=50f462e4-c79b-4c85-be49-ee398dc67d4e&tenantId=1c9f27ef-fee6-45f4-9a64-255a8c8e25a5"
+      target="_blank">
+  
+    
+    <span class="menu__label">Teams skupina
+      
+        <svg class="icon icon--inline"><use xlink:href="../styles/feather-sprite.svg#external-link"/></svg>
+      
+    </span>
+  
+    </a>
+  
+
+      
+    </li>
+  
+</ul>
+      </nav>
+      <main class="page__content content">
+        
+          <h1 class="scenario-title">
+            
+    Finálny prototyp v Reacte
+
+          </h1>
+        
+        
+    <div class="page-contents">
+            
+<section class="section section--objectives">
+            <h2 class="section__header" id="section-objectives">Ciele</h2>
+            <ol class="objectives">
+            <li class="objective" id="objective-ciel-make">Použiť Figma Make na rýchle vytvorenie funkčného prototypu.</li><li class="objective" id="objective-ciel-design">Preniesť výsledok do Figma Design a upraviť jeho vrstvy a komponenty.</li><li class="objective" id="objective-ciel-react">Exportovať React projekt, uložiť ho do Git repozitára a pokračovať v jeho úprave.</li><li class="objective" id="objective-ciel-responsive">Upraviť finálny prototyp tak, aby bol responzívny.</li><li class="objective" id="objective-ciel-accessibility">Skontrolovať a upraviť prístupnosť prototypu.</li><li class="objective" id="objective-ciel-git">Nahrať finálnu verziu projektu do Git repozitára.</li>
+        </ol>
+        </section>
+<section class="section section--introduction">
+            <h2 class="section__header" id="section-introduction">Úvod</h2>
+            <p>Figma Make použijete na rýchle vytvorenie hlavnej štruktúry projektu a základných komponentov. Vygenerovaný výsledok následne prenesiete do dizajnového súbora nástroja Figma a do výsledného projektu v softvérovom rámci React. Autoritatívnou finálnou verziou bude upravený React projekt uložený v Gite.</p>
+</section>
+<section class="section section--instructions">
+            <h2 class="section__header" id="section-instructions">Postup</h2>
+            <section class="step" id="step-1"><h3 class="step__header step__header--with-title"><span class="step__keyword">Krok </span><span class="step__number">1</span><span class="step__colon">: </span><span class="step__title">Výber dizajnového jazyka</span></h3><div class="task">
+            <h4 class="task__header">Úloha <span class="task__number">1.1</span></h4>
+            <div class="task__content"><p>Vyberte dizajnový jazyk finálneho prototypu. Môžete použiť napríklad:</p><ul>
+<li><a href="https://m3.material.io/">Material Design</a>,</li>
+<li><a href="https://developer.apple.com/design/human-interface-guidelines/">Apple Human Interface Guidelines</a>,</li>
+<li><a href="https://getbootstrap.com/docs/">Bootstrap</a>,</li>
+<li>iný vhodný existujúci dizajnový jazyk.</li>
+</ul><p>Tvorbu vlastného dizajnového jazyka neodporúčame. Je to zložitá úloha, ktorá je mimo rozsahu tohto predmetu.</p></div>
+        </div><div class="task">
+            <h4 class="task__header">Úloha <span class="task__number">1.2</span></h4>
+            <div class="task__content"><p>Vo FigJam uveďte názov a zdroj vybraného dizajnového jazyka. Pri vlastnom riešení uveďte aspoň typografiu, farby, rozostupy, usporiadanie obrazoviek (layout), tvary a základné stavy komponentov.</p></div>
+        </div><div class="admonition admonition--warning">
+            <h4 class="admonition__header">Upozornenie</h4>
+            <div class="admonition__content"><p>Vo finálnom prototype používajte jeden dizajnový jazyk konzistentne. Nekombinujte nesúvisiace knižnice bez zdôvodnenia.</p></div>
+            
+        </div></section>
+<section class="step" data-objectives="objective-ciel-make" id="step-2"><h3 class="step__header step__header--with-title"><span class="step__keyword">Krok </span><span class="step__number">2</span><span class="step__colon">: </span><span class="step__title">Existujúci prototyp ako vstup pre Figma Make</span></h3><div class="task">
+            <h4 class="task__header">Úloha <span class="task__number">2.1</span></h4>
+            <div class="task__content"><p>Vo dizajnovom súbore Figma (Figma Design) označte a skopírujte obrazovky otestovaného prototypu v1.1 do zadania pre <a href="https://www.figma.com/make/">Figma Make</a>. Ak túto možnosť nemáte dostupnú, pripojte odkaz na dizajn alebo vložte jeho rámce a komponenty priamo do chatu.</p></div>
+        </div><div class="admonition admonition--warning">
+            <h4 class="admonition__header">Upozornenie</h4>
+            <div class="admonition__content"><p>Projekt negenerujte od nuly iba z textového opisu. Existujúci a používateľsky otestovaný prototyp je povinným vizuálnym a funkčným vstupom.</p></div>
+            
+        </div><div class="task">
+            <h4 class="task__header">Úloha <span class="task__number">2.2</span></h4>
+            <div class="task__content"><p>V príkazoch pre Figma Make uveďte:</p><ul>
+<li>hlavný aj neštandardný scenár z cvičenia 4,</li>
+<li>obrazovky, prvky a prechody, ktoré sa majú zachovať,</li>
+<li>zmeny vyplývajúce z používateľského testovania,</li>
+<li>vybraný dizajnový jazyk,</li>
+<li>cieľové zariadenia a požiadavky na responzívnosť,</li>
+<li>požadované chybové a neštandardné stavy.</li>
+</ul></div>
+        </div><div class="admonition admonition--warning">
+            <h4 class="admonition__header">Upozornenie</h4>
+            <div class="admonition__content"><p>Do Figma Make nevkladajte osobné údaje účastníkov ani neverejné videozáznamy.</p></div>
+            
+        </div></section>
+<section class="step" data-objectives="objective-ciel-make" id="step-3"><h3 class="step__header step__header--with-title"><span class="step__keyword">Krok </span><span class="step__number">3</span><span class="step__colon">: </span><span class="step__title">Rýchle prototypovanie vo Figma Make</span></h3><div class="task">
+            <h4 class="task__header">Úloha <span class="task__number">3.1</span></h4>
+            <div class="task__content"><p>Pomocou Figma Make vytvorte hlavnú štruktúru projektu a základné komponenty potrebné na vykonanie hlavného aj neštandardného scenára.</p></div>
+        </div><div class="task">
+            <h4 class="task__header">Úloha <span class="task__number">3.2</span></h4>
+            <div class="task__content"><p>Prejdite oba scenáre a skontrolujte, či vygenerovaný prototyp:</p><ul>
+<li>zodpovedá existujúcemu prototypu v1.1,</li>
+<li>zapracúva poznatky z používateľského testovania,</li>
+<li>používa vybraný dizajnový jazyk,</li>
+<li>obsahuje potrebné stavy a spätnú väzbu,</li>
+<li>nebol nahradený všeobecným CRUD rozhraním.</li>
+</ul></div>
+        </div><p>Výsledok môžete upravovať ďalšími príkazmi alebo úpravou vybraných častí náhľadu.</p></section>
+<section class="step" data-objectives="objective-ciel-design" id="step-4"><h3 class="step__header step__header--with-title"><span class="step__keyword">Krok </span><span class="step__number">4</span><span class="step__colon">: </span><span class="step__title">Prenesenie prototypu do Figma Design</span></h3><div class="task">
+            <h4 class="task__header">Úloha <span class="task__number">4.1</span></h4>
+            <div class="task__content"><p>Vo Figma Make nastavte náhľad do stavu, ktorý chcete preniesť. Použite možnosť <code>Copy design</code> alebo <code>Copy preview as design layers</code> a vložte výsledok do svojho dizajnového súboru.</p></div>
+        </div><p>Prenesený náhľad tvorí upraviteľná kolekcia vrstiev. Nejde iba o snímku obrazovky.</p><div class="task">
+            <h4 class="task__header">Úloha <span class="task__number">4.2</span></h4>
+            <div class="task__content"><p>Skontrolujte štruktúru vrstiev, pomenovanie, rozostupy, typografiu a väzbu na premenné. Opakujúce sa alebo samostatne zmysluplné prvky premeňte na Figma komponenty.</p></div>
+        </div><p>Komponent vytvoríte označením vrstiev a použitím možnosti <code>Create component</code>. Jeho ďalšie použitia vytvárajte ako inštancie. Rôzne stavy toho istého komponentu kombinujte do variánt.</p><div class="admonition admonition--note">
+            <h4 class="admonition__header">Poznámka</h4>
+            <div class="admonition__content"><p>Prenos náhľadu do Figma Design opakujte pre ďalšie potrebné stavy obrazoviek. Interakcie a dynamické správanie skontrolujete vo funkčnom prototype a v React projekte.</p></div>
+            
+        </div></section>
+<section class="step" data-objectives="objective-ciel-react" id="step-5"><h3 class="step__header step__header--with-title"><span class="step__keyword">Krok </span><span class="step__number">5</span><span class="step__colon">: </span><span class="step__title">Export projektu do React</span></h3><div class="task">
+            <h4 class="task__header">Úloha <span class="task__number">5.1</span></h4>
+            <div class="task__content"><p>Vo Figma Make otvorte zobrazenie <code>Code</code> a prezrite si štruktúru súborov a komponentov.</p></div>
+        </div><div class="task">
+            <h4 class="task__header">Úloha <span class="task__number">5.2</span></h4>
+            <div class="task__content"><p>Pomocou možnosti <code>Code → Download code</code> stiahnite celý projekt ako ZIP, rozbaľte ho a otvorte vo vývojovom prostredí.</p></div>
+        </div><p>V koreňovom adresári projektu spustite:</p><pre class="code"><code class="language-bash">npm install
+npm run dev
+</code></pre><div class="admonition admonition--note">
+            <h4 class="admonition__header">Poznámka</h4>
+            <div class="admonition__content"><p>Ak projekt používa iné príkazy, postupujte podľa súboru <code>package.json</code> alebo dokumentácie vytvorenej vo Figma Make.</p></div>
+            
+        </div></section>
+<section class="step" data-objectives="objective-ciel-git" id="step-6"><h3 class="step__header step__header--with-title"><span class="step__keyword">Krok </span><span class="step__number">6</span><span class="step__colon">: </span><span class="step__title">Východisková verzia v Git-e</span></h3><div class="task">
+            <h4 class="task__header">Úloha <span class="task__number">6.1</span></h4>
+            <div class="task__content"><p>Na katedrovom Git serveri vytvorte repozitár s názvom začínajúcim na <code>UX-</code> a nahrajte doň stiahnutý projekt.</p></div>
+        </div><p>Vygenerovaný základ uložte samostatným commitom, napríklad:</p><pre class="code"><code class="language-text">Figma Make: východisková verzia
+</code></pre><div class="admonition admonition--warning">
+            <h4 class="admonition__header">Upozornenie</h4>
+            <div class="admonition__content"><p>Od tohto momentu je autoritatívnou verziou projektu kód v katedrovom Git repozitári.</p></div>
+            
+        </div></section>
+<section class="step" data-objectives="objective-ciel-react" id="step-7"><h3 class="step__header step__header--with-title"><span class="step__keyword">Krok </span><span class="step__number">7</span><span class="step__colon">: </span><span class="step__title">Úprava React komponentov</span></h3><div class="task">
+            <h4 class="task__header">Úloha <span class="task__number">7.1</span></h4>
+            <div class="task__content"><p>Prezrite si súbor <code>package.json</code>, adresár <code>src</code>, hlavný komponent aplikácie, globálne štýly a komponenty zodpovedajúce obom scenárom.</p></div>
+        </div><div class="task">
+            <h4 class="task__header">Úloha <span class="task__number">7.2</span></h4>
+            <div class="task__content"><p>Opakujúce sa alebo samostatne zmysluplné časti rozhrania rozdeľte do komponentov v adresári <code>src/components</code>. Hlavné obrazovky alebo pohľady umiestnite do <code>src/pages</code>.</p></div>
+        </div><p>Príklad komponentu:</p><pre class="code"><code class="language-jsx">import "./Menu.css";
+
+const Menu = () =&gt; {
+  return (
+    &lt;nav className="Menu"&gt;
+      {/* obsah navigácie */}
+    &lt;/nav&gt;
+  );
+};
+
+export default Menu;
+</code></pre><div class="task">
+            <h4 class="task__header">Úloha <span class="task__number">7.3</span></h4>
+            <div class="task__content"><p>Odstráňte nepoužité súbory, duplicitné komponenty a náhodné štýly vytvorené pri generovaní. Zachovajte konzistentné doménové názvoslovie.</p></div>
+        </div></section>
+<section class="step" data-objectives="objective-ciel-responsive" id="step-8"><h3 class="step__header step__header--with-title"><span class="step__keyword">Krok </span><span class="step__number">8</span><span class="step__colon">: </span><span class="step__title">Responzívnosť</span></h3><div class="task">
+            <h4 class="task__header">Úloha <span class="task__number">8.1</span></h4>
+            <div class="task__content"><p>Použite flexibilné usporiadanie <code>flexbox</code> alebo <code>grid</code> a overte prototyp pri šírkach cieľových zariadení.</p></div>
+        </div><pre class="code"><code class="language-css">.card-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+@media (max-width: 680px) {
+  .card-list {
+    flex-direction: column;
+  }
+}
+</code></pre><p>Skontrolujte navigáciu, zalamovanie a poradie obsahu, čitateľnosť textov, veľkosť ovládacích prvkov a stratu alebo prekrytie obsahu.</p></section>
+<section class="step" data-objectives="objective-ciel-accessibility" id="step-9"><h3 class="step__header step__header--with-title"><span class="step__keyword">Krok </span><span class="step__number">9</span><span class="step__colon">: </span><span class="step__title">Prístupnosť</span></h3><div class="task">
+            <h4 class="task__header">Úloha <span class="task__number">9.1</span></h4>
+            <div class="task__content"><p>Upravte prototyp tak, aby:</p><ul>
+<li>používal sémantické HTML elementy,</li>
+<li>bol ovládateľný klávesnicou,</li>
+<li>mal viditeľný fokus,</li>
+<li>používal textové označenia formulárov a ovládacích prvkov,</li>
+<li>poskytoval alternatívne texty významovým obrázkom,</li>
+<li>mal dostatočný kontrast,</li>
+<li>poskytoval zrozumiteľnú spätnú väzbu a chybové hlásenia.</li>
+</ul></div>
+        </div><div class="task">
+            <h4 class="task__header">Úloha <span class="task__number">9.2</span></h4>
+            <div class="task__content"><p>Overte hlavný aj neštandardný scenár bez použitia myši.</p></div>
+        </div></section>
+<section class="step" id="step-10"><h3 class="step__header step__header--with-title"><span class="step__keyword">Krok </span><span class="step__number">10</span><span class="step__colon">: </span><span class="step__title">Opätovné použitie Figma Make</span></h3><div class="task">
+            <h4 class="task__header">Úloha <span class="task__number">10.1</span></h4>
+            <div class="task__content"><p>Ak vo Figma Make pregenerujete komponent alebo inú časť projektu:</p><ol>
+<li>preneste iba potrebné súbory alebo zmeny,</li>
+<li>porovnajte ich s existujúcim React projektom,</li>
+<li>skontrolujte oba scenáre, responzívnosť a prístupnosť,</li>
+<li>uložte zmenu v samostatnom commite,</li>
+<li>v správe commitu uveďte použitie Figma Make.</li>
+</ol></div>
+        </div><p>Príklad:</p><pre class="code"><code class="language-text">Figma Make: pregenerovanie komponentu vyhľadávania
+</code></pre></section>
+        </section>
+<section class="section section--resources">
+            <h2 class="section__header" id="section-resources">Zdroje</h2>
+            <ul>
+<li><a href="https://www.figma.com/make/">Figma Make</a></li>
+<li><a href="https://help.figma.com/hc/en-us/articles/31304412302231-Explore-Figma-Make">Použitie existujúceho návrhu vo Figma Make</a></li>
+<li><a href="https://help.figma.com/hc/en-us/articles/35060759685015-Copy-a-Figma-Make-preview-as-design-layers">Prenesenie náhľadu z Figma Make do Figma Design</a></li>
+<li><a href="https://help.figma.com/hc/en-us/articles/33649966245783-Edit-the-code-of-a-functional-prototype-or-web-app">Úprava a stiahnutie kódu z Figma Make</a></li>
+<li><a href="https://react.dev/">React</a></li>
+<li><a href="https://www.w3.org/WAI/standards-guidelines/wcag/">Web Content Accessibility Guidelines</a></li>
+<li><a href="../assignments/bp-3-html.html">Podmienky tretej odovzdávky</a></li>
+</ul>
+        </section>
+
+        </div>
+
+      </main>
+      <div class="page__footer footer">
+        © Copyright 2026
+        <a href="https://www.kpi.fei.tuke.sk/">KPI FEI TUKE</a>
+        
+      </div>
+    </div>
+  </body>
+</html>

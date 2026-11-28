@@ -27,8 +27,8 @@ from app.ai.client import (
     get_fallback_model,
 )
 from app.ai.deadlines import TZ, is_relative, parse_deadline
+from app.ai.jsonparse import parse_json_object
 from app.ai.quotes import normalize, verify_quote
-from app.ai.service import _parse_json
 
 log = logging.getLogger(__name__)
 
@@ -412,7 +412,7 @@ def extract(text: str, source: dict, reference: date | None = None) -> list[Item
     )
     raw_items = cache.get(key)
     if raw_items is None:
-        data = _parse_json(_call_model(text, source, reference))
+        data = parse_json_object(_call_model(text, source, reference))
         if data is None:
             log.warning("extract: model did not return valid JSON for %s", source.get("url"))
             return []

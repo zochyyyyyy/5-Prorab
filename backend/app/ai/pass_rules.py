@@ -16,8 +16,8 @@ from dataclasses import asdict, dataclass, field
 
 from app.ai import cache, prompts
 from app.ai.client import get_extract_effort, get_extract_model
+from app.ai.jsonparse import parse_json_object
 from app.ai.quotes import verify_quote
-from app.ai.service import _parse_json
 
 log = logging.getLogger(__name__)
 
@@ -157,7 +157,7 @@ def extract_pass_rules(text: str, course_code: str | None = None) -> PassRules |
             },
         ]
         try:
-            data = _parse_json(complete_json(messages)) or {}
+            data = parse_json_object(complete_json(messages)) or {}
         except Exception as exc:  # PERUN down -> regex fallback below, never fail the sync
             log.warning("pass rules: model call failed (%s), using regex fallback", exc)
             return build_rules(None, text)

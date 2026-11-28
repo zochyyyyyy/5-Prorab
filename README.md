@@ -17,6 +17,8 @@ to the calendar, and reminders arrive in time (and immediately when a deadline c
 
 ## Quick start
 
+Step-by-step guide with troubleshooting: **[docs/running-locally.md](docs/running-locally.md)**.
+
 **Docker (one command):**
 ```bash
 cp .env.example .env        # put your own PERUN_API_KEY into .env
@@ -33,6 +35,10 @@ docker compose up --build
 
 Requirements: Python 3.11+, Node.js 22+, or Docker Desktop. LLM calls go to the PERUN supercomputer
 (OpenAI-compatible API, key from the hackathon portal).
+
+**Status of this version (MVP):** the backend reads the real UX course site and builds tasks from it
+with AI; Moodle, MAIS, mail and timetable from the simulator are the next step. Details: the
+"What this version does" table in the guide above.
 
 ## What is real and what is simulated
 
@@ -60,8 +66,9 @@ deadlines and never store or show contact details. Everything simulated carries 
 | Simulator (Moodle, MAIS, mail, timetable, admin panel) | done, 71 tests |
 | AI extraction, quote verification, week-number deadlines, course pages | done, tests in `backend/app/ai/tests` |
 | Frontend (all CONTRACT v2 screens, demo data fallback) | done, tests in `frontend/tests` |
-| Backend engine implementing CONTRACT v2 (`/api/sync`, `/api/tasks`, …) | in progress |
-| End-to-end flow simulator → backend → frontend | after the backend engine lands |
+| Backend engine implementing CONTRACT v2 (`/api/sync`, `/api/tasks`, …) | done for the real UX course site: crawler with AI link choice, extraction, deadlines from the semester calendar, cross-page merge, change history, calendar; tests in `backend/tests` |
+| End-to-end flow real course page → backend → frontend | done (needs a PERUN key in `.env`) |
+| Simulator connectors (Moodle, MAIS, mail, timetable) → backend | next |
 
 The frontend shows built-in demo data until the backend reports API version 0.2. The simulator control panel lets us change
 a deadline live during the demo to show how EasySchool reacts.

@@ -17,6 +17,7 @@ __pycache__/
 venv/
 .ruff_cache/
 .pytest_cache/
+backend/data/
 
 # os / ide
 .DS_Store

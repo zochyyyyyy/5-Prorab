@@ -1,0 +1,136 @@
+"""Crawl one course site: start page first, then the links the navigator picks, best first.
+Every visited page is stored (text, links, HTTP validators); unchanged pages cost one 304."""
+
+import hashlib
+import heapq
+import logging
+import sqlite3
+from dataclasses import dataclass, field
+from datetime import date
+
+from app import clock
+from app.sources.course_site.fetcher import Fetcher
+from app.sources.course_site.html import Link, Page, parse_page
+from app.sources.course_site.navigation import Navigator, choose
+from app.sources.course_site.scope import allowed_start_url, in_scope, normalize, site_root
+from app.store import repos
+from app.store.db import loads, transaction
+
+log = logging.getLogger(__name__)
+
+MAX_PAGES = 40
+MAX_DEPTH = 3
+
+
+@dataclass
+class CrawlStats:
+    source_id: str
+    fetched: int = 0
+    unchanged: int = 0
+    failed: int = 0
+    relevant: int = 0
+    truncated: bool = False
+    errors: list[str] = field(default_factory=list)
+
+    @property
+    def complete(self) -> bool:
+        return self.failed == 0 and not self.truncated
+
+
+def content_hash(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _stored_page(row: sqlite3.Row) -> Page:
+    links = tuple(Link.from_dict(d) for d in loads(row["links"], []))
+    return Page(url=row["url"], title=row["title"], text=row["text"], links=links)
+
+
+def crawl_source(
+    conn: sqlite3.Connection,
+    source: sqlite3.Row,
+    fetcher: Fetcher,
+    navigator: Navigator | None,
+    week: int | None,
+    today: date,
+    allowed_hosts: set[str],
+    max_pages: int = MAX_PAGES,
+    max_depth: int = MAX_DEPTH,
+) -> CrawlStats:
+    sid, start = source["id"], normalize(source["url"])
+    if allowed_start_url(start, allowed_hosts) is not None:
+        return CrawlStats(sid, failed=1, errors=[f"{start}: not an allowed course site"])
+    root = site_root(start)
+    course = source["course_code"] or source["name"]
+    stats = CrawlStats(sid)
+    queue: list[tuple[int, int, str, int]] = [(0, 0, start, 0)]
+    order = 1
+    visited: set[str] = set()
+
+    while queue and len(visited) < max_pages:
+        priority, _, url, depth = heapq.heappop(queue)
+        if url in visited:
+            continue
+        visited.add(url)
+        prev = repos.get_document(conn, sid, url)
+        result = fetcher.fetch(
+            url,
+            allowed=lambda u: in_scope(u, root),
+            etag=prev["etag"] if prev else None,
+            last_modified=prev["last_modified"] if prev else None,
+        )
+        now = clock.iso(clock.now())
+        if result.status == 0:
+            stats.failed += 1
+            stats.errors.append(f"{url}: {result.error}")
+            log.warning("crawl %s: %s", url, result.error)
+            if prev is None:
+                continue
+            page, fetched_at = _stored_page(prev), prev["fetched_at"]
+        elif result.status == 304 and prev is not None:
+            stats.unchanged += 1
+            page, fetched_at = _stored_page(prev), prev["fetched_at"]
+        else:
+            stats.fetched += 1
+            page, fetched_at = parse_page(result.html or "", result.url), now
+
+        candidates = [li for li in page.links if in_scope(li.url, root) and li.url not in visited]
+        choices, has_obligations = choose(page, candidates, course, today, week, navigator)
+        relevant = depth == 0 or priority == 1 or has_obligations
+        stats.relevant += relevant
+        with transaction(conn):
+            repos.save_document(
+                conn,
+                sid,
+                url=url,
+                title=page.title,
+                text=page.text,
+                content_hash=content_hash(page.text),
+                links=[li.to_dict() for li in page.links],
+                relevant=relevant,
+                depth=depth,
+                etag=result.etag if result.status else (prev["etag"] if prev else None),
+                last_modified=result.last_modified
+                if result.status
+                else (prev["last_modified"] if prev else None),
+                fetched_at=fetched_at,
+                checked_at=now,
+            )
+        if depth < max_depth:
+            for choice in choices:
+                heapq.heappush(queue, (choice.priority, order, choice.link.url, depth + 1))
+                order += 1
+
+    stats.truncated = bool(queue) and len(visited) >= max_pages
+    if stats.complete:
+        with transaction(conn):
+            repos.forget_unvisited(conn, sid, visited)
+    log.info(
+        "crawl %s: %d fetched, %d unchanged, %d failed, %d relevant",
+        sid,
+        stats.fetched,
+        stats.unchanged,
+        stats.failed,
+        stats.relevant,
+    )
+    return stats

@@ -1,32 +1,66 @@
 import logging
+import time
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.ai.client import get_model
-from app.errors import register_error_handlers
-from app.routers import ai, documents
-from app.schemas import HealthResponse
+from app import api
+from app.api.errors import register_error_handlers
+from app.api.health import API_VERSION
+from app.config import Settings, load_settings
+from app.store import repos
+from app.store.db import connect, init_db
+from app.sync.crawl_jobs import CrawlScheduler
+from app.sync.pipeline import SyncInProgress, run_sync
 
-logging.basicConfig(level=logging.INFO)
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+log = logging.getLogger(__name__)
 
-app = FastAPI(title="Prorab API", version="0.1.0")
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-register_error_handlers(app)
+CORS_ORIGINS = ["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:8080"]
 
 
-@app.get("/api/health", response_model=HealthResponse, tags=["meta"])
-def health() -> HealthResponse:
-    return HealthResponse(status="ok", model=get_model())
+def _sync_after_crawl(settings: Settings, source_ids: list[str]) -> None:
+    """Fresh pages become tasks without anyone clicking Sync."""
+    for attempt in range(3):
+        try:
+            run_sync(settings, source_ids)
+            return
+        except SyncInProgress:
+            time.sleep(2 * (attempt + 1))
+    log.warning("sync after crawl skipped: another sync kept running")
 
 
-app.include_router(documents.router, prefix="/api")
-app.include_router(ai.router, prefix="/api")
+def create_app(settings: Settings | None = None) -> FastAPI:
+    settings = settings or load_settings()
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        init_db(settings.database_path)
+        conn = connect(settings.database_path)
+        try:
+            repos.ensure_course_sources(conn, settings.profile, list(settings.courses))
+        finally:
+            conn.close()
+        crawler = None
+        if settings.crawl_enabled:
+            crawler = CrawlScheduler(settings, lambda ids: _sync_after_crawl(settings, ids))
+            crawler.start()
+        app.state.crawler = crawler
+        yield
+        if crawler is not None:
+            crawler.stop()
+
+    app = FastAPI(title=f"{settings.app_name} API", version=API_VERSION, lifespan=lifespan)
+    app.state.settings = settings
+    app.state.crawler = None
+    app.add_middleware(
+        CORSMiddleware, allow_origins=CORS_ORIGINS, allow_methods=["*"], allow_headers=["*"]
+    )
+    register_error_handlers(app)
+    app.include_router(api.router)
+    return app
+
+
+app = create_app()

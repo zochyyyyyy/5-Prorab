@@ -10,3 +10,5 @@
 **/.pytest_cache
 **/.ruff_cache
 **/*.db
+backend/data
+backend/app/ai/.cache
