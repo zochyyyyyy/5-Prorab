@@ -1,0 +1,181 @@
+# Running EasySchool on your computer
+
+EasySchool runs entirely on `localhost`: a Python backend (FastAPI) and a web frontend (React).
+The backend reads the **real** UX course site (`kurzy.kpi.fei.tuke.sk/ux/`) and uses the PERUN AI
+models to turn its pages into a list of things to submit.
+
+## In short
+
+```powershell
+Copy-Item .env.example .env          # then put your PERUN_API_KEY into .env
+powershell -ExecutionPolicy Bypass -File .\run.ps1
+```
+
+Open **http://localhost:5173**, wait ~2 minutes for the first crawl, press **Sync all sources**.
+
+---
+
+## 1. What you need
+
+| Tool | Version | Why |
+|---|---|---|
+| Python | 3.11 or newer | the backend |
+| Node.js (includes npm) | 20 or newer (22.17+ to run frontend tests) | builds and serves the web UI |
+| A PERUN API key | personal, from https://start.telit-hackathon2026.com | AI reads the course pages |
+
+Alternative: **Docker Desktop** only (no Python or Node needed), see option A below.
+
+## 2. One-time setup: the `.env` file
+
+In the repository root:
+
+```powershell
+Copy-Item .env.example .env          # macOS/Linux: cp .env.example .env
+```
+
+Open `.env` and set at least:
+
+```ini
+PERUN_API_KEY=sk-...your key...
+# optional but recommended: when your UX lab (cvičenie) starts, e.g. Wednesday 9:10
+STUDENT_LABS=UX=st 09:10
+```
+
+`.env` is in `.gitignore`. Never commit it and never put the key into frontend code.
+
+Why `STUDENT_LABS`? The UX site writes deadlines as "Termín: pred začatím 6. cvičenia" (before
+the 6th lab starts). With your lab time EasySchool computes the exact moment. Without it, the
+deadline is set to the start of that week and the task is marked "verify". Days: `po ut st št
+pi so ne` (or `mon` … `sun`); several courses: `UX=st 09:10, KP=po 11:00`.
+
+## 3. Start it (pick one)
+
+### Option A: Docker, one command
+
+```powershell
+docker compose up --build
+```
+
+| What | URL |
+|---|---|
+| Web app | http://localhost:8080 |
+| Backend API | http://localhost:8000/api/health · docs: http://localhost:8000/docs |
+| Simulator (not used by the MVP yet) | http://localhost:8100/admin/ |
+
+Data is kept in the Docker volume `easyschool-data` between restarts.
+
+### Option B: Windows script
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\run.ps1
+```
+
+The script creates the Python environments, runs `npm install` the first time, and opens three
+windows (simulator :8100, backend :8000, frontend :5173). Close the windows to stop.
+macOS/Linux: `./run.sh` (Ctrl+C stops everything).
+
+### Option C: by hand, two terminals
+
+Terminal 1, backend:
+
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1          # macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --port 8000
+```
+
+With [uv](https://docs.astral.sh/uv/) instead of pip (faster, same result):
+
+```powershell
+cd backend
+uv venv
+uv pip install -r requirements.txt
+.\.venv\Scripts\Activate.ps1          # macOS/Linux: source .venv/bin/activate
+uvicorn app.main:app --port 8000
+```
+
+(Do not use `uv run` here: it would sync the environment to `pyproject.toml`, which lists no
+dependencies, and uninstall them.)
+
+Terminal 2, frontend:
+
+```powershell
+cd frontend
+npm ci
+npm run dev
+```
+
+Open http://localhost:5173. The frontend forwards every `/api/...` request to the backend on
+port 8000.
+
+## 4. First use: what happens
+
+1. When the backend starts, it begins to **crawl the UX site in the background**. It is polite
+   (10 seconds between requests, the crawl delay the faculty's `robots.txt` asks for), so the first crawl of the
+   ~8 relevant pages takes about **2 minutes**. Later crawls only ask "has this page changed?".
+2. When the crawl finishes, the backend builds the tasks by itself. You can also press **Sync all
+   sources** at any time. It uses the pages crawled so far and asks the crawler for fresh ones.
+3. Look at **My week**, **What changed** and **My courses**. Every task shows its deadline, where
+   to submit, points, and the **exact sentences from the course pages** it was built from.
+4. Tasks marked **Needs your review / verify** are ones the system is not sure about (for
+   example, no lab time is set). Confirm or correct them; only confirmed tasks go to the calendar.
+5. **Export calendar** downloads an `.ics` file. The same feed can be subscribed to at
+   http://localhost:8000/api/calendar.ics.
+
+## 5. Check that it works
+
+| Check | Expected |
+|---|---|
+| http://localhost:8000/api/health | `{"status":"ok","version":"0.2.0",...}` |
+| http://localhost:8000/api/sources | the UX source with `"status":"ok"` after the first crawl |
+| top right of the web app | **Live workspace** (not a demo/preview banner) |
+
+Crawl by hand and list the pages it kept:
+
+```powershell
+cd backend
+.\.venv\Scripts\python.exe -m app.sources.course_site
+```
+
+Run the backend checks (same as CI): `ruff check . ; ruff format --check . ; python -m pytest -q`
+
+## 6. Troubleshooting
+
+| You see | Meaning and fix |
+|---|---|
+| The web app shows a demo/preview banner | The backend is not running or not reachable on :8000. Start it, then click **Connect live workspace**. |
+| Sync result: `ai_unavailable: PERUN_API_KEY is not set` | Put your key into `.env` in the repository root and restart the backend. |
+| Sync result: `no pages crawled yet` | The first crawl is still running (about 2 minutes). Wait and sync again. |
+| Source status `stale` | A page could not be fetched or read this time; the previous version is used. |
+| Every UX deadline is Monday 00:00 and marked "verify" | Set `STUDENT_LABS` in `.env` (step 2) and restart. |
+| `address already in use` / port busy | Something else uses 8000/5173/8080. Stop it, or run the backend with `--port 8001` (then the frontend proxy in `frontend/vite.config.ts` must point there too). |
+| Start from scratch | Stop the backend and delete `backend/data/` (Docker: `docker compose down -v`). |
+
+## 7. What this version does (MVP) and what comes next
+
+| Works now | Comes next |
+|---|---|
+| Real UX course site: crawl, AI link choice, AI extraction with verified quotes | More real course sites (KP, DBS: `COURSES=UX,KP,DBS`) |
+| Deadlines from the semester calendar and your lab time | Moodle, MAIS, school mail and timetable from the simulator |
+| One task per submission even if several pages mention it; conflicts shown with both quotes | Reminders sent to Discord (they are computed and shown, only the test message is sent) |
+| Change history between syncs, your own edits kept | Weekly digest |
+| Calendar export, course overview, Hassle Receipt numbers | |
+
+## FAQ
+
+**Why do we need npm if the backend is Python?**
+The web UI is a React + TypeScript app. Browsers only run JavaScript, so the TypeScript/JSX code
+has to be compiled first. That is what Node.js and npm do (`npm ci` installs the build tools,
+`npm run dev` compiles and serves the UI). Python is not involved in the frontend at all. If you
+want to avoid Node on your machine, use Docker (option A): Node then runs only inside the build
+container.
+
+**Can I use uv instead of pip?**
+Yes, for the backend. `uv venv` + `uv pip install -r requirements.txt` gives the same environment,
+faster. The team standard stays `requirements.txt` + pip because Docker, `run.ps1` and CI use it.
+
+**Is any personal data sent anywhere?**
+Only the text of the public UX pages goes to the PERUN model. Your key stays in `.env` on your
+computer. There are no logins to school systems.

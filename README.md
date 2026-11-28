@@ -17,6 +17,8 @@ to the calendar, and reminders arrive in time (and immediately when a deadline c
 
 ## Quick start
 
+Step-by-step guide with troubleshooting: **[docs/running-locally.md](docs/running-locally.md)**.
+
 **Docker (one command):**
 ```bash
 cp .env.example .env        # put your own PERUN_API_KEY into .env
@@ -33,6 +35,10 @@ docker compose up --build
 
 Requirements: Python 3.11+, Node.js 20+, or Docker Desktop. LLM calls go to the PERUN supercomputer
 (OpenAI-compatible API, key from the hackathon portal).
+
+**Status of this version (MVP):** the backend reads the real UX course site and builds tasks from it
+with AI; Moodle, MAIS, mail and timetable from the simulator are the next step. Details: the
+"What this version does" table in the guide above.
 
 ## What is real and what is simulated
 
