@@ -1,0 +1,50 @@
+{
+  "_comment": "School profile = the only school-specific part of Radar. Another school = another profile + connectors. All values below are REAL public data, verified on 2026-11-28; sources listed per field.",
+  "school": "TUKE – Fakulta elektrotechniky a informatiky",
+  "department": "Katedra počítačov a informatiky (KPI)",
+  "timezone": "Europe/Bratislava",
+  "semester": {
+    "name": "ZS 2026/2027",
+    "teaching_start": "2026-09-21",
+    "week1_monday": "2026-09-21",
+    "teaching_end": "2026-12-18",
+    "holidays_start": "2026-12-21",
+    "exam_start": "2027-01-04",
+    "exam_end": "2027-02-12",
+    "source": "https://schedule.kpi.fei.tuke.sk/"
+  },
+  "subjects_api": {
+    "url": "https://data-portal.kpi.fei.tuke.sk/api/subjects/?format=json",
+    "detail_url": "https://data-portal.kpi.fei.tuke.sk/api/subjects/{mais_id}?format=json",
+    "fields": ["mais_id", "subject_code", "name", "ending", "credit", "semester_name", "school_year"],
+    "note": "Public JSON, no login. Detail endpoint takes mais_id, not id."
+  },
+  "courses": [
+    { "code": "ISI", "name": "Inteligentné systémy v informatike", "page": null },
+    { "code": "MSP", "name": "Manažment softvérových projektov", "page": null },
+    {
+      "code": "UX",
+      "name": "Používateľské rozhrania a používateľský zážitok",
+      "page": "https://kurzy.kpi.fei.tuke.sk/ux/index.html",
+      "pages_extra": ["https://kurzy.kpi.fei.tuke.sk/ux/overview.html"]
+    },
+    { "code": "SMART-IoT", "name": "Internet vecí a chytré zariadenia", "page": null },
+    { "code": "BProj", "name": "Bakalársky projekt", "page": null }
+  ],
+  "extra_real_course_pages": [
+    { "code": "KP", "name": "Komponentové programovanie", "page": "https://kurzy.kpi.fei.tuke.sk/kp/pages/info.html", "note": "deadlines as week numbers, e.g. '1. termín, 6. týždeň, max 10 bodov'" },
+    { "code": "DBS", "name": "Databázové systémy", "page": "https://kurzy.kpi.fei.tuke.sk/dbs/index.html" }
+  ],
+  "fetch_policy": {
+    "user_agent": "RadarHackathonBot/0.1 (DT IT Hackathon 2026, team Prorab)",
+    "min_seconds_between_requests_same_host": 10,
+    "cache_snapshots": true,
+    "note": "kpi.fei.tuke.sk robots.txt sets Crawl-delay: 10; kurzy.kpi.fei.tuke.sk has no robots.txt – we apply the same delay."
+  },
+  "simulated": {
+    "moodle": "simulator /moodle/webservice/rest/server.php",
+    "mais": "simulator /mais/api/*",
+    "mail": "simulator /mail/api/messages",
+    "timetable": "simulator /timetable.ics"
+  }
+}
