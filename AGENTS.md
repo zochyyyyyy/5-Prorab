@@ -32,6 +32,8 @@ then read `CONTRACT.md` and `README.md`. These rules override your defaults.
 6. Merge often (every 1–2 h). `main` must always run. Never force-push `main`.
 7. Never commit `.env`, API keys, `node_modules`, build output or large binaries.
 8. Do not reformat files you did not change – it causes merge conflicts.
+9. Commits are authored by the human only: **never add `Co-Authored-By`, "Generated with …" or any
+   AI attribution** to commit messages or PR descriptions.
 
 ## 3. Contract first
 
