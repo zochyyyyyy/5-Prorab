@@ -70,6 +70,8 @@ class Item:
     flags: list[str] = field(default_factory=list)  # "uncertain" only; backend adds the rest
     quote_match: str = "missing"  # exact | normalized | partial | missing (debug / eval)
     evidence: list[dict] = field(default_factory=list)  # CONTRACT.md Evidence objects
+    # when the source itself was written (mail date); relative deadlines count from here
+    source_date: str | None = None
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -247,6 +249,12 @@ def build_items(raw_items: list, text: str, source: dict, reference: date) -> li
             source.get("courses"),
             title=title,
         )
+        known = {c["code"].lower() for c in source.get("courses") or []}
+        if known and (course_code or "").lower() not in known:
+            if kind == "other":
+                continue  # not about any of the student's courses (library, survey…)
+            if "uncertain" not in flags:
+                flags.append("uncertain")  # e.g. Erasmus: let the student decide
 
         key = (kind, title.lower(), deadline)
         if key in seen:
@@ -270,6 +278,7 @@ def build_items(raw_items: list, text: str, source: dict, reference: date) -> li
                 confidence=confidence,
                 flags=flags,
                 quote_match=check.match,
+                source_date=source.get("published_at"),
                 evidence=[
                     {
                         "source_id": source.get("id"),
@@ -442,6 +451,7 @@ def extract_mail(
         "url": url,
         "title": message.get("subject"),
         "fetched_at": datetime.now(TZ).isoformat(timespec="seconds"),
+        "published_at": message.get("date"),
         "courses": courses,
     }
     return extract(mail_text(message), source, reference)
