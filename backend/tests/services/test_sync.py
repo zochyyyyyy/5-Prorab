@@ -57,6 +57,7 @@ class FakeExtractor:
         self.calls: list[str] = []
         self.lab: dict[int, int] = {}
         self.fail: Exception | None = None
+        self.lab_homework = False  # labs/09 also gives homework "do budúceho cvičenia"
 
     def __call__(self, text, source, reference):
         if self.fail:
@@ -82,10 +83,14 @@ class FakeExtractor:
             title = f"odovzdávka - {name}" if n == 1 else f"{n}. odovzdávka - {name}"
             return [item(title, f"Termín: {raw}", raw, pts, source)]
         if path == "labs/09.html":  # in-class exercises the live model listed anyway
-            return [
+            out = [
                 item("Úloha 2.1 – označenie obrazoviek", "Úloha 2.1", None, None, source, 0.3),
                 item("Úloha 7.2 – komponenty", "Úloha 7.2", None, None, source, 0.3),
             ]
+            if self.lab_homework:
+                raw = "do budúceho cvičenia"
+                out.append(item("Domáca úloha – štýly", f"Štýly dokončite {raw}.", raw, 2, source))
+            return out
         return []
 
 
@@ -96,7 +101,7 @@ def env(client, settings):
 
     def crawl():
         fetcher, _ = fetcher_for(site, interval=0)
-        crawl_all(settings, fetcher=fetcher, navigator=None)
+        crawl_all(settings, fetcher=fetcher)
 
     def sync(s=settings):
         return run_sync(s, extractor=extractor)
@@ -217,3 +222,22 @@ def test_submission_removed_from_site_disappears_after_two_syncs(env, client):
     finally:
         SUBMISSIONS.clear()
         SUBMISSIONS.update(original)
+
+
+def test_next_lab_counts_from_the_page_week(env, client):
+    _, extractor, _, sync = env
+    extractor.lab_homework = True
+    sync()
+    homework = tasks(client)["Domáca úloha "]
+    assert homework["deadline"] == "2026-11-23T00:00:00+01:00", "lab 9 page -> lab 10, not today+1"
+    assert homework["deadline_resolved_by"] == "timetable"
+
+
+def test_time_machine_hides_labs_not_published_yet(env, client, monkeypatch):
+    _, extractor, _, sync = env
+    extractor.lab_homework = True
+    monkeypatch.setenv("APP_NOW", "2026-10-21T10:00:00+02:00")  # Wednesday of week 5
+    sync()
+    titles = set(tasks(client))
+    assert "Domáca úloha " not in titles, "the week-9 lab is not out in week 5"
+    assert {"1. odovzdávka", "2. odovzdávka", "3. odovzdávka"} <= titles, "assignments are"

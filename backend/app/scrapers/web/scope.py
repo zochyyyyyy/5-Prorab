@@ -30,7 +30,10 @@ def site_root(start_url: str) -> SiteRoot:
 
 
 def normalize(url: str) -> str:
-    return urldefrag(url)[0]
+    """No fragment; a directory URL means its index.html (static course sites), so "ux/" and
+    "ux/index.html" are one page."""
+    url = urldefrag(url)[0]
+    return url + "index.html" if url.endswith("/") else url
 
 
 def in_scope(url: str, root: SiteRoot) -> bool:

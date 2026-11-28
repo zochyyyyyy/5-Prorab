@@ -9,6 +9,7 @@ from fastapi import APIRouter, HTTPException, Query, Request
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field
 
+from . import clock
 from .clock import parse_iso
 from .fmt import datetime_sk, dmy, iso, points_sk
 from .pages import page
@@ -206,6 +207,50 @@ async def reset(request: Request) -> dict[str, Any]:
         "base_monday": state.base_monday.isoformat(),
         "events": state.events,
     }
+
+
+# ------------------------------------------------------------ time machine
+class ClockIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    now: str = Field(description="ISO datetime the simulated world should be at from now on")
+
+
+def _clock_status(state: SimState) -> dict[str, Any]:
+    return {
+        "now": iso(state.now()),
+        "offset_seconds": int(clock.offset().total_seconds()),
+        "frozen": clock.frozen(),
+        "base_monday": state.base_monday.isoformat(),
+    }
+
+
+@router.get("/api/clock")
+async def get_clock(request: Request) -> dict[str, Any]:
+    return _clock_status(_state(request))
+
+
+@router.put("/api/clock")
+async def set_clock(request: Request, body: ClockIn) -> dict[str, Any]:
+    """Move the simulated world to another moment (time keeps running from there). The state is
+    rebuilt from the seed, because every seed date is relative to the current week."""
+    if clock.frozen():
+        raise HTTPException(409, "SIM_NOW freezes the clock; unset it to time-travel")
+    try:
+        moment = parse_iso(body.now)
+    except ValueError as exc:
+        raise HTTPException(422, f"now: {exc}") from exc
+    clock.travel_to(moment)
+    state = _state(request)
+    state.reset()
+    return _clock_status(state)
+
+
+@router.delete("/api/clock")
+async def reset_clock(request: Request) -> dict[str, Any]:
+    clock.travel_to(None)
+    state = _state(request)
+    state.reset()
+    return _clock_status(state)
 
 
 # ------------------------------------------------------------ scenarios

@@ -23,6 +23,8 @@ CREATE TABLE IF NOT EXISTS documents (
     links         TEXT NOT NULL DEFAULT '[]',
     relevant      INTEGER NOT NULL DEFAULT 0,
     depth         INTEGER NOT NULL DEFAULT 0,
+    week          INTEGER,                   -- teaching week of the page's menu entry
+    section       TEXT NOT NULL DEFAULT '',  -- menu section ("Cvičenia", "Zadania", ...)
     etag          TEXT,
     last_modified TEXT,
     fetched_at    TEXT NOT NULL,

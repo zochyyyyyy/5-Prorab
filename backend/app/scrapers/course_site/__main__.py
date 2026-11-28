@@ -22,13 +22,14 @@ def main(argv: list[str]) -> int:
     for stats in crawl_all(settings, argv or None):
         print(
             f"{stats.source_id}: {stats.fetched} fetched, {stats.unchanged} unchanged,"
-            f" {stats.failed} failed, {stats.relevant} relevant"
+            f" {stats.failed} failed, {stats.pages} pages"
         )
         for error in stats.errors:
             print(f"  ! {error}")
     with closing(connect(settings.database_path)) as conn:
-        for row in conn.execute("SELECT source_id, url, relevant FROM documents ORDER BY url"):
-            print(f"  {'*' if row['relevant'] else ' '} {row['url']}")
+        for row in conn.execute("SELECT url, relevant, week, section FROM documents ORDER BY url"):
+            week = f"week {row['week']:>2}" if row["week"] else "       "
+            print(f"  {week}  {row['section'][:12]:12}  {row['url']}")
     return 0
 
 

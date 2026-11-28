@@ -112,9 +112,10 @@ port 8000.
 
 ## 4. First use: what happens
 
-1. When the backend starts, it begins to **crawl the UX site in the background**. It is polite
-   (10 seconds between requests, the crawl delay the faculty's `robots.txt` asks for), so the first crawl of the
-   ~8 relevant pages takes about **2 minutes**. Later crawls only ask "has this page changed?".
+1. When the backend starts, it begins to **crawl the whole UX site in the background** (all labs,
+   assignments and course rules; lectures are skipped). It is polite (10 seconds between
+   requests, the crawl delay the faculty's `robots.txt` asks for), so the first crawl of the ~25
+   pages takes about **4–5 minutes**. Later crawls only ask "has this page changed?".
 2. When the crawl finishes, the backend builds the tasks by itself. You can also press **Sync all
    sources** at any time. It uses the pages crawled so far and asks the crawler for fresh ones.
 3. Look at **My week**, **What changed** and **My courses**. Every task shows its deadline, where
@@ -123,6 +124,19 @@ port 8000.
    example, no lab time is set). Confirm or correct them; only confirmed tasks go to the calendar.
 5. **Export calendar** downloads an `.ics` file. The same feed can be subscribed to at
    http://localhost:8000/api/calendar.ics.
+
+### Time machine (for the demo)
+
+Show the semester as it was in another week, for the backend and the simulator at once:
+
+```powershell
+Invoke-RestMethod -Method Put http://localhost:8000/api/clock -ContentType 'application/json' -Body '{"week": 6}'
+Invoke-RestMethod http://localhost:8000/api/clock                     # where are we now?
+Invoke-RestMethod -Method Delete http://localhost:8000/api/clock      # back to real time
+```
+
+Or use http://localhost:8000/docs → `PUT /api/clock`. Labs of later weeks count as not
+published yet; moving forward makes them appear as new tasks. Reload the web app after a jump.
 
 ## 5. Check that it works
 

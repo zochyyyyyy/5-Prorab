@@ -13,7 +13,7 @@ def settings(tmp_path: Path) -> Settings:
     return Settings(
         database_url=f"sqlite:///{tmp_path / 'test.db'}",
         crawl_enabled=False,
-        ai_navigation=False,
+        sim_base_url="http://127.0.0.1:9",  # never reach a simulator a developer runs
     )
 
 

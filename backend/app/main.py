@@ -10,6 +10,7 @@ from app.api import router
 from app.core.config import Settings
 from app.core.constants import API_VERSION, CORS_ORIGINS
 from app.core.errors import register_error_handlers
+from app.services import clock as time_machine
 from app.services.scheduler import CrawlScheduler
 from app.services.sync import SyncInProgress, run_sync
 from app.storage.db import connect, init_db
@@ -41,6 +42,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             sources_repo.ensure_course_pages(conn, settings.profile, settings.courses)
         finally:
             conn.close()
+        time_machine.load(settings)
         crawler = None
         if settings.crawl_enabled:
             crawler = CrawlScheduler(settings, lambda ids: _sync_after_crawl(settings, ids))

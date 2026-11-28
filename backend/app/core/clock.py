@@ -1,11 +1,20 @@
-"""Current time in Europe/Bratislava; APP_NOW freezes it for tests and demos."""
+"""The one clock of the app, in Europe/Bratislava.
 
-from datetime import datetime
+now() = real time + an offset set by the time machine (PUT /api/clock), so after "it is week 6
+now" time keeps running from there. APP_NOW (ISO datetime) freezes the clock completely; tests
+use it.
+"""
+
+import threading
+from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from app.core.constants import TIMEZONE
 
 TZ = ZoneInfo(TIMEZONE)
+
+_offset = timedelta(0)
+_lock = threading.Lock()
 
 
 def parse(value: str) -> datetime:
@@ -16,13 +25,36 @@ def parse(value: str) -> datetime:
     return dt.astimezone(TZ)
 
 
+def real_now() -> datetime:
+    return datetime.now(TZ).replace(microsecond=0)
+
+
 def now() -> datetime:
     from app.core.config import get_settings
 
     frozen = get_settings().app_now
     if frozen:
         return parse(frozen)
-    return datetime.now(TZ).replace(microsecond=0)
+    with _lock:
+        return real_now() + _offset
+
+
+def offset() -> timedelta:
+    with _lock:
+        return _offset
+
+
+def set_offset(value: timedelta) -> None:
+    global _offset
+    with _lock:
+        _offset = value
+
+
+def travel_to(moment: datetime) -> timedelta:
+    """Make now() equal `moment` from this instant on; returns the new offset."""
+    value = moment - real_now()
+    set_offset(value)
+    return value
 
 
 def iso(dt: datetime) -> str:
