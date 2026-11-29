@@ -609,6 +609,7 @@ export default function EasySchoolApp({
               {view === 'changes' && (
                 <ChangesView
                   changes={workspace.changes}
+                  tasks={workspace.tasks}
                   sources={workspace.sources}
                   busy={busy}
                   onOpen={(id) => void openTask(id)}

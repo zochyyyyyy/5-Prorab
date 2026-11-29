@@ -518,6 +518,7 @@ body:has(.easyschool-app) {
     .r-source-form,
     .r-edit-form,
     .r-evidence,
+    .r-empty,
     .r-empty-small,
     .r-inline-confirm
   ) {
