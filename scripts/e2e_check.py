@@ -13,14 +13,31 @@ from __future__ import annotations
 import argparse
 import http.cookiejar
 import json
+import os
 import sys
 import time
 import urllib.error
 import urllib.request
 from datetime import date, datetime, timedelta
+from pathlib import Path
 
 RESULTS: list[tuple[str, str, str]] = []
 OPENER = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+
+
+def env_value(key: str, default: str) -> str:
+    """The admin account the backend creates on start: environment first, then the repo's .env."""
+    if os.environ.get(key):
+        return os.environ[key]
+    env_file = Path(__file__).resolve().parent.parent / ".env"
+    try:
+        for line in env_file.read_text(encoding="utf-8").splitlines():
+            name, sep, value = line.partition("=")
+            if sep and name.strip() == key and value.strip():
+                return value.strip()
+    except OSError:
+        pass
+    return default
 
 
 def record(status: str, name: str, detail: str = "") -> None:
@@ -55,8 +72,8 @@ def main() -> int:
     ap.add_argument("--api", default="http://localhost:8000/api")
     ap.add_argument("--sim", default="http://localhost:8100")
     ap.add_argument("--live-change", action="store_true", help="run the move-deadline scenario")
-    ap.add_argument("--email", default="admin", help="admin account from .env (ADMIN_EMAIL)")
-    ap.add_argument("--password", default="admin", help="ADMIN_PASSWORD")
+    ap.add_argument("--email", default=env_value("ADMIN_EMAIL", "admin"), help="default: ADMIN_EMAIL from .env")
+    ap.add_argument("--password", default=env_value("ADMIN_PASSWORD", "admin"), help="default: ADMIN_PASSWORD from .env")
     args = ap.parse_args()
 
     status, body, _ = call("GET", f"{args.sim}/health", timeout=5)
@@ -81,8 +98,10 @@ def main() -> int:
     status, _me, _ = call("PUT", f"{args.api}/portals")
     record("PASS" if status == 200 else "FAIL", "connect the simulated portals (Moodle, MAIS, mail)")
     _s, subs, _ = call("GET", f"{args.api}/subscriptions")
-    codes = [c["code"] for c in subs.get("courses", []) if c.get("has_source")] if isinstance(subs, dict) else []
-    call("PUT", f"{args.api}/subscriptions", {"courses": codes})
+    # every course in the catalog: the demo story (ISI, MSP, SMART-IoT, BProj) comes from the portals
+    codes = [c["code"] for c in subs.get("courses", [])] if isinstance(subs, dict) else []
+    status, _subs, _ = call("PUT", f"{args.api}/subscriptions", {"courses": codes})
+    record("PASS" if status == 200 and codes else "FAIL", "subscribe to every course", ", ".join(codes))
 
     started = time.monotonic()
     status, sync, _ = call("POST", f"{args.api}/sync", {})
@@ -165,15 +184,19 @@ def main() -> int:
         else:
             call("POST", f"{args.sim}/admin/api/reset", {})
             call("POST", f"{args.api}/sync", {})
+            _status, before, _ = call("GET", f"{args.api}/changes")
+            seen = {c.get("id") for c in before.get("changes", [])} if isinstance(before, dict) else set()
             _status, _scen, _ = call("POST", f"{args.sim}/admin/api/scenarios/move-deadline", {})
             call("POST", f"{args.api}/sync", {})
-            status, changes, _ = call("GET", f"{args.api}/changes?unseen=true")
-            moved = (
-                [c for c in changes.get("changes", []) if c.get("kind") == "deadline_changed"]
-                if isinstance(changes, dict)
-                else []
+            status, changes, _ = call("GET", f"{args.api}/changes")
+            new = [c for c in changes.get("changes", []) if c.get("id") not in seen] if isinstance(changes, dict) else []
+            moved = [c for c in new if c.get("kind") == "deadline_changed"]
+            record(
+                "PASS" if len(moved) == 1 else "FAIL",
+                "live deadline change: exactly one deadline_changed",
+                f"{len(moved)} deadline_changed, {len(new)} changes in total: "
+                + ", ".join(f"{c.get('course_code')} {c.get('kind')}" for c in new)[:150],
             )
-            record("PASS" if moved else "FAIL", "live deadline change detected", f"{len(moved)} deadline_changed")
             call("POST", f"{args.sim}/admin/api/reset", {})
     return summary()
 
