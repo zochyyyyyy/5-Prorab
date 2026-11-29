@@ -1,6 +1,6 @@
-import { addDays, dateLabel, deadlineLabel, needsReview, weekLabel, weekPlan } from './domain'
-import { Icon } from './Icon'
-import type { ClockStatus, Task } from './types'
+import { addDays, dateLabel, deadlineLabel, needsReview, weekLabel, weekPlan } from '../lib/domain'
+import { Icon } from '../components/Icon'
+import type { ClockStatus, Task } from '../api/types'
 
 interface Props {
   tasks: Task[]

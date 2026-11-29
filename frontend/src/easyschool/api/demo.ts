@@ -1,5 +1,12 @@
 import { createFixtures } from './fixtures.ts'
-import { addDays, demoCalendar, fromLocalInput, localDate, sortTasks, weekStart } from './domain.ts'
+import {
+  addDays,
+  demoCalendar,
+  fromLocalInput,
+  localDate,
+  sortTasks,
+  weekStart,
+} from '../lib/domain.ts'
 import type { EasySchoolApi, Task, Workspace } from './types.ts'
 
 type Store = Pick<Storage, 'getItem' | 'setItem'>

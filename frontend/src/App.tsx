@@ -1,4 +1,4 @@
-import { AuthGate } from './easyschool/Auth'
+import { AuthGate } from './easyschool/account/AuthGate'
 import EasySchoolApp from './easyschool/EasySchoolApp'
 
 export default function App() {

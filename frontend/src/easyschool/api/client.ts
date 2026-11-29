@@ -1,4 +1,4 @@
-import { syncClock } from './clock.ts'
+import { syncClock } from '../lib/clock.ts'
 import { createDemoApi } from './demo.ts'
 import type {
   Change,

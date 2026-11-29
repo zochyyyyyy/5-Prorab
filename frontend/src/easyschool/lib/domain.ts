@@ -1,5 +1,5 @@
 import { appNow } from './clock.ts'
-import type { Course, Task } from './types.ts'
+import type { Course, Task } from '../api/types.ts'
 
 export const ZONE = 'Europe/Bratislava'
 export const kindNames = {

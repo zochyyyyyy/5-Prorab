@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { connectApi, createLiveApi, EasySchoolError } from '../src/easyschool/api.ts'
-import { createFixtures } from '../src/easyschool/fixtures.ts'
+import { connectApi, createLiveApi, EasySchoolError } from '../src/easyschool/api/client.ts'
+import { createFixtures } from '../src/easyschool/api/fixtures.ts'
 
 const fixture = createFixtures(new Date('2026-11-28T14:00:00Z'))
 const json = (value: unknown, status = 200) =>

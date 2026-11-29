@@ -13,9 +13,9 @@ import {
   weekLabel,
   weekPlan,
   weekStart,
-} from '../src/easyschool/domain.ts'
-import { createFixtures } from '../src/easyschool/fixtures.ts'
-import { createDemoApi } from '../src/easyschool/demo.ts'
+} from '../src/easyschool/lib/domain.ts'
+import { createFixtures } from '../src/easyschool/api/fixtures.ts'
+import { createDemoApi } from '../src/easyschool/api/demo.ts'
 
 const now = new Date('2026-11-28T14:00:00Z')
 
