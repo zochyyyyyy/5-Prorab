@@ -11,6 +11,7 @@ class Me(BaseModel):
     email: str
     is_admin: bool
     courses: list[str]
+    portals_connected: bool = False
 
 
 class SubscriptionCourse(BaseModel):

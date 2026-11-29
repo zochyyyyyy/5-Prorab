@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, Response
 from app.api.deps import current_user, get_db
 from app.api.schemas.changes import ChangeList, SeenRequest
 from app.core import clock
+from app.scrapers.portals.simulator import PORTAL_SOURCE_IDS
 from app.services.accounts import User
 from app.storage.repositories import changes as changes_repo
 
@@ -21,7 +22,10 @@ def list_changes(
 ) -> dict:
     if since and since.tzinfo is None:
         since = since.replace(tzinfo=clock.TZ)
-    return {"changes": changes_repo.list_all(conn, user.id, user.courses, since, unseen)}
+    changes = changes_repo.list_all(conn, user.id, user.courses, since, unseen)
+    if not user.portals_connected:
+        changes = [c for c in changes if c["source_id"] not in PORTAL_SOURCE_IDS]
+    return {"changes": changes}
 
 
 @router.post("/changes/seen", status_code=204)

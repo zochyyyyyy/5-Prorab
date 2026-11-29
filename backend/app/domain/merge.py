@@ -143,7 +143,7 @@ def merge_group(cands: list[Candidate], course_name: str) -> dict:
         "deliverable": _text(first("deliverable")),
         "submit_where": _text(first("submit_where")),
         "points_max": points if points is not None else first("points_max"),
-        "submission_status": "unknown",
+        "submission_status": first("submission_status") or "unknown",
         "confidence": confidence,
         "flags": flags,
         "conflict": conflict,

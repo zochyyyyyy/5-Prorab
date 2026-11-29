@@ -16,7 +16,8 @@ def settings(tmp_path: Path) -> Settings:
         demo_mode=True,
         admin_email="admin",
         admin_password="admin",
-        sim_base_url="http://127.0.0.1:9",  # never reach a simulator a developer runs
+        sim_base_url="http://127.0.0.1:9",
+        simulator_enabled=False,  # never reach a simulator a developer runs
     )
 
 
@@ -39,9 +40,10 @@ def anonymous(app):
 
 @pytest.fixture
 def client(anonymous):
-    """Logged in as the admin seeded from settings."""
+    """Logged in as the admin seeded from settings, with the (simulated) portals connected."""
     r = anonymous.post("/api/auth/login", json={"email": "admin", "password": "admin"})
     assert r.status_code == 200, r.text
+    anonymous.put("/api/portals")
     return anonymous
 
 

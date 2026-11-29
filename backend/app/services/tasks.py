@@ -6,6 +6,7 @@ from datetime import datetime
 
 from app.core import clock
 from app.domain.reminders import reminder_times
+from app.scrapers.portals.simulator import PORTAL_SOURCE_IDS
 from app.services.accounts import User
 from app.storage.db import loads
 from app.storage.repositories import changes as changes_repo
@@ -34,13 +35,43 @@ TASK_DEFAULTS: dict = {
 CHANGED_KINDS = {"deadline_changed", "updated"}
 
 
+def _without_portals(row: sqlite3.Row, data: dict) -> dict | None:
+    """A user who has not connected the portals sees only what public course pages say."""
+    if all(s in PORTAL_SOURCE_IDS for s in loads(row["source_ids"], [])):
+        return None
+    data["evidence"] = [e for e in data["evidence"] if e.get("source_id") not in PORTAL_SOURCE_IDS]
+    conflict = data["conflict"]
+    if conflict:
+        values = [v for v in conflict["values"] if v["source_id"] not in PORTAL_SOURCE_IDS]
+        if len(values) < 2:
+            data["conflict"] = None
+            data["flags"] = [f for f in data["flags"] if f != "conflict"]
+            if values:
+                data["deadline"] = values[0]["value"]
+        else:
+            data["conflict"] = {**conflict, "values": values}
+    data["submission_status"] = "unknown"
+    return data
+
+
 def present(
-    row: sqlite3.Row, mine: sqlite3.Row | None, unseen: set[str], settings: dict, now: datetime
-) -> dict:
-    data = {**TASK_DEFAULTS, **loads(row["data"], {})}
+    row: sqlite3.Row,
+    mine: sqlite3.Row | None,
+    unseen: set[str],
+    settings: dict,
+    now: datetime,
+    portals: bool = True,
+) -> dict | None:
+    data: dict | None = {**TASK_DEFAULTS, **loads(row["data"], {})}
+    if not portals:
+        data = _without_portals(row, data)
+        if data is None:
+            return None
     overrides: dict = loads(mine["overrides"], {}) if mine else {}
     resolution: dict | None = loads(mine["resolution"]) if mine else None
-    status = mine["status"] if mine else "proposed"
+    # handed in according to Moodle counts as done until the student decides otherwise
+    default = "done" if data["submission_status"] == "submitted" else "proposed"
+    status = mine["status"] if mine else default
     flags = set(data["flags"])
     conflict = data["conflict"]
 
@@ -88,7 +119,12 @@ def list_tasks(conn: sqlite3.Connection, user: User | None = None) -> list[dict]
     if user is not None:
         wanted = set(user.courses)
         rows = [r for r in rows if loads(r["data"], {}).get("course_code") in wanted]
-    return [present(r, mine.get(r["id"]), unseen.get(r["id"], set()), settings, now) for r in rows]
+    portals = user.portals_connected if user else True
+    out = [
+        present(r, mine.get(r["id"]), unseen.get(r["id"], set()), settings, now, portals)
+        for r in rows
+    ]
+    return [t for t in out if t is not None]
 
 
 def get_task(conn: sqlite3.Connection, user: User, task_id: str) -> dict | None:
@@ -97,4 +133,5 @@ def get_task(conn: sqlite3.Connection, user: User, task_id: str) -> dict | None:
         return None
     unseen = changes_repo.unseen_kinds(conn, user.id).get(task_id, set())
     mine = user_tasks_repo.get(conn, user.id, task_id)
-    return present(row, mine, unseen, reminder_settings.get(conn, user.id), clock.now())
+    settings = reminder_settings.get(conn, user.id)
+    return present(row, mine, unseen, settings, clock.now(), user.portals_connected)

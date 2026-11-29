@@ -9,6 +9,8 @@ from app.core.config import Settings
 from app.domain.courses import build_courses
 from app.services import tasks as task_views
 from app.services.accounts import User
+from app.services.sync import PORTAL_COURSES_KEY
+from app.storage.repositories import kv
 from app.storage.repositories import sources as sources_repo
 
 router = APIRouter(tags=["courses"])
@@ -26,4 +28,6 @@ def list_courses(
         if r["course_code"] in user.courses
     }
     tasks = task_views.list_tasks(conn, user)
-    return {"courses": build_courses(settings.profile, course_sources, tasks, clock.now())}
+    records = kv.get(conn, PORTAL_COURSES_KEY) if user.portals_connected else None
+    courses = build_courses(settings.profile, course_sources, tasks, clock.now(), records or {})
+    return {"courses": courses}

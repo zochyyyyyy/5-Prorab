@@ -116,7 +116,13 @@ port 8000.
    `admin` / `admin` in `.env.example`) or **sign up** with any email and password. A new account
    follows every course that has a source; change that under **Sources → My courses**. Each
    account has its own confirmed/done tasks, edits, seen changes and reminder settings.
-1. When the backend starts, it begins to **crawl the whole UX site in the background** (all labs,
+1. On **Sources**, **Connect Moodle, MAIS & mail** (SIMULATION) adds the portals for your account:
+   without it you see only public course pages; with it also points, pass rules and exam terms
+   under **My courses**. Every **Sync** reads the simulated portals (simulator on port 8100): Moodle assignments
+   and MAIS exam terms come with exact dates (no AI), mails go through the AI, and the timetable
+   gives the lab times for "do budúceho cvičenia". A teacher's mail that moves a Moodle deadline
+   shows as a **conflict**; work handed in on Moodle counts as done.
+2. When the backend starts, it begins to **crawl the whole UX site in the background** (all labs,
    assignments and course rules; lectures are skipped). It is polite (10 seconds between
    requests, the crawl delay the faculty's `robots.txt` asks for), so the first crawl of the ~25
    pages takes about **4–5 minutes**. Later crawls only ask "has this page changed?".

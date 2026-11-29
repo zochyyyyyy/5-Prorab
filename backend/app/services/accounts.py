@@ -7,10 +7,12 @@ from app.core.config import Settings
 from app.core.errors import ApiError
 from app.core.security import verify_password
 from app.domain.courses import profile_courses
-from app.storage.db import transaction
+from app.storage.db import loads, transaction
+from app.storage.repositories import kv
 from app.storage.repositories import sessions as sessions_repo
 from app.storage.repositories import sources as sources_repo
 from app.storage.repositories import subscriptions as subscriptions_repo
+from app.storage.repositories import tasks as tasks_repo
 from app.storage.repositories import users as users_repo
 
 MIN_PASSWORD = 4
@@ -22,6 +24,7 @@ class User:
     email: str
     is_admin: bool
     courses: list[str]
+    portals_connected: bool = False
 
 
 def load(conn: sqlite3.Connection, user_id: int) -> User | None:
@@ -29,11 +32,27 @@ def load(conn: sqlite3.Connection, user_id: int) -> User | None:
     if row is None:
         return None
     courses = subscriptions_repo.courses(conn, user_id)
-    return User(row["id"], row["email"], bool(row["is_admin"]), courses)
+    connected = bool(kv.get(conn, portals_key(user_id)))
+    return User(row["id"], row["email"], bool(row["is_admin"]), courses, connected)
+
+
+def portals_key(user_id: int) -> str:
+    return f"portals:{user_id}"
+
+
+def set_portals(conn: sqlite3.Connection, user_id: int, connected: bool) -> None:
+    """Simulated portal login: Moodle, MAIS and mail of the demo student (SIMULATION)."""
+    if connected:
+        kv.put(conn, portals_key(user_id), True)
+    else:
+        conn.execute("DELETE FROM settings WHERE key = ?", (portals_key(user_id),))
 
 
 def courses_with_sources(conn: sqlite3.Connection) -> list[str]:
-    return sorted({r["course_code"] for r in sources_repo.rows(conn) if r["course_code"]})
+    """Courses with their own page, plus courses the portals (Moodle, mail, MAIS) gave tasks for."""
+    pages = {r["course_code"] for r in sources_repo.rows(conn) if r["course_code"]}
+    tasked = {loads(r["data"], {}).get("course_code") for r in tasks_repo.rows(conn)}
+    return sorted((pages | tasked) - {None, ""})
 
 
 def catalog(conn: sqlite3.Connection, settings: Settings) -> list[dict]:
