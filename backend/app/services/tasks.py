@@ -2,7 +2,7 @@
 flags from unseen changes + reminder times. Without a user: the shared view nobody decided on."""
 
 import sqlite3
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from app.core import clock
 from app.domain.reminders import reminder_times
@@ -33,6 +33,20 @@ TASK_DEFAULTS: dict = {
     "evidence": [],
 }
 CHANGED_KINDS = {"deadline_changed", "updated"}
+STALE_AFTER = timedelta(days=7)
+
+
+def _stale(task: dict, now: datetime) -> bool:
+    """An old lab prep ("Úloha 6.1 – Príprava na ďalšie cvičenie"): no points, never decided on,
+    deadline over a week ago. History, not a to-do. Graded work stays visible."""
+    deadline = task["deadline"]
+    if task["points_max"] is not None or task["kind"] in ("exam", "test", "exam_registration"):
+        return False
+    return (
+        task["status"] == "proposed"
+        and bool(deadline)
+        and clock.parse(deadline) < now - STALE_AFTER
+    )
 
 
 def _without_portals(row: sqlite3.Row, data: dict) -> dict | None:
@@ -124,7 +138,7 @@ def list_tasks(conn: sqlite3.Connection, user: User | None = None) -> list[dict]
         present(r, mine.get(r["id"]), unseen.get(r["id"], set()), settings, now, portals)
         for r in rows
     ]
-    return [t for t in out if t is not None]
+    return [t for t in out if t is not None and not _stale(t, now)]
 
 
 def get_task(conn: sqlite3.Connection, user: User, task_id: str) -> dict | None:

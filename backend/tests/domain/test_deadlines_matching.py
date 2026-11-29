@@ -71,3 +71,61 @@ def test_titles_without_number_match_existing_tasks():
     existing = {"UX|work|zaverecna prezentacia projektu": "Záverečná prezentácia projektu"}
     items = [{"course": "UX", "kind": "assignment", "title": "Záverečná prezentácia projektu."}]
     assert assign_identities(items, existing) == ["UX|work|zaverecna prezentacia projektu"]
+
+
+def test_moodle_and_mail_wording_of_one_obligation_merge():
+    due = "2026-12-04T12:00:00+01:00"
+    items = [
+        {
+            "course": "BProj",
+            "kind": "assignment",
+            "title": "Priebežná správa o stave projektu",
+            "deadline": due,
+        },
+        {"course": "BProj", "kind": "other", "title": "priebežná správa", "deadline": due},
+        {
+            "course": "IoT",
+            "kind": "assignment",
+            "title": "Schéma zapojenia senzora DHT22",
+            "deadline": "2026-12-01T13:00:00+01:00",
+        },
+        {"course": "IoT", "kind": "assignment", "title": "Príprava – schéma zapojenia DHT22"},
+    ]
+    ids = assign_identities(items, {})
+    assert ids[0] == ids[1] and ids[2] == ids[3] and ids[0] != ids[2]
+
+
+def test_exam_registration_from_mais_and_mail_merge_per_course():
+    items = [
+        {
+            "course": "ISI",
+            "kind": "exam_registration",
+            "title": "Prihlásiť sa na skúšku ISI",
+            "deadline": "2026-12-10T23:59:00+01:00",
+        },
+        {"course": "ISI", "kind": "exam_registration", "title": "ISI – registrácia na skúšku"},
+        {"course": "UX", "kind": "exam_registration", "title": "UX – registrácia na skúšku"},
+    ]
+    ids = assign_identities(items, {})
+    assert ids[0] == ids[1] != ids[2]
+
+
+def test_loose_match_keeps_different_dates_and_numbers_apart():
+    items = [
+        {
+            "course": "BProj",
+            "kind": "assignment",
+            "title": "Priebežná správa o stave projektu",
+            "deadline": "2026-12-04T12:00:00+01:00",
+        },
+        {
+            "course": "BProj",
+            "kind": "assignment",
+            "title": "priebežná správa",
+            "deadline": "2026-12-11T12:00:00+01:00",
+        },
+        {"course": "IoT", "kind": "assignment", "title": "Schéma zapojenia DHT11"},
+        {"course": "IoT", "kind": "assignment", "title": "Príprava – schéma zapojenia DHT22"},
+    ]
+    ids = assign_identities(items, {})
+    assert ids[0] != ids[1] and ids[2] != ids[3]
