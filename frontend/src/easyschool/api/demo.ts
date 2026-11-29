@@ -132,6 +132,9 @@ export function createDemoApi(
             `${addDays(localDate(reflection.deadline!), -1)}T18:00`,
           )
           reflection.flags = [...new Set([...reflection.flags, 'changed' as const])]
+          // Only the student confirms what goes on their plan: a moved deadline goes back to review.
+          if (reflection.status === 'confirmed') reflection.status = 'proposed'
+          reflection.updated_at = started
           reflection.evidence.push({
             source_id: 'src_mail',
             source_type: 'mail',
@@ -207,7 +210,18 @@ export function createDemoApi(
         data.settings = copy(settings)
         return data.settings
       }),
-    receipt: () => run(() => data.receipt!),
+    receipt: () =>
+      run(() => {
+        // Same rule as Export calendar: open tasks (proposed/confirmed) with a deadline.
+        const entries = data.tasks.filter(
+          (task) => ['proposed', 'confirmed'].includes(task.status) && task.deadline,
+        ).length
+        return {
+          items: data.receipt!.items.map((item) =>
+            item.label === 'Calendar entries without retyping' ? { ...item, value: entries } : item,
+          ),
+        }
+      }),
     notify: () => run(() => ({ sent: true })),
     calendar: async () =>
       new Blob([demoCalendar(data.tasks)], { type: 'text/calendar;charset=utf-8' }),

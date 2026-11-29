@@ -128,6 +128,7 @@ export function publicCourseUrl(value: string) {
   return safe
 }
 export function needsReview(task: Task) {
+  if (task.status === 'confirmed') return Boolean(task.conflict) || task.flags.includes('conflict')
   return (
     task.status === 'proposed' ||
     !task.deadline ||

@@ -609,6 +609,7 @@ export default function EasySchoolApp({
               {view === 'changes' && (
                 <ChangesView
                   changes={workspace.changes}
+                  tasks={workspace.tasks}
                   sources={workspace.sources}
                   busy={busy}
                   onOpen={(id) => void openTask(id)}
@@ -645,6 +646,7 @@ export default function EasySchoolApp({
               {view === 'courses' && (
                 <CoursesView
                   courses={workspace.courses}
+                  tasks={workspace.tasks}
                   onCourse={(code) => {
                     setAllDates(true)
                     setQuery('')

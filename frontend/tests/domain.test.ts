@@ -42,7 +42,8 @@ test('missing or unverified course rules never become a satisfied threshold', ()
 })
 
 test('low confidence and unmatched evidence require review even when a producer omits the flag', () => {
-  const task = createFixtures(now).tasks.find((task) => task.status === 'confirmed')!
+  const confirmed = createFixtures(now).tasks.find((task) => task.status === 'confirmed')!
+  const task = { ...confirmed, status: 'proposed' as const }
   assert.equal(needsReview({ ...task, confidence: 0.4, flags: [] }), true)
   assert.equal(needsReview({ ...task, evidence: [], flags: [] }), true)
   assert.equal(
@@ -53,7 +54,14 @@ test('low confidence and unmatched evidence require review even when a producer 
     }),
     true,
   )
-  assert.equal(needsReview({ ...task, flags: [] }), false)
+  assert.equal(needsReview({ ...confirmed, flags: [] }), false)
+})
+
+test('a confirmed task needs review only while it has a conflict', () => {
+  const task = createFixtures(now).tasks.find((task) => task.status === 'confirmed')!
+  const low = { ...task, confidence: 0.3, evidence: [], deadline: null }
+  assert.equal(needsReview({ ...low, flags: ['uncertain'] }), false)
+  assert.equal(needsReview({ ...low, flags: ['conflict'] }), true)
 })
 
 test('Bratislava dates keep the local date and correct winter/summer offset', () => {
@@ -145,6 +153,15 @@ test('demo sync preserves tasks after a source failure and records a real sample
     (await api.receipt()).items.every((item) => item.kind === 'simulated'),
     true,
   )
+})
+
+test('demo sync sends a confirmed task with a moved deadline back to review', async () => {
+  const api = createDemoApi({ now, storage: null, delay: 0 })
+  await api.patchTask('demo_ui', { status: 'confirmed' })
+  await api.sync()
+  const task = await api.task('demo_ui')
+  assert.equal(task.status, 'proposed')
+  assert.ok(task.flags.includes('changed'))
 })
 
 test('demo state persists locally and does not modify exported objects by reference', async () => {

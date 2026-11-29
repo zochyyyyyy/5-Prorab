@@ -2,16 +2,18 @@ import { useState } from 'react'
 import { deadlineLabel, dateLabel } from '../lib/domain'
 import { Icon } from '../components/Icon'
 import { Empty, PageTitle } from '../components/common'
-import type { Change, Source } from '../api/types'
+import type { Change, Source, Task } from '../api/types'
 
 export function ChangesView({
   changes,
+  tasks,
   sources,
   busy,
   onOpen,
   onSeen,
 }: {
   changes: Change[]
+  tasks: Task[]
   sources: Source[]
   busy: boolean
   onOpen(id: string): void
@@ -25,6 +27,8 @@ export function ChangesView({
   )
   const unseen = changes.filter((change) => !change.seen)
   const [error, setError] = useState('')
+  const taskTitle = (change: Change) =>
+    tasks.find((task) => task.id === change.task_id)?.title ?? ''
   return (
     <>
       <PageTitle eyebrow="NOTHING IMPORTANT GETS LOST" title="A little has changed">
@@ -52,21 +56,23 @@ export function ChangesView({
             </option>
           ))}
         </select>
-        <button
-          className="r-button r-small"
-          disabled={busy || !unseen.length}
-          onClick={async () => {
-            try {
-              await onSeen(unseen.map((change) => change.id))
-              setError('')
-            } catch (err) {
-              setError(String(err instanceof Error ? err.message : err))
-            }
-          }}
-        >
-          <Icon name="check" size={15} />
-          Mark all read
-        </button>
+        {unseen.length > 0 && (
+          <button
+            className="r-button r-small"
+            disabled={busy}
+            onClick={async () => {
+              try {
+                await onSeen(unseen.map((change) => change.id))
+                setError('')
+              } catch (err) {
+                setError(String(err instanceof Error ? err.message : err))
+              }
+            }}
+          >
+            <Icon name="check" size={15} />
+            Mark all read
+          </button>
+        )}
       </div>
       {error && (
         <div className="r-error" role="alert">
@@ -111,7 +117,8 @@ export function ChangesView({
                     {change.kind === 'deadline_changed'
                       ? 'A deadline moved'
                       : change.kind === 'created'
-                        ? 'A new task appeared'
+                        ? 'A new task appeared' +
+                          (taskTitle(change) ? ': ' + taskTitle(change) : '')
                         : change.kind === 'conflict'
                           ? 'Two sources disagree'
                           : change.kind === 'removed'

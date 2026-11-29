@@ -38,6 +38,7 @@ from app.storage.repositories import kv
 from app.storage.repositories import sources as sources_repo
 from app.storage.repositories import syncs as syncs_repo
 from app.storage.repositories import tasks as tasks_repo
+from app.storage.repositories import user_tasks as user_tasks_repo
 
 log = logging.getLogger(__name__)
 PORTAL_COURSES_KEY = "portal_courses"
@@ -236,15 +237,17 @@ def _course_rules(conn: sqlite3.Connection, source: sqlite3.Row, docs: list[sqli
     )
 
 
-def _labs(conn: sqlite3.Connection, settings: Settings) -> dict[str, LabSlot]:
-    """Lab times: the timetable portal, then STUDENT_LABS on top."""
+def _labs(conn: sqlite3.Connection, settings: Settings) -> tuple[dict[str, LabSlot], str | None]:
+    """Lab times: the timetable portal, then STUDENT_LABS on top; also the timetable's error."""
     labs: dict[str, LabSlot] = {}
+    error = None
     if any(r["type"] == "timetable" for r in sources_repo.rows(conn)):
         try:
             labs = portals.timetable_labs(settings)
         except portals.PortalError as exc:
             log.warning("timetable unavailable: %s", exc)
-    return {**labs, **settings.labs}
+            error = str(exc)
+    return {**labs, **settings.labs}, error
 
 
 def _reference_day(doc: sqlite3.Row, semester: Semester, source: sqlite3.Row) -> date:
@@ -388,6 +391,12 @@ def _apply(
 
     for change in changes:
         changes_repo.add(conn, change)
+    # only the student confirms what goes on their plan: changed facts go back to review
+    changed: dict[str, set[str]] = defaultdict(set)
+    for change in changes:
+        if change["kind"] in task_views.CHANGED_KINDS:
+            changed[change["task_id"]].add(change["field"])
+    user_tasks_repo.reopen_confirmed(conn, changed, now)
     return changes
 
 
@@ -404,14 +413,22 @@ def _run(
     semester = Semester.from_profile(settings.semester)
     week = semester.current_week(started)
     names = _course_names(settings)
-    labs = _labs(conn, settings)
+    labs, labs_error = _labs(conn, settings)
     candidates: list[Candidate] = []
     results, synced, healthy = [], set(), set()
     for source in sources_repo.rows(conn, source_ids):
         synced.add(source["id"])
         if source["type"] == "timetable":
+            status = "error" if labs_error else "ok"
+            checked = None if labs_error else clock.iso(clock.now())
+            sources_repo.set_status(conn, source["id"], status, labs_error, checked)
             results.append(
-                {"source_id": source["id"], "status": "ok", "items": len(labs), "error": None}
+                {
+                    "source_id": source["id"],
+                    "status": status,
+                    "items": len(labs),
+                    "error": labs_error,
+                }
             )
             continue
         portal_error = None

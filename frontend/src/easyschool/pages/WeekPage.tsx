@@ -75,7 +75,7 @@ export function WeekPage({
           <div className="r-section-heading">
             <div>
               <h2 id="coming-up-title">
-                {allDates ? 'All tasks' : 'Day by day'}
+                {filter === 'dismissed' ? 'Dismissed tasks' : allDates ? 'All tasks' : 'Day by day'}
                 <span className="r-count">{visibleTasks.length}</span>
               </h2>
             </div>
@@ -250,12 +250,14 @@ export function WeekPage({
                     {task.points_max !== null && <span>{task.points_max} pts</span>}
                   </span>
                   <span className="r-task-badges">
-                    {task.flags.includes('conflict') ? (
+                    {task.status === 'dismissed' ? (
+                      <span>Dismissed</span>
+                    ) : task.flags.includes('conflict') ? (
                       <span className="r-task-issue">
                         <Icon name="alert" size={12} />
                         Sources disagree
                       </span>
-                    ) : task.flags.includes('uncertain') ? (
+                    ) : task.flags.includes('uncertain') && task.status !== 'confirmed' ? (
                       <span className="r-task-issue">
                         <Icon name="spark" size={12} />
                         Needs your verification
@@ -351,7 +353,8 @@ export function WeekPage({
           <Icon name="check" size={16} />
           <span>
             Last {demo ? 'demo ' : ''}sync: {syncResult.new} new · {syncResult.changed} changed ·{' '}
-            {syncResult.conflicts} conflicts · {(syncResult.duration_ms / 1000).toFixed(1)} seconds
+            {syncResult.conflicts} {syncResult.conflicts === 1 ? 'conflict' : 'conflicts'} ·{' '}
+            {(syncResult.duration_ms / 1000).toFixed(1)} seconds
             {demo ? ' (simulated)' : ''}
           </span>
           <button className="r-text-button" onClick={() => navigate('sources')}>
