@@ -5,14 +5,14 @@ import {
   fromLocalInput,
   localDate,
   sortTasks,
-  weekStart,
+  focusWeek,
 } from '../lib/domain.ts'
 import type { EasySchoolApi, Task, Workspace } from './types.ts'
 
 type Store = Pick<Storage, 'getItem' | 'setItem'>
 export function resetDemoStorage() {
   try {
-    window.localStorage.removeItem('easyschool-demo-v2-' + weekStart())
+    window.localStorage.removeItem('easyschool-demo-v2-' + focusWeek())
   } catch {
     /* Reset still works for an in-memory demo. */
   }
@@ -21,7 +21,7 @@ export function createDemoApi(
   options: { now?: Date; storage?: Store | null; delay?: number } = {},
 ): EasySchoolApi {
   const now = options.now ?? new Date()
-  const key = 'easyschool-demo-v2-' + weekStart(now)
+  const key = 'easyschool-demo-v2-' + focusWeek(now)
   let data: Workspace = createFixtures(now)
   let syncCount = 0
   let storage = options.storage

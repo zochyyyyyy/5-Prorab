@@ -4,6 +4,7 @@ import {
   addDays,
   courseThreshold,
   demoCalendar,
+  focusWeek,
   fromLocalInput,
   inWeek,
   localDate,
@@ -70,9 +71,12 @@ test('week navigation handles weekends and year boundaries in school timezone', 
   assert.equal(weekStart(new Date('2026-11-29T10:00:00Z')), '2026-11-23')
   assert.equal(weekStart(new Date('2026-11-30T07:00:00Z')), '2026-11-30')
   assert.equal(weekStart(now, true), '2026-11-30')
+  // the board opens on the coming week on Saturday and Sunday, so the weekend plans ahead
+  assert.equal(focusWeek(new Date('2026-11-29T10:00:00Z')), '2026-11-30')
+  assert.equal(focusWeek(new Date('2026-11-25T10:00:00Z')), '2026-11-23')
   assert.equal(addDays('2026-12-28', 7), '2027-01-04')
   const task = createFixtures(now).tasks[0]
-  assert.equal(inWeek(task, weekStart(now)), true)
+  assert.equal(inWeek(task, focusWeek(now)), true)
   assert.equal(inWeek(task, '2026-12-07'), false)
 })
 
@@ -203,4 +207,10 @@ test('week label follows the backend clock and the shown week', () => {
   assert.equal(weekLabel(clock, '2026-12-07', '2026-11-30'), 'Week 12 of 13')
   assert.equal(weekLabel(clock, '2026-12-21', '2026-11-30'), 'Exam period')
   assert.equal(weekLabel(null, '2026-11-30', '2026-11-30'), null)
+  // Sunday 29 Nov is still week 10: the coming week the board shows is week 11, not this week
+  const sunday = new Date('2026-11-29T10:00:00Z')
+  assert.equal(
+    weekLabel({ current_week: 10, weeks: 13 }, focusWeek(sunday), weekStart(sunday)),
+    'Week 11 of 13',
+  )
 })

@@ -50,6 +50,10 @@ export function weekStart(now = appNow(), upcomingWeekend = false) {
     weekday === 0 ? (upcomingWeekend ? 1 : -6) : weekday === 6 && upcomingWeekend ? 2 : 1 - weekday,
   )
 }
+/** The week the board opens on: the current one, or the coming one on Saturday and Sunday. */
+export function focusWeek(now = appNow()) {
+  return weekStart(now, true)
+}
 export function dateLabel(value: string | null, options: Intl.DateTimeFormatOptions = {}) {
   if (!value) return 'No deadline yet'
   return new Intl.DateTimeFormat('en-GB', {
