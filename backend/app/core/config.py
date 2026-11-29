@@ -63,6 +63,13 @@ class Settings(BaseSettings):
 
     # notifications
     discord_webhook_url: str = ""
+    # e-mail to the address a user signed up with (Gmail: smtp.gmail.com, 587, an app password)
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+    smtp_from: str = ""
+    smtp_starttls: bool = True
 
     # accounts: the admin is created (or its password reset) from these on every start
     admin_email: str = ""

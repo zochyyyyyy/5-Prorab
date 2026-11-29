@@ -6,6 +6,7 @@ from app.api.deps import current_user, get_db, get_settings
 from app.api.schemas.notify import (
     DiscordConnect,
     DiscordStatus,
+    EmailStatus,
     ExampleReminder,
     NotifyResult,
     NotifyTest,
@@ -13,8 +14,16 @@ from app.api.schemas.notify import (
 from app.core import clock
 from app.core.config import Settings
 from app.core.errors import ApiError
-from app.notifications import WEBHOOK_RE, example_reminder, set_webhook, webhook
-from app.notifications.channels import discord
+from app.notifications import (
+    WEBHOOK_RE,
+    deliver,
+    email_on,
+    example_reminder,
+    set_email,
+    set_webhook,
+    webhook,
+)
+from app.notifications.channels import discord, email
 from app.services import tasks as task_views
 from app.services.accounts import User
 
@@ -68,12 +77,18 @@ def notify_test(
     conn: sqlite3.Connection = Depends(get_db),
     settings: Settings = Depends(get_settings),
 ) -> dict:
-    url = webhook(conn, user.id) or settings.discord_webhook_url
-    if not url:
-        raise ApiError(409, "channel_not_configured", "connect Discord first")
+    text = f"✅ {settings.app_name}: test notification"
     try:
-        discord.send(url, f"✅ {settings.app_name}: test notification")
-    except discord.NotifyError as exc:
+        if body.channel == "email":
+            if not email_on(conn, user.id):
+                raise ApiError(409, "channel_not_configured", "turn on e-mail first")
+            email.send(settings, user.email, text, text)
+        else:
+            url = webhook(conn, user.id) or settings.discord_webhook_url
+            if not url:
+                raise ApiError(409, "channel_not_configured", "connect Discord first")
+            discord.send(url, text)
+    except (discord.NotifyError, email.NotifyError) as exc:
         raise ApiError(502, "notify_failed", str(exc)) from exc
     return {"sent": True}
 
@@ -88,11 +103,51 @@ def notify_example(
     text = example_reminder(settings.app_name, task_views.list_tasks(conn, user), clock.now())
     if text is None:
         raise ApiError(409, "nothing_due", "no open task with a deadline ahead")
-    url = webhook(conn, user.id)
-    if url is None:
-        return {"sent": False, "text": text}
+    channels = deliver(conn, settings, user.id, text)
+    return {"sent": bool(channels), "channels": channels, "text": text}
+
+
+def _email_status(conn: sqlite3.Connection, settings: Settings, user: User) -> dict:
+    available = email.configured(settings) and "@" in user.email
+    return {"connected": email_on(conn, user.id), "address": user.email, "available": available}
+
+
+@router.get("/notify/email", response_model=EmailStatus)
+def email_status(
+    user: User = Depends(current_user),
+    conn: sqlite3.Connection = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+) -> dict:
+    return _email_status(conn, settings, user)
+
+
+@router.put("/notify/email", response_model=EmailStatus)
+def connect_email(
+    user: User = Depends(current_user),
+    conn: sqlite3.Connection = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+) -> dict:
+    """E-mails go to the address of the account; a welcome e-mail checks that it works."""
+    if "@" not in user.email:
+        raise ApiError(422, "no_email", "this account has no e-mail address")
     try:
-        discord.send(url, text)
-    except discord.NotifyError as exc:
+        email.send(
+            settings,
+            user.email,
+            f"{settings.app_name}: e-mail notifications are on",
+            f"✅ {settings.app_name} is connected. Changes in your courses will arrive here.",
+        )
+    except email.NotifyError as exc:
         raise ApiError(502, "notify_failed", str(exc)) from exc
-    return {"sent": True, "text": text}
+    set_email(conn, user.id, True)
+    return _email_status(conn, settings, user)
+
+
+@router.delete("/notify/email", response_model=EmailStatus)
+def disconnect_email(
+    user: User = Depends(current_user),
+    conn: sqlite3.Connection = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+) -> dict:
+    set_email(conn, user.id, False)
+    return _email_status(conn, settings, user)

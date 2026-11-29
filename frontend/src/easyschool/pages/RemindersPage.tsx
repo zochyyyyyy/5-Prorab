@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { kindNames } from '../lib/domain'
-import { BrowserNotifications } from '../components/BrowserNotifications'
 import { Icon } from '../components/Icon'
 import { PageTitle } from '../components/common'
 import type { Course, ReminderRule, ReminderSettings, TaskKind } from '../api/types'
@@ -370,7 +369,16 @@ export function RemindersView({
               </small>
             </span>
           </div>
-          <BrowserNotifications />
+          <div className="r-toggle-line">
+            <span>
+              <strong>E-mail</strong>
+              <small>
+                {demo
+                  ? 'Available with the live workspace.'
+                  : 'Turn it on at the top of this page; it goes to your account address.'}
+              </small>
+            </span>
+          </div>
         </section>
         <div className="r-settings-save">
           {error && (

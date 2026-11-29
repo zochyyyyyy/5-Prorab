@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { call } from '../api/account'
-import { show } from '../lib/notifications'
 
 /** Connect a Discord channel: changes in the user's courses land there after every sync. */
 export function DiscordPanel() {
@@ -30,11 +29,12 @@ export function DiscordPanel() {
   }
   const example = () =>
     run(async () => {
-      const r = await call<{ sent: boolean; text: string }>('/notify/example', 'POST')
+      const r = await call<{ sent: boolean; channels: string[]; text: string }>(
+        '/notify/example',
+        'POST',
+      )
       setPreview(r.text)
-      setNote(r.sent ? 'Example reminder sent to your Discord channel.' : 'Preview (not sent):')
-      const [title, ...rest] = r.text.replace(/\*\*/g, '').split('\n')
-      show(title, rest.join('\n'))
+      setNote(r.sent ? `Example reminder sent (${r.channels.join(', ')}).` : 'Preview (not sent):')
     })
   if (connected === null) return error ? <p className="r-auth-error">{error}</p> : null
   return (

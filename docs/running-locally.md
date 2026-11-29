@@ -186,7 +186,7 @@ Run the backend checks (same as CI): `ruff check . ; ruff format --check . ; pyt
 |---|---|
 | Real UX course site: crawl, AI link choice, AI extraction with verified quotes | More real course sites (KP, DBS: `COURSES=UX,KP,DBS`) |
 | Deadlines from the semester calendar and your lab time | Moodle, MAIS, school mail and timetable from the simulator |
-| One task per submission even if several pages mention it; conflicts shown with both quotes | Reminders sent to Discord (they are computed and shown, only the test message is sent) |
+| One task per submission even if several pages mention it; conflicts shown with both quotes | Reminders at their scheduled time (after each sync the changes go to Discord / e-mail; **Send an example reminder** shows one now) |
 | Change history between syncs, your own edits kept | Weekly digest |
 | Calendar export, course overview, Hassle Receipt numbers | |
 
