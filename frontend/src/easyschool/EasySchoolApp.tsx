@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { connectApi } from './api/client'
 import { DiscordPanel } from './account/DiscordPanel'
+import { EmailPanel } from './account/EmailPanel'
 import { PortalsPanel } from './account/PortalsPanel'
 import { SubscriptionsPanel } from './account/SubscriptionsPanel'
 import type { Me } from './api/account'
 import { appNow } from './lib/clock'
-import { notifyNewChanges } from './lib/notifications'
 import { createDemoApi, resetDemoStorage } from './api/demo'
 import { download, inWeek, localDate, needsReview, sortTasks, weekStart } from './lib/domain'
 import { Icon } from './components/Icon'
@@ -168,9 +168,6 @@ export default function EasySchoolApp({
       active = false
     }
   }, [api, loadKey])
-  useEffect(() => {
-    if (!loading) notifyNewChanges(workspace.changes, workspace.tasks)
-  }, [loading, workspace.changes, workspace.tasks])
   useEffect(() => {
     // background syncs (crawler, a teammate's sync) reach this tab within a minute
     if (!api || api.mode !== 'live') return
@@ -658,6 +655,7 @@ export default function EasySchoolApp({
                 />
               )}
               {view === 'reminders' && me && <DiscordPanel />}
+              {view === 'reminders' && me && <EmailPanel />}
               {view === 'reminders' &&
                 (workspace.settings ? (
                   <RemindersView

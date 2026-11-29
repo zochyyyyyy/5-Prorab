@@ -1,5 +1,5 @@
-"""Notifications: each user's Discord webhook gets one message per sync with what changed in
-their courses."""
+"""Notifications: after each sync every user gets one message with what changed in their
+courses, on the channels they connected (their Discord webhook, their e-mail)."""
 
 import logging
 import re
@@ -9,7 +9,7 @@ from datetime import datetime, timedelta
 
 from app.core import clock
 from app.core.config import Settings
-from app.notifications.channels import discord
+from app.notifications.channels import discord, email
 from app.scrapers.portals.simulator import PORTAL_SOURCE_IDS
 from app.storage.db import connect, loads
 from app.storage.repositories import kv
@@ -43,6 +43,43 @@ def set_webhook(conn: sqlite3.Connection, user_id: int, url: str | None) -> None
         conn.execute("DELETE FROM settings WHERE key = ?", (_key(user_id),))
     else:
         kv.put(conn, _key(user_id), {"webhook": url})
+
+
+def _email_key(user_id: int) -> str:
+    return f"email:{user_id}"
+
+
+def email_on(conn: sqlite3.Connection, user_id: int) -> bool:
+    return bool(kv.get(conn, _email_key(user_id)))
+
+
+def set_email(conn: sqlite3.Connection, user_id: int, on: bool) -> None:
+    if on:
+        kv.put(conn, _email_key(user_id), True)
+    else:
+        conn.execute("DELETE FROM settings WHERE key = ?", (_email_key(user_id),))
+
+
+def deliver(conn: sqlite3.Connection, settings: Settings, user_id: int, text: str) -> list[str]:
+    """Sends to every channel the user connected; returns the channels that worked."""
+    from app.storage.repositories import users as users_repo
+
+    sent = []
+    if url := webhook(conn, user_id):
+        try:
+            discord.send(url, text)
+            sent.append("discord")
+        except discord.NotifyError as exc:
+            log.warning("discord for user %s: %s", user_id, exc)
+    row = users_repo.by_id(conn, user_id)
+    if row and email_on(conn, user_id) and "@" in row["email"]:
+        subject = text.split("\n", 1)[0].replace("**", "").lstrip("📚⏰ ").strip()
+        try:
+            email.send(settings, row["email"], subject, text)
+            sent.append("email")
+        except email.NotifyError as exc:
+            log.warning("e-mail for user %s: %s", user_id, exc)
+    return sent
 
 
 def _when(value: str | None) -> str:
@@ -126,22 +163,19 @@ def after_sync(settings: Settings, changes: list[dict]) -> None:
 
 
 def send_all(settings: Settings, changes: list[dict]) -> int:
+    """One message per user with a connected channel; returns how many users got it."""
     conn = connect(settings.database_path)
-    sent = 0
+    reached = 0
     try:
-        rows = conn.execute("SELECT key, value FROM settings WHERE key LIKE 'discord:%'")
+        keys = conn.execute(
+            "SELECT key FROM settings WHERE key LIKE 'discord:%' OR key LIKE 'email:%'"
+        ).fetchall()
+        users = sorted({int(r["key"].split(":")[1]) for r in keys})
         tasks = {r["id"]: loads(r["data"], {}) for r in tasks_repo.rows(conn, include_removed=True)}
-        for row in rows.fetchall():
-            url = (loads(row["value"], {}) or {}).get("webhook")
-            mine = for_user(conn, int(row["key"].split(":")[1]), changes)
-            text = message(settings.app_name, mine, tasks)
-            if not (url and text):
-                continue
-            try:
-                discord.send(url, text)
-                sent += 1
-            except discord.NotifyError as exc:
-                log.warning("discord for %s: %s", row["key"], exc)
+        for user_id in users:
+            text = message(settings.app_name, for_user(conn, user_id, changes), tasks)
+            if text and deliver(conn, settings, user_id, text):
+                reached += 1
     finally:
         conn.close()
-    return sent
+    return reached
