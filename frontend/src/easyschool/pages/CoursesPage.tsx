@@ -1,13 +1,16 @@
 import { deadlineLabel, dateLabel, courseThreshold, safeUrl } from '../lib/domain'
 import { Icon } from '../components/Icon'
 import { Empty, PageTitle } from '../components/common'
-import type { Course } from '../api/types'
+import { appNow } from '../lib/clock.ts'
+import type { Course, Task } from '../api/types'
 
 export function CoursesView({
   courses,
+  tasks,
   onCourse,
 }: {
   courses: Course[]
+  tasks: Task[]
   onCourse(code: string): void
 }) {
   const names = {
@@ -16,6 +19,22 @@ export function CoursesView({
     failed: 'Below requirement',
     passed: 'Passed',
     unknown: 'Not enough information',
+  }
+  const now = appNow().getTime()
+  // Earliest upcoming deadline among the course's open tasks (same rule as the calendar export).
+  const nextDeadline = (course: Course) => {
+    const own = tasks.filter((task) => task.course_code === course.code)
+    if (!own.length) return course.next_deadline
+    const upcoming = own
+      .filter(
+        (task) =>
+          ['proposed', 'confirmed'].includes(task.status) &&
+          task.deadline &&
+          new Date(task.deadline).getTime() >= now,
+      )
+      .map((task) => task.deadline!)
+      .sort((a, b) => new Date(a).getTime() - new Date(b).getTime())
+    return upcoming[0] ?? null
   }
   return (
     <>
@@ -31,6 +50,7 @@ export function CoursesView({
         <div className="r-course-grid">
           {courses.map((course) => {
             const threshold = courseThreshold(course)
+            const next = nextDeadline(course)
             return (
               <article className="r-course-card" key={course.code}>
                 <div className="r-course-card-top">
@@ -139,11 +159,7 @@ export function CoursesView({
                   </div>
                 ))}
                 <div className="r-course-footer">
-                  <span>
-                    {course.next_deadline
-                      ? `Next: ${dateLabel(course.next_deadline)}`
-                      : 'No upcoming deadline'}
-                  </span>
+                  <span>{next ? `Next: ${dateLabel(next)}` : 'No upcoming deadline'}</span>
                   <button className="r-text-button" onClick={() => onCourse(course.code)}>
                     View tasks <Icon name="arrow" size={14} />
                   </button>

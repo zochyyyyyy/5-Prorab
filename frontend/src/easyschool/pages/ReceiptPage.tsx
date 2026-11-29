@@ -41,7 +41,7 @@ export function ReceiptView({ receipt, demo }: { receipt: Receipt; demo: boolean
               {item.kind}
             </span>
             <strong>
-              {item.value.toLocaleString()}
+              {item.value.toLocaleString('en-GB')}
               <span>{item.unit}</span>
             </strong>
             <p>{item.label}</p>

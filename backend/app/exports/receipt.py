@@ -59,10 +59,12 @@ def build_receipt(
             "kind": "measured",
         }
     )
-    in_calendar = sum(1 for t in tasks if t["status"] == "confirmed" and t["deadline"])
+    in_calendar = sum(
+        1 for t in tasks if t["status"] in ("proposed", "confirmed") and t["deadline"]
+    )
     counted.append(
         {
-            "label": "Re-typing into calendar avoided",
+            "label": "Calendar entries without retyping",
             "value": in_calendar,
             "unit": "entries",
             "kind": "measured",

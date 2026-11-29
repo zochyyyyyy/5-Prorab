@@ -645,6 +645,7 @@ export default function EasySchoolApp({
               {view === 'courses' && (
                 <CoursesView
                   courses={workspace.courses}
+                  tasks={workspace.tasks}
                   onCourse={(code) => {
                     setAllDates(true)
                     setQuery('')
