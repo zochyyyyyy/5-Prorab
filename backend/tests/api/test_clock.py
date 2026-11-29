@@ -16,7 +16,7 @@ def live_clock(monkeypatch):
 def test_status_with_frozen_clock(client):
     body = client.get("/api/clock").json()
     assert body["now"] == "2026-11-29T20:00:00+01:00" and body["frozen"] is True
-    assert (body["teaching_week"], body["planning_week"], body["weeks"]) == (10, 11, 13)
+    assert (body["current_week"], body["weeks"]) == (10, 13), "Sunday still belongs to week 10"
 
 
 def test_frozen_clock_cannot_travel(client):
@@ -29,7 +29,7 @@ def test_travel_to_a_week_and_back(client, live_clock):
     assert r.status_code == 200
     body = r.json()
     assert body["now"].startswith("2026-10-26T08:0"), "Monday 08:00 of week 6"
-    assert body["teaching_week"] == 6 and body["offset_seconds"] != 0
+    assert body["current_week"] == 6 and body["offset_seconds"] != 0
     assert body["simulator"] == "unreachable" and body["sync"] is not None
     assert client.get("/api/health").json()["now"].startswith("2026-10-26T08:0")
 
@@ -39,7 +39,7 @@ def test_travel_to_a_week_and_back(client, live_clock):
 
 def test_travel_to_an_exact_moment(client, live_clock):
     body = client.put("/api/clock", json={"now": "2026-12-02T09:30:00+01:00"}).json()
-    assert body["now"].startswith("2026-12-02T09:30") and body["teaching_week"] == 11
+    assert body["now"].startswith("2026-12-02T09:30") and body["current_week"] == 11
 
 
 @pytest.mark.parametrize("payload", [{}, {"week": 99}, {"week": 2, "now": "2026-10-01T08:00"}])
@@ -63,4 +63,4 @@ def test_offset_survives_a_restart(client, live_clock, settings):
     client.put("/api/clock", json={"week": 4})
     clock.set_offset(timedelta(0))
     time_machine.load(settings)
-    assert time_machine.status(settings)["teaching_week"] == 4
+    assert time_machine.status(settings)["current_week"] == 4

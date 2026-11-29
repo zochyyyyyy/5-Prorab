@@ -38,8 +38,7 @@ def status(settings: Settings) -> dict:
         "real_now": clock.iso(clock.real_now()),
         "offset_seconds": int(clock.offset().total_seconds()),
         "frozen": bool(get_settings().app_now),
-        "teaching_week": semester.week_of(now.date()),
-        "planning_week": semester.current_week(now),
+        "current_week": semester.current_week(now),
         "weeks": semester.weeks,
     }
 

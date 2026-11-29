@@ -20,7 +20,7 @@ def settings(tmp_path: Path) -> Settings:
 
 @pytest.fixture(autouse=True)
 def frozen_now(monkeypatch):
-    # Sunday evening of semester week 10: the coming week (from Monday 30.11.) is week 11
+    # Sunday evening, still semester week 10 (week 11 starts on Monday 30.11.)
     monkeypatch.setenv("APP_NOW", "2026-11-29T20:00:00+01:00")
 
 
