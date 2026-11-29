@@ -33,6 +33,9 @@ DEFAULT_USER_AGENT = USER_AGENT
 DEFAULT_DELAY_S = float(DEFAULT_REQUEST_DELAY_S)
 MAX_BYTES = 5_000_000
 
+EMAIL_RE = re.compile(r"[\w.%+-]+@[\w-]+(?:\.[\w-]+)+")
+EMAIL_PLACEHOLDER = "[e-mail]"
+
 _BLOCK = {"p", "div", "br", "li", "tr", "h1", "h2", "h3", "h4", "h5", "h6", "section", "table"}
 _SKIP = {"script", "style", "noscript", "template"}
 _last_request: dict[str, float] = {}
@@ -82,6 +85,12 @@ def html_to_text(html: str) -> str:
     parser.feed(html)
     lines = [re.sub(r"[ \t ]+", " ", ln).strip(" |") for ln in "".join(parser.parts).split("\n")]
     return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
+
+
+def redact_emails(text: str) -> str:
+    """Staff and student e-mail addresses are not needed for deadlines: they never reach the
+    LLM, the cache or the committed snapshots (the repository is public)."""
+    return EMAIL_RE.sub(EMAIL_PLACEHOLDER, text)
 
 
 @lru_cache(maxsize=1)
@@ -135,14 +144,17 @@ def fetch_page(url: str, timeout: float = 20, offline_fallback: bool = True) -> 
     """Fetch a public course page politely and return its text.
 
     Raises only when the page cannot be fetched AND no cached/snapshot copy exists.
+    Only http(s) URLs are fetched (urlopen would also read file:// and ftp://).
     """
+    if urlsplit(url).scheme not in {"http", "https"}:
+        raise ValueError(f"only http(s) course pages can be fetched, got {url!r}")
     user_agent, delay = _policy()
     try:
         _wait_turn(urlsplit(url).netloc, delay)
         with urlopen(Request(url, headers={"User-Agent": user_agent}), timeout=timeout) as resp:
             charset = resp.headers.get_content_charset() or "utf-8"
             body = resp.read(MAX_BYTES).decode(charset, errors="replace")
-        text = html_to_text(body) if "<" in body[:2000] else body.strip()
+        text = redact_emails(html_to_text(body) if "<" in body[:2000] else body.strip())
         page = Page(url, text, datetime.now(TZ).isoformat(timespec="seconds"), "ok")
         _store(page, CACHE_DIR)
         return page
