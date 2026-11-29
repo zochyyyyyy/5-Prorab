@@ -74,6 +74,16 @@ def test_smtp_wrong_password(make_student, settings, smtp_server):
     assert smtp_server.outbox == [] and eva.get("/api/notify/email").json()["connected"] is False
 
 
+def test_example_reminder_reports_a_failed_email(make_student, settings, db, smtp_server):
+    insert_task(db)
+    eva = make_student("eva@tuke.sk")
+    eva.put("/api/notify/email")
+    settings.smtp_password = "revoked"
+    r = eva.post("/api/notify/example")
+    assert (r.status_code, r.json()["code"]) == (502, "notify_failed")
+    assert r.json()["error"].startswith("email: the SMTP server refused the login")
+
+
 def test_no_header_injection(settings, smtp_server):
     with pytest.raises(email.NotifyError, match="not valid"):
         email.send(settings, "eva@tuke.sk\r\nBcc: all@tuke.sk", "hi", "text")
