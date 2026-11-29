@@ -173,7 +173,7 @@ mock data until the backend is ready; the backend must return exactly these shap
 | GET | `/api/notify/email` | – | `{ "connected": false, "address": "eva@tuke.sk", "available": true }` – `available`: SMTP is set up and the account has an address |
 | PUT | `/api/notify/email` | – | same – turns e-mail on after a welcome e-mail went out; `422 no_email`, `502 notify_failed` |
 | DELETE | `/api/notify/email` | – | same, `connected: false` |
-| POST | `/api/notify/example` | – | `{ "sent": true, "channels": ["discord", "email"], "text": "⏰ EasySchool reminder · in 2 days …" }` – a reminder for the user's next open deadline + the next 7 days, sent now to every connected channel (`sent: false` = preview only); `409 nothing_due` |
+| POST | `/api/notify/example` | – | `{ "sent": true, "channels": ["discord", "email"], "text": "⏰ EasySchool reminder · in 2 days …" }` – a reminder for the user's next open deadline + the next 7 days, sent now to every connected channel (`sent: false` = preview only); `409 nothing_due`, `502 notify_failed` when every connected channel failed (error says why) |
 | POST | `/api/notify/test` | `{ "channel": "discord" \| "email" }` | `{ "sent": true }` – to the user's webhook (or `DISCORD_WEBHOOK_URL`) |
 | GET | `/api/calendar.ics` | query: `status=proposed,confirmed` (default: open tasks with a deadline), `token` (session token, for calendar apps) | `text/calendar` (webcal subscribable) |
 | GET | `/api/receipt` | – | `Receipt` (below) |

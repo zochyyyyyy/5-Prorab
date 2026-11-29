@@ -60,17 +60,26 @@ def set_email(conn: sqlite3.Connection, user_id: int, on: bool) -> None:
         conn.execute("DELETE FROM settings WHERE key = ?", (_email_key(user_id),))
 
 
-def deliver(conn: sqlite3.Connection, settings: Settings, user_id: int, text: str) -> list[str]:
-    """Sends to every channel the user connected; returns the channels that worked."""
+def deliver(
+    conn: sqlite3.Connection,
+    settings: Settings,
+    user_id: int,
+    text: str,
+    errors: list[str] | None = None,
+) -> list[str]:
+    """Sends to every channel the user connected; returns the channels that worked.
+    Failures are logged and, if `errors` is given, added to it ("email: <reason>")."""
     from app.storage.repositories import users as users_repo
 
     sent = []
+    failed = errors if errors is not None else []
     if url := webhook(conn, user_id):
         try:
             discord.send(url, text)
             sent.append("discord")
         except discord.NotifyError as exc:
             log.warning("discord for user %s: %s", user_id, exc)
+            failed.append(f"discord: {exc}")
     row = users_repo.by_id(conn, user_id)
     if row and email_on(conn, user_id) and "@" in row["email"]:
         subject = text.split("\n", 1)[0].replace("**", "").lstrip("📚⏰ ").strip()
@@ -79,6 +88,7 @@ def deliver(conn: sqlite3.Connection, settings: Settings, user_id: int, text: st
             sent.append("email")
         except email.NotifyError as exc:
             log.warning("e-mail for user %s: %s", user_id, exc)
+            failed.append(f"email: {exc}")
     return sent
 
 
