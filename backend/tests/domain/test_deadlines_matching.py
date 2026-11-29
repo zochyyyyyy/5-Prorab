@@ -108,6 +108,12 @@ def test_exam_registration_from_mais_and_mail_merge_per_course():
     ]
     ids = assign_identities(items, {})
     assert ids[0] == ids[1] != ids[2]
+    # MAIS names the exam term ("1. termín"); the mail may come first
+    numbered = {**items[0], "context": ["1. termín skúšky"]}
+    assert (
+        assign_identities([items[1], numbered], {}) == ["ISI|examreg|isi registracia na skusku"] * 2
+    )
+    assert len(set(assign_identities([numbered, items[1]], {}))) == 1
 
 
 def test_loose_match_keeps_different_dates_and_numbers_apart():

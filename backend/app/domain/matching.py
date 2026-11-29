@@ -100,15 +100,18 @@ def _match(
             return k
     # Looser: the same obligation told by another source (Moodle vs mail, MAIS vs mail). Only
     # when the dates cannot disagree, so a real deadline conflict is never merged away here.
+    numbered = "|#" in ident
     for k, t in known.items():
         k_course, k_group, rest = k.split("|", 2)
-        if k_course != course or rest.startswith("#"):
+        if k_course != course:
             continue
         dates = deadlines.get(k) or set()
         if deadline and dates and deadline not in dates:
             continue
-        if group == k_group == "examreg":
+        if group == k_group == "examreg" and not (numbered and rest.startswith("#")):
             return k  # one exam registration per course: MAIS date + the mail reminding of it
+        if numbered or rest.startswith("#"):
+            continue
         if k_group in _LOOSE_GROUPS.get(group, {group}) and similar_title(t, title):
             return k
     return None
@@ -126,7 +129,7 @@ def assign_identities(
     for item in items:
         ident = identity(item["course"], item["kind"], item["title"], *item.get("context", []))
         deadline = item.get("deadline")
-        if "|#" not in ident and ident not in known:
+        if ident not in known and ("|#" not in ident or "|examreg|" in ident):
             ident = _match(ident, item["title"], deadline, known, deadlines) or ident
         known.setdefault(ident, item["title"])
         if deadline:
