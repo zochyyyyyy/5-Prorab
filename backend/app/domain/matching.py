@@ -69,24 +69,70 @@ def same_title(a: str, b: str) -> bool:
     return SequenceMatcher(None, fold(a), fold(b)).ratio() >= SAME_TITLE
 
 
-def assign_identities(items: list[dict], existing: dict[str, str]) -> list[str]:
-    """items: {"course", "kind", "title", "context": [..]} -> identity per item.
-    existing: identity -> title of tasks already stored, so a reworded title keeps its task."""
+def _words(title: str) -> set[str]:
+    return {w for w in fold(title).split() if len(w) >= 3 or any(c.isdigit() for c in w)}
+
+
+def _numbers(words: set[str]) -> set[str]:
+    return {w for w in words if any(c.isdigit() for c in w)}
+
+
+def similar_title(a: str, b: str) -> bool:
+    """One title is the other with a few words added or swapped ("priebežná správa" /
+    "Priebežná správa o stave projektu"). Numbers must agree, so "Úloha 5.1" never meets "6.1"."""
+    wa, wb = _words(a), _words(b)
+    if _numbers(wa) != _numbers(wb):
+        return False
+    shared = wa & wb
+    return len(shared) >= 2 and len(shared) >= 0.75 * min(len(wa), len(wb))
+
+
+_LOOSE_GROUPS = {"work": {"work", "other"}, "other": {"work", "other"}}
+
+
+def _match(
+    ident: str, title: str, deadline: str | None, known: dict, deadlines: dict
+) -> str | None:
+    course, group, _ = ident.split("|", 2)
+    prefix = f"{course}|{group}|"
+    for k, t in known.items():
+        if k.startswith(prefix) and "|#" not in k and same_title(t, title):
+            return k
+    # Looser: the same obligation told by another source (Moodle vs mail, MAIS vs mail). Only
+    # when the dates cannot disagree, so a real deadline conflict is never merged away here.
+    numbered = "|#" in ident
+    for k, t in known.items():
+        k_course, k_group, rest = k.split("|", 2)
+        if k_course != course:
+            continue
+        dates = deadlines.get(k) or set()
+        if deadline and dates and deadline not in dates:
+            continue
+        if group == k_group == "examreg" and not (numbered and rest.startswith("#")):
+            return k  # one exam registration per course: MAIS date + the mail reminding of it
+        if numbered or rest.startswith("#"):
+            continue
+        if k_group in _LOOSE_GROUPS.get(group, {group}) and similar_title(t, title):
+            return k
+    return None
+
+
+def assign_identities(
+    items: list[dict], existing: dict[str, str], existing_deadlines: dict | None = None
+) -> list[str]:
+    """items: {"course", "kind", "title", "context": [..], "deadline"?} -> identity per item.
+    existing: identity -> title of tasks already stored, so a reworded title keeps its task;
+    existing_deadlines: identity -> their stored deadline."""
     known = dict(existing)
+    deadlines: dict[str, set[str]] = {k: {v} for k, v in (existing_deadlines or {}).items() if v}
     out = []
     for item in items:
         ident = identity(item["course"], item["kind"], item["title"], *item.get("context", []))
-        if "|#" not in ident and ident not in known:
-            prefix = ident.rsplit("|", 1)[0] + "|"
-            match = next(
-                (
-                    k
-                    for k, t in known.items()
-                    if k.startswith(prefix) and "|#" not in k and same_title(t, item["title"])
-                ),
-                None,
-            )
-            ident = match or ident
+        deadline = item.get("deadline")
+        if ident not in known and ("|#" not in ident or "|examreg|" in ident):
+            ident = _match(ident, item["title"], deadline, known, deadlines) or ident
         known.setdefault(ident, item["title"])
+        if deadline:
+            deadlines.setdefault(ident, set()).add(deadline)
         out.append(ident)
     return out

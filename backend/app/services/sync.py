@@ -326,6 +326,7 @@ def _apply(
     rows = tasks_repo.rows(conn, include_removed=True)
     by_identity = {r["identity"]: r for r in rows}
     titles = {r["identity"]: loads(r["data"], {}).get("title", "") for r in rows}
+    stored_deadlines = {r["identity"]: loads(r["data"], {}).get("deadline") for r in rows}
     identities = assign_identities(
         [
             {
@@ -333,10 +334,12 @@ def _apply(
                 "kind": c.item.get("kind") or "other",
                 "title": c.item.get("title") or "",
                 "context": c.context,
+                "deadline": clock.iso(c.resolution.deadline) if c.resolution.deadline else None,
             }
             for c in candidates
         ],
         titles,
+        stored_deadlines,
     )
     groups: dict[str, list[Candidate]] = defaultdict(list)
     for ident, cand in zip(identities, candidates, strict=True):
