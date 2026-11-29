@@ -55,6 +55,27 @@ def test_fetch_page_ok_caches_text(dirs, monkeypatch):
     assert cached["text"] == page.text
 
 
+def test_fetch_page_redacts_emails(dirs, monkeypatch):
+    html = (
+        "<p>Cvičiaci: Ing. Ján Novák, email: jan.novak@tuke.sk</p>"
+        "<p>Bc. J. K. j.k@student.tuke.sk</p>"
+    )
+    monkeypatch.setattr(pages, "urlopen", lambda req, timeout: FakeResponse(html))
+    page = pages.fetch_page("https://kurzy.example/dbs/index.html")
+    assert "@" not in page.text
+    assert "Ing. Ján Novák, email: [e-mail]" in page.text
+
+
+def test_fetch_page_refuses_non_http_urls(dirs):
+    with pytest.raises(ValueError):
+        pages.fetch_page("file:///etc/passwd")
+
+
+def test_committed_snapshots_have_no_emails():
+    for path in pages.SNAPSHOT_DIR.glob("*.json"):
+        assert not pages.EMAIL_RE.search(path.read_text(encoding="utf-8")), path.name
+
+
 def test_fetch_page_offline_uses_snapshot(dirs, monkeypatch):
     url = "https://kurzy.example/ux/index.html"
     snap = dirs / "snapshots"
