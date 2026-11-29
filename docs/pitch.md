@@ -81,8 +81,8 @@ Rule: only numbers that came out of the app or the stopwatch are called "measure
 | 2:30 | Richard | real vs simulated slide | "Course pages, calendar and AI are real; Moodle and MAIS are simulated behind the same API a real Moodle uses. Next: real Moodle token, browser extension, other schools – and the same engine for employees." |
 | 2:55 | all | – | "EasySchool. Make the Sunday panic disappear." |
 
-Before the pitch: start the stack, set the demo preset in `.env` (see `.env.example`), run
-`python -m app.ai.warmup` in `backend/` and `python scripts/e2e_check.py` (all PASS), reset the simulator
+Before the pitch: start the stack, set the demo preset in `.env` (see `.env.example`), press
+**Sync** once (warms the AI results) and run `python scripts/e2e_check.py` (all PASS), reset the simulator
 (`/admin/` → Reset).
 
 Backup: if anything fails live, play the recorded video from the same point.

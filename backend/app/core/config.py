@@ -56,7 +56,7 @@ class Settings(BaseSettings):
     ai_cache_dir: Path = BACKEND_DIR / "app" / "ai" / ".cache"
 
     # portal simulator (Moodle, MAIS, mail, timetable)
-    sim_base_url: str = "http://localhost:8100"
+    sim_base_url: str = "http://127.0.0.1:8100"  # not "localhost": slow IPv6 fallback on Windows
     sim_public_url: str = "http://localhost:8100"
     sim_moodle_token: str = "demo-moodle-token"
     simulator_enabled: bool = True  # Moodle, mail, MAIS and timetable sources

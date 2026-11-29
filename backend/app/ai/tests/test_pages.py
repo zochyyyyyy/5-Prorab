@@ -113,27 +113,6 @@ def test_check_page_compares_with_committed_snapshot(dirs, monkeypatch):
     assert check.added_lines == ["Nová verzia"] and check.removed_lines == ["Stará verzia"]
 
 
-def test_refresh_course_pages_reports_each_page(dirs, monkeypatch):
-    from app.ai import refresh
-
-    ok_url, bad_url = "https://kurzy.example/kp.html", "https://kurzy.example/missing.html"
-
-    def fake_urlopen(req, timeout):
-        if req.full_url == bad_url:
-            raise OSError("offline")
-        return FakeResponse("<p>KP info</p>")
-
-    monkeypatch.setattr(pages, "urlopen", fake_urlopen)
-    monkeypatch.setattr(refresh, "extract", lambda text, source, reference=None: [source["id"]])
-    monkeypatch.setattr(refresh, "extract_pass_rules", lambda text, code: f"rules:{code}")
-    entries = [{"code": "KP", "name": "Komponentové", "url": ok_url}, {"code": "X", "url": bad_url}]
-    ok, bad = refresh.refresh_course_pages(entries)
-    assert ok["status"] == "ok" and ok["items"] == ["src_kp"] and ok["first_seen"]
-    assert ok["pass_rules"] == "rules:KP"
-    assert bad["status"] == "error" and "offline" in bad["error"] and bad["items"] == []
-    assert bad["pass_rules"] is None
-
-
 def test_profile_lists_real_course_pages():
     urls = [p["url"] for p in pages.profile_course_pages()]
     assert "https://kurzy.kpi.fei.tuke.sk/kp/pages/info.html" in urls

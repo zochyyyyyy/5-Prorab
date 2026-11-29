@@ -11,6 +11,7 @@ Exit code 0 = every check PASS (SKIP is allowed), 1 = at least one FAIL.
 from __future__ import annotations
 
 import argparse
+import http.cookiejar
 import json
 import sys
 import time
@@ -19,6 +20,7 @@ import urllib.request
 from datetime import date, datetime, timedelta
 
 RESULTS: list[tuple[str, str, str]] = []
+OPENER = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
 
 
 def record(status: str, name: str, detail: str = "") -> None:
@@ -30,7 +32,7 @@ def call(method: str, url: str, body: dict | None = None, timeout: float = 300) 
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(url, data=data, method=method, headers={"Content-Type": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with OPENER.open(req, timeout=timeout) as resp:
             raw = resp.read().decode("utf-8", "replace")
             ctype = resp.headers.get("Content-Type", "")
             return resp.status, (json.loads(raw) if "json" in ctype else raw), ctype
@@ -53,6 +55,8 @@ def main() -> int:
     ap.add_argument("--api", default="http://localhost:8000/api")
     ap.add_argument("--sim", default="http://localhost:8100")
     ap.add_argument("--live-change", action="store_true", help="run the move-deadline scenario")
+    ap.add_argument("--email", default="admin", help="admin account from .env (ADMIN_EMAIL)")
+    ap.add_argument("--password", default="admin", help="ADMIN_PASSWORD")
     args = ap.parse_args()
 
     status, body, _ = call("GET", f"{args.sim}/health", timeout=5)
@@ -69,6 +73,16 @@ def main() -> int:
     )
     if not live:
         return summary()
+
+    status, me, _ = call("POST", f"{args.api}/auth/login", {"email": args.email, "password": args.password})
+    record("PASS" if status == 200 else "FAIL", f"log in as {args.email}", "" if status == 200 else str(me)[:160])
+    if status != 200:
+        return summary()
+    status, _me, _ = call("PUT", f"{args.api}/portals")
+    record("PASS" if status == 200 else "FAIL", "connect the simulated portals (Moodle, MAIS, mail)")
+    _s, subs, _ = call("GET", f"{args.api}/subscriptions")
+    codes = [c["code"] for c in subs.get("courses", []) if c.get("has_source")] if isinstance(subs, dict) else []
+    call("PUT", f"{args.api}/subscriptions", {"courses": codes})
 
     started = time.monotonic()
     status, sync, _ = call("POST", f"{args.api}/sync", {})

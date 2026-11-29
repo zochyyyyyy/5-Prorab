@@ -43,7 +43,14 @@ def client(anonymous):
     """Logged in as the admin seeded from settings, with the (simulated) portals connected."""
     r = anonymous.post("/api/auth/login", json={"email": "admin", "password": "admin"})
     assert r.status_code == 200, r.text
-    anonymous.put("/api/portals")
+    from app.scrapers.portals import simulator as portals
+
+    real = portals.enrolled_courses
+    portals.enrolled_courses = lambda settings: []
+    try:
+        assert anonymous.put("/api/portals").status_code == 200
+    finally:
+        portals.enrolled_courses = real
     return anonymous
 
 

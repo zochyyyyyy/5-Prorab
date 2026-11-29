@@ -443,10 +443,14 @@ export default function EasySchoolApp({
           </span>
         </a>
         <div className="r-workspace-label">
-          <span className="r-avatar">JK</span>
+          <span className="r-avatar">{me ? me.email.slice(0, 2).toUpperCase() : 'JK'}</span>
           <div>
-            <strong>Jana’s workspace</strong>
-            <small>FEI TUKE · synthetic persona</small>
+            <strong>{me ? me.email : 'Jana’s workspace'}</strong>
+            <small>
+              {me
+                ? `FEI TUKE · ${me.is_admin ? 'admin' : 'student'}`
+                : 'FEI TUKE · synthetic persona'}
+            </small>
           </div>
           <Icon name="chevron" size={14} />
         </div>
@@ -1026,7 +1030,9 @@ export default function EasySchoolApp({
                 />
               )}
               {view === 'sources' && me && <PortalsPanel onChanged={reloadWorkspace} />}
-              {view === 'sources' && me && <SubscriptionsPanel onSaved={reloadWorkspace} />}
+              {view === 'sources' && me && (
+                <SubscriptionsPanel key={loadKey} onSaved={reloadWorkspace} />
+              )}
               {view === 'sources' && (
                 <SourcesView
                   sources={workspace.sources}

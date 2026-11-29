@@ -70,7 +70,7 @@ app/
 │   ├── web/          shared for every site: fetcher (polite HTTP), html (text + links), scope (security)
 │   └── course_site/  crawl one course site, navigation (AI + keyword safety net)
 ├── ai/               everything that calls the model (Tomáš): extract, navigate, pass_rules, prompts
-│   └── tools/        manual tools, not used at runtime: eval, try_extract, warmup
+│   └── tools/        manual tools, not used at runtime: eval, try_extract
 ├── services/         orchestration: sync.py (pipeline), scheduler.py (background crawl), tasks.py (API view)
 ├── storage/          schema.sql, db.py, repositories/ (one file per table, SQL only)
 ├── notifications/    channels/discord.py

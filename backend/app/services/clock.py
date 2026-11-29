@@ -88,6 +88,10 @@ def travel(settings: Settings, moment: datetime | None) -> dict:
         _rebuild(settings)
     try:
         sync = run_sync(settings)
+        # the simulator rebuilt its state for the new day: what it no longer has goes now,
+        # not after the usual second sync without it (the first sync's counts are reported)
+        after = run_sync(settings)
+        sync = {**sync, "tasks_total": after["tasks_total"], "conflicts": after["conflicts"]}
     except SyncInProgress:
         sync = None  # the running sync already sees the new time; the next one catches up
     return {**status(settings), "simulator": simulator, "sync": sync}
