@@ -911,87 +911,194 @@ body:has(.easyschool-app) {
   background: #52617b;
 }
 
-/* Current main: semester overview, sign-in and account panels. */
-.r-wk {
-  gap: 20px;
-}
-.r-wk-head {
+/* Current main: My week overview, sign-in and account panels. */
+.r-wk-hero {
   background: #111722;
+  border-color: #33405a;
   color: #e9edf5;
-  border: 1px solid #39445b;
-  border-radius: 4px;
-  padding: 28px;
 }
-.r-wk-head .r-eyebrow {
+.r-wk-hero.is-clear {
+  background: linear-gradient(135deg, #10201a 0%, #111722 60%);
+  border-color: #2e5a45;
+}
+.r-wk-hero .r-eyebrow {
   color: #a3b3cc;
 }
-.r-wk-head h1 {
-  font-weight: 650;
-  letter-spacing: -1px;
-}
-.r-wk-range {
+.r-wk-sem {
   color: #bbc8dc;
 }
-.r-wk-summary {
-  background: #1b263b;
-  color: #c8d8fa;
-  border-radius: 4px;
+.r-wk-sem b {
+  color: #fff;
 }
-.r-wk-block,
-.r-wk-block.is-main {
+.r-wk-sem-track i {
+  background: #273149;
+}
+.r-wk-sem-track i.is-past {
+  background: #5d74ad;
+}
+.r-wk-sem-track i.is-now {
+  background: #a1b9ff;
+  box-shadow: 0 0 0 2px rgba(161, 185, 255, 0.25);
+}
+.r-wk-num {
+  color: #a1b9ff;
+}
+.r-wk-clear {
+  background: #1d3a2d;
+  color: #8fe0b4;
+  box-shadow: 0 0 0 6px rgba(143, 224, 180, 0.08);
+}
+.r-wk-hero h1 {
+  color: #f3f6fc;
+  font-weight: 650;
+  letter-spacing: -0.5px;
+}
+.r-wk-next {
+  background: #1a2335;
+  border-color: #2d3a55;
+  color: #c8d6f0;
+}
+.r-wk-next b {
+  color: #fff;
+}
+.r-wk-next svg {
+  color: #a1b9ff;
+}
+button.r-wk-next:hover,
+button.r-wk-next:focus-visible {
+  border-color: #829aca;
+}
+.r-wk-next-title {
+  color: #9fb0cc;
+}
+.r-wk-next.is-quiet {
+  background: none;
+  border: 0;
+  color: #9fc9b2;
+}
+.r-wk-stat {
+  background: #171f30;
+  border-color: #2b3750;
+  color: #a7b5cd;
+}
+.r-wk-stat svg {
+  color: #a1b9ff;
+}
+.r-wk-stat strong {
+  color: #edf2ff;
+}
+.r-wk-stat.is-warn strong,
+.r-wk-stat.is-warn svg {
+  color: #f0cf93;
+}
+.r-wk-stat.is-bad strong,
+.r-wk-stat.is-bad svg {
+  color: #ffadb9;
+}
+.r-wk-stat.is-zero {
+  background: transparent;
+  border-color: #2a3346;
+  color: #8390a6;
+}
+.r-wk-stat.is-zero strong,
+.r-wk-stat.is-zero svg {
+  color: #67748c;
+}
+button.r-wk-stat:hover,
+button.r-wk-stat:focus-visible {
+  background: #1d2840;
+  border-color: #829aca;
+}
+.r-wk-block {
   background: #10141b;
   border-color: var(--r-border);
-  border-radius: 4px;
-  box-shadow: none;
+}
+.r-wk-block.is-main {
+  border-color: #33405a;
 }
 .r-wk-block.is-warn {
-  background: #1d1a14;
-  border-color: #625337;
+  background: #17150f;
+  border-color: #4d4330;
 }
-.r-wk-block header h2 {
+.r-wk-block h2 {
   color: #e0e8f6;
 }
-.r-wk-block.is-warn header h2 {
+.r-wk-block h2 svg {
+  color: #a1b9ff;
+}
+.r-wk-block.is-warn h2,
+.r-wk-block.is-warn h2 svg {
   color: #edcb8d;
 }
 .r-wk-row {
   background: #141a24;
   color: #d5dfef;
-  border-radius: 4px;
 }
 .r-wk-row:hover,
 .r-wk-row:focus-visible {
   background: #1b2537;
   border-color: #829aca;
 }
-.r-wk-title b {
-  background: #25324c;
-  color: #bed0ff;
-  border-radius: 3px;
+.r-wk-date {
+  background: #1c2539;
+  color: #9fb0cc;
+}
+.r-wk-date b {
+  color: #f3f6fc;
+}
+.r-wk-date.is-none {
+  background: transparent;
+  outline: 1px dashed #6b5a36;
+  outline-offset: -1px;
+  color: #c9a96a;
+}
+.r-wk-date.is-none b {
+  color: #f0cf93;
+}
+.r-wk-title {
+  color: #eef2fa;
 }
 .r-wk-meta {
-  color: #a7b7d0;
+  color: #98a7c0;
 }
-.r-wk-when {
-  color: #c0cff0;
+.r-wk-course {
+  background: #25324c;
+  color: #bed0ff;
 }
-.r-wk-flag {
-  background: #3c301b;
-  color: #f0cf93;
-  border-radius: 3px;
-}
-.r-wk-flag.is-conflict {
+.r-wk-left.is-late {
   background: #482831;
   color: #ffc0c7;
 }
-.r-wk-flag.is-ok {
-  background: #1f382d;
+.r-wk-left.is-urgent {
+  background: #4a2a1e;
+  color: #ffc49e;
+}
+.r-wk-left.is-soon {
+  background: #3c301b;
+  color: #f0cf93;
+}
+.r-wk-left.is-calm {
+  background: #1c2539;
+  color: #b9c8e6;
+}
+.r-wk-chip.is-warn {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px #6b5a36;
+  color: #f0cf93;
+}
+.r-wk-chip.is-bad {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px #7a3c47;
+  color: #ffadb9;
+}
+.r-wk-chip.is-ok {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px #2f5a45;
   color: #a6ddc0;
 }
 .r-wk-overdue {
-  border-color: #414b5f;
-  border-radius: 4px;
-  padding: 18px;
+  border-color: #5a3640;
+  color: #e7b3bc;
 }
 .easyschool-app :is(.r-auth-card, .r-subscriptions) {
   background: #10141b;
@@ -1020,29 +1127,6 @@ body:has(.easyschool-app) {
 }
 .r-change-course {
   border-radius: 4px;
-}
-
-@media (max-width: 560px) {
-  .r-wk-head {
-    padding: 22px 18px;
-  }
-  .r-wk-block {
-    padding: 18px 14px;
-  }
-  .r-wk-row {
-    padding: 14px 12px;
-  }
-  .r-wk-side {
-    white-space: normal;
-    flex-wrap: wrap;
-  }
-  .r-wk-title {
-    white-space: normal;
-  }
-  .r-wk-meta {
-    white-space: normal;
-    flex-wrap: wrap;
-  }
 }
 
 @media (min-width: 801px) {
