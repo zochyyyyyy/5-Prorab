@@ -98,8 +98,11 @@ def merge_group(cands: list[Candidate], course_name: str) -> dict:
 
     dated = [c for c in cands if c.resolution.deadline is not None]
     top = max((c.resolution.specificity for c in dated), default=0)
+    # Same deadline from several sources: the best-ranked one names the value (Moodle over the
+    # mail that only repeats the original date), so the conflict reads "Moodle vs mail".
     at_top = sorted(
-        (c for c in dated if c.resolution.specificity == top), key=lambda c: c.resolution.deadline
+        sorted((c for c in dated if c.resolution.specificity == top), key=_rank, reverse=True),
+        key=lambda c: c.resolution.deadline,
     )
     values: list[dict] = []
     for c in at_top:
