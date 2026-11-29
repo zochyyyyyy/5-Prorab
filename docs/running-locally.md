@@ -75,7 +75,7 @@ docker compose up --build
 |---|---|
 | Web app | http://localhost:8080 |
 | Backend API | http://localhost:8000/api/health · docs: http://localhost:8000/docs |
-| Simulator (not used by the MVP yet) | http://localhost:8100/admin/ |
+| Simulator control panel (SIMULATION: Moodle, MAIS, mail, timetable) | http://localhost:8100/admin/ |
 
 Data is kept in the Docker volume `easyschool-data` between restarts.
 
@@ -202,9 +202,10 @@ Run the backend checks (same as CI): `ruff check . ; ruff format --check . ; pyt
 | Works now | Comes next |
 |---|---|
 | Real UX course site: crawl, AI link choice, AI extraction with verified quotes | More real course sites (KP, DBS: `COURSES=UX,KP,DBS`) |
-| Deadlines from the semester calendar and your lab time | Moodle, MAIS, school mail and timetable from the simulator |
-| One task per submission even if several pages mention it; conflicts shown with both quotes | Reminders at their scheduled time (after each sync the changes go to Discord / e-mail; **Send an example reminder** shows one now) |
-| Change history between syncs, your own edits kept | Weekly digest |
+| Deadlines from the semester calendar and your lab time | Reminders at their scheduled time (after each sync the changes go to Discord / e-mail; **Send an example reminder** shows one now) |
+| Moodle, MAIS, school mail and timetable from the simulator (SIMULATION, after **Connect Moodle, MAIS & mail**) | Weekly digest |
+| One task per submission even if several pages and portals mention it; conflicts shown with both quotes | Real Moodle (needs only a URL + token) |
+| Change history between syncs, your own edits kept | |
 | Calendar export, course overview, Hassle Receipt numbers | |
 
 ## FAQ
