@@ -5,6 +5,7 @@ import logging
 import re
 import sqlite3
 import threading
+from datetime import datetime, timedelta
 
 from app.core import clock
 from app.core.config import Settings
@@ -64,6 +65,44 @@ def message(app_name: str, changes: list[dict], tasks: dict[str, dict]) -> str |
     more = len(changes) - MAX_LINES
     tail = [f"…and {more} more in {app_name}."] if more > 0 else []
     return "\n".join([f"📚 **{app_name}**: what changed in your courses", *lines, *tail])
+
+
+def _in(delta: timedelta) -> str:
+    hours = int(delta.total_seconds() // 3600)
+    return f"in {hours // 24} days" if hours >= 48 else f"in {hours} hours" if hours else "now"
+
+
+def example_reminder(app_name: str, tasks: list[dict], now: datetime) -> str | None:
+    """What a reminder looks like: the next open deadline plus the 7 days after it (demo)."""
+    open_ = sorted(
+        (
+            t
+            for t in tasks
+            if t["status"] in ("proposed", "confirmed")
+            and t["deadline"]
+            and clock.parse(t["deadline"]) >= now
+        ),
+        key=lambda t: t["deadline"],
+    )
+    if not open_:
+        return None
+    first = open_[0]
+    due = clock.parse(first["deadline"])
+    lines = [
+        f"⏰ **{app_name} reminder** · {_in(due - now)}",
+        f"**{first['course_code']}** {first['title']}",
+        f"Due {_when(first['deadline'])}"
+        + (f" · {first['points_max']:g} pts" if first.get("points_max") else "")
+        + (f" · submit in {first['submit_where']}" if first.get("submit_where") else ""),
+    ]
+    week = [t for t in open_[1:] if clock.parse(t["deadline"]) < now + timedelta(days=7)]
+    if week:
+        lines.append("")
+        lines.append("Also in the next 7 days:")
+        lines += [
+            f"• {_when(t['deadline'])} · **{t['course_code']}** {t['title']}" for t in week[:6]
+        ]
+    return "\n".join(lines)
 
 
 def for_user(conn: sqlite3.Connection, user_id: int, changes: list[dict]) -> list[dict]:

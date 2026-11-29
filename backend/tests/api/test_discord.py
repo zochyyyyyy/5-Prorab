@@ -56,3 +56,17 @@ def test_one_message_per_user_with_their_courses(client, make_student, settings,
         url == HOOK and "Deadline moved" in text and "Wed 02.12. 23:59 → Fri 04.12. 23:59" in text
     )
     assert "New" in text, "admin has the portals connected, so Moodle changes count"
+
+
+def test_example_reminder(client, db, sent):
+    insert_task(db)  # UX 2. odovzdávka, due Thu 3 Dec 23:59
+    r = client.post("/api/notify/example").json()
+    assert r["sent"] is False and "in 4 days" in r["text"] and "**UX**" in r["text"]
+    client.put("/api/notify/discord", json={"webhook_url": HOOK})
+    assert client.post("/api/notify/example").json()["sent"] is True
+    assert "reminder" in sent[-1][1]
+
+
+def test_example_reminder_needs_a_deadline(client):
+    r = client.post("/api/notify/example")
+    assert (r.status_code, r.json()["code"]) == (409, "nothing_due")

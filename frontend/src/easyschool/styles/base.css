@@ -3614,3 +3614,11 @@ body:has(.r-task-dialog[open]) {
   background-color: var(--r-paper);
   color: var(--r-ink);
 }
+.r-discord-preview {
+  margin: 8px 0 0;
+  padding: 12px 14px;
+  border-left: 3px solid #5865f2;
+  border-radius: 4px;
+  background: #f4f5fb;
+  white-space: pre-wrap;
+}

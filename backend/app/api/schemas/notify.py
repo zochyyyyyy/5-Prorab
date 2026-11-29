@@ -17,3 +17,8 @@ class DiscordStatus(BaseModel):
 
 class DiscordConnect(BaseModel):
     webhook_url: str
+
+
+class ExampleReminder(BaseModel):
+    sent: bool
+    text: str
