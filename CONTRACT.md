@@ -9,6 +9,11 @@ mock data until the backend is ready; the backend must return exactly these shap
 - Datetimes: ISO 8601 **with offset**, Europe/Bratislava, e.g. `"2026-12-02T09:00:00+01:00"`. Dates: `"2026-12-02"`.
 - IDs are strings. Lists are returned sorted as stated per endpoint.
 - Errors: HTTP 4xx/5xx with `{ "error": "human readable message", "code": "machine_code" }`.
+- **Accounts.** Every endpoint except `/api/health`, `GET /api/clock` and `/api/auth/*` needs a session:
+  the HttpOnly cookie `easyschool_session` set by login/register (or `Authorization: Bearer <token>`).
+  Without it: `401 unauthorized`. Admin-only (`403 forbidden` otherwise): `PUT/DELETE /api/clock`,
+  `POST/DELETE /api/sources`. Tasks and changes are shared; each user sees only subscribed courses and
+  has their own task status/edits, seen changes and reminder settings.
 - The backend talks to the simulator (`simulator/README.md`) and to real course pages; the frontend never does.
 
 ## Shared objects
@@ -138,7 +143,13 @@ mock data until the backend is ready; the backend must return exactly these shap
 | Method | Path | Request | Response |
 |---|---|---|---|
 | GET | `/api/health` | – | `{ "status": "ok", "version": "0.2.0", "model": "deepseek-v4.1-flash", "simulator": "ok", "now": "2026-11-29T18:00:00+01:00" }` – `now` is the app's clock; the UI uses it as "today" |
-| GET | `/api/clock` | – | `{ "now", "real_now", "offset_seconds", "frozen", "teaching_week", "planning_week", "weeks" }` |
+| POST | `/api/auth/register` | `{ "email", "password" }` | `201` `Me` + session cookie; subscribed to every course with a source. `409 email_taken`, `403 signup_closed` |
+| POST | `/api/auth/login` | `{ "email", "password" }` | `Me` + session cookie; `401 invalid_credentials` |
+| POST | `/api/auth/logout` | – | `204` |
+| GET | `/api/auth/me` | – | `Me` = `{ "id": 1, "email": "eva@tuke.sk", "is_admin": false, "courses": ["UX"] }` |
+| GET | `/api/subscriptions` | – | `{ "courses": [{ "code": "UX", "name": "...", "has_source": true, "subscribed": true }] }` |
+| PUT | `/api/subscriptions` | `{ "courses": ["UX", "KP"] }` | same as GET; `422 unknown_course` |
+| GET | `/api/clock` | – | `{ "now", "real_now", "offset_seconds", "frozen", "current_week", "weeks" }` – `current_week` = calendar week of the semester, Mon–Sun |
 | PUT | `/api/clock` | `{ "week": 6 }` or `{ "now": "2026-10-26T08:00:00+01:00" }` | clock status + `"simulator"` + `"sync"` (SyncResult) – demo time machine (`DEMO_MODE`), moves the backend and the simulator; time keeps running from there |
 | DELETE | `/api/clock` | – | same as PUT – back to real time |
 | GET | `/api/sources` | – | `{ "sources": [Source] }` |
@@ -155,7 +166,7 @@ mock data until the backend is ready; the backend must return exactly these shap
 | GET | `/api/settings/reminders` | – | `ReminderSettings` |
 | PUT | `/api/settings/reminders` | `ReminderSettings` | `ReminderSettings` |
 | POST | `/api/notify/test` | `{ "channel": "discord" }` | `{ "sent": true }` |
-| GET | `/api/calendar.ics` | query: `status=confirmed` (default) | `text/calendar` (webcal subscribable) |
+| GET | `/api/calendar.ics` | query: `status=confirmed` (default), `token` (session token, for calendar apps) | `text/calendar` (webcal subscribable) |
 | GET | `/api/receipt` | – | `Receipt` (below) |
 
 ### SyncResult

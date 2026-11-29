@@ -1,11 +1,4 @@
-import {
-  addDays,
-  dateLabel,
-  deadlineLabel,
-  needsReview,
-  teachingWeekLabel,
-  weekPlan,
-} from './domain'
+import { addDays, dateLabel, deadlineLabel, needsReview, weekLabel, weekPlan } from './domain'
 import { Icon } from './Icon'
 import type { ClockStatus, Task } from './types'
 
@@ -83,7 +76,7 @@ function Block(props: {
 
 export function WeekOverview({ tasks, week, currentWeek, clock, now, onOpen }: Props) {
   const plan = weekPlan(tasks, week)
-  const label = teachingWeekLabel(clock, week, currentWeek)
+  const label = weekLabel(clock, week, currentWeek)
   const next = plan.due.find((t) => t.deadline && Date.parse(t.deadline) >= now.getTime())
   const toCheck = plan.due.filter(needsReview).length
   const isCurrent = week === currentWeek

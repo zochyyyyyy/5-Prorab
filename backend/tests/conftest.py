@@ -14,20 +14,52 @@ def settings(tmp_path: Path) -> Settings:
         database_url=f"sqlite:///{tmp_path / 'test.db'}",
         crawl_enabled=False,
         demo_mode=True,
+        admin_email="admin",
+        admin_password="admin",
         sim_base_url="http://127.0.0.1:9",  # never reach a simulator a developer runs
     )
 
 
 @pytest.fixture(autouse=True)
 def frozen_now(monkeypatch):
-    # Sunday evening of semester week 10: the coming week (from Monday 30.11.) is week 11
+    # Sunday evening, still semester week 10 (week 11 starts on Monday 30.11.)
     monkeypatch.setenv("APP_NOW", "2026-11-29T20:00:00+01:00")
 
 
 @pytest.fixture
-def client(settings: Settings):
-    with TestClient(create_app(settings)) as c:
+def app(settings: Settings):
+    return create_app(settings)
+
+
+@pytest.fixture
+def anonymous(app):
+    with TestClient(app) as c:
         yield c
+
+
+@pytest.fixture
+def client(anonymous):
+    """Logged in as the admin seeded from settings."""
+    r = anonymous.post("/api/auth/login", json={"email": "admin", "password": "admin"})
+    assert r.status_code == 200, r.text
+    return anonymous
+
+
+@pytest.fixture
+def make_student(app, client):
+    """make_student("a@b.sk") -> a client logged in as a new student (needs the app started)."""
+    opened = []
+
+    def make(email: str, password: str = "secret") -> TestClient:
+        c = TestClient(app)
+        r = c.post("/api/auth/register", json={"email": email, "password": password})
+        assert r.status_code == 201, r.text
+        opened.append(c)
+        return c
+
+    yield make
+    for c in opened:
+        c.close()
 
 
 @pytest.fixture

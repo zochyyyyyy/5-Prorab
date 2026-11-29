@@ -1,9 +1,8 @@
-"""Stored tasks: `data` is what the sources say (contract fields), the other columns are the
-student's own decisions (status, overrides, conflict resolution) and bookkeeping."""
+"""Stored tasks: `data` is what the sources say (contract fields), the other columns are
+bookkeeping. Each student's decisions about a task live in `user_tasks`."""
 
 import sqlite3
 
-from app.core import clock
 from app.storage.db import dumps
 
 
@@ -50,24 +49,3 @@ def mark_missing(conn: sqlite3.Connection, task_id: str, missing: int, removed_a
         "UPDATE tasks SET missing_syncs = ?, removed_at = ? WHERE id = ?",
         (missing, removed_at, task_id),
     )
-
-
-def update_user_state(
-    conn: sqlite3.Connection,
-    task_id: str,
-    *,
-    status: str | None = None,
-    overrides: dict | None = None,
-    resolution: dict | None = None,
-) -> None:
-    sets, args = ["updated_at = ?"], [clock.iso(clock.now())]
-    if status is not None:
-        sets.append("status = ?")
-        args.append(status)
-    if overrides is not None:
-        sets.append("overrides = ?")
-        args.append(dumps(overrides))
-    if resolution is not None:
-        sets.append("resolution = ?")
-        args.append(dumps(resolution))
-    conn.execute(f"UPDATE tasks SET {', '.join(sets)} WHERE id = ?", [*args, task_id])

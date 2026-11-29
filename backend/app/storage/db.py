@@ -6,15 +6,16 @@ from collections.abc import Iterator
 from contextlib import closing, contextmanager
 from pathlib import Path
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
+SCHEMA = (Path(__file__).with_name("schema.sql")).read_text(encoding="utf-8")
 # version -> statements that bring a database from the previous version to it
 MIGRATIONS = {
     2: [
         "ALTER TABLE documents ADD COLUMN week INTEGER",
         "ALTER TABLE documents ADD COLUMN section TEXT NOT NULL DEFAULT ''",
     ],
+    3: ["SCHEMA"],  # accounts: the schema file only adds tables that are missing
 }
-SCHEMA = (Path(__file__).with_name("schema.sql")).read_text(encoding="utf-8")
 
 
 def connect(path: Path) -> sqlite3.Connection:
@@ -43,7 +44,10 @@ def init_db(path: Path) -> None:
             return
         for target in range(version + 1, SCHEMA_VERSION + 1):
             for statement in MIGRATIONS[target]:
-                conn.execute(statement)
+                if statement == "SCHEMA":
+                    conn.executescript(SCHEMA)
+                else:
+                    conn.execute(statement)
             conn.execute(f"PRAGMA user_version = {target}")
 
 

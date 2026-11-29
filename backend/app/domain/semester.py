@@ -27,11 +27,8 @@ class Semester:
         return week if week <= self.weeks else None
 
     def current_week(self, now: datetime) -> int | None:
-        """The week the student plans for: on Saturday/Sunday that is already the coming week."""
-        day = now.date()
-        if day.weekday() >= 5:
-            day += timedelta(days=7 - day.weekday())
-        return self.week_of(day)
+        """The calendar week of the semester, Monday to Sunday (Sunday still belongs to it)."""
+        return self.week_of(now.date())
 
     def monday(self, week: int) -> date:
         return self.week1_monday + timedelta(weeks=week - 1)

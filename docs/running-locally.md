@@ -112,6 +112,10 @@ port 8000.
 
 ## 4. First use: what happens
 
+0. Open the web app and **log in** as the admin from `.env` (`ADMIN_EMAIL` / `ADMIN_PASSWORD`,
+   `admin` / `admin` in `.env.example`) or **sign up** with any email and password. A new account
+   follows every course that has a source; change that under **Sources → My courses**. Each
+   account has its own confirmed/done tasks, edits, seen changes and reminder settings.
 1. When the backend starts, it begins to **crawl the whole UX site in the background** (all labs,
    assignments and course rules; lectures are skipped). It is polite (10 seconds between
    requests, the crawl delay the faculty's `robots.txt` asks for), so the first crawl of the ~25
@@ -127,15 +131,18 @@ port 8000.
 
 ### Time machine (for the demo)
 
-Show the semester as it was in another week, for the backend and the simulator at once:
+Show the semester as it was in another week, for the backend and the simulator at once (admin
+only, so log in first):
 
 ```powershell
-Invoke-RestMethod -Method Put http://localhost:8000/api/clock -ContentType 'application/json' -Body '{"week": 6}'
-Invoke-RestMethod http://localhost:8000/api/clock                     # where are we now?
-Invoke-RestMethod -Method Delete http://localhost:8000/api/clock      # back to real time
+Invoke-RestMethod -Method Post http://localhost:8000/api/auth/login -ContentType 'application/json' -Body '{"email": "admin", "password": "admin"}' -SessionVariable s
+Invoke-RestMethod -Method Put http://localhost:8000/api/clock -WebSession $s -ContentType 'application/json' -Body '{"week": 6}'
+Invoke-RestMethod http://localhost:8000/api/clock                                 # where are we now?
+Invoke-RestMethod -Method Delete http://localhost:8000/api/clock -WebSession $s   # back to real time
 ```
 
-Or use http://localhost:8000/docs → `PUT /api/clock`. Labs of later weeks count as not
+Or in http://localhost:8000/docs: `POST /api/auth/login` first (the cookie stays), then
+`PUT /api/clock`. Labs of later weeks count as not
 published yet; moving forward makes them appear as new tasks. Reload the web app after a jump.
 
 ## 5. Check that it works

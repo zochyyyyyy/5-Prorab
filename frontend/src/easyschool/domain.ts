@@ -42,7 +42,7 @@ export function addDays(day: string, amount: number) {
   date.setUTCDate(date.getUTCDate() + amount)
   return date.toISOString().slice(0, 10)
 }
-export function weekStart(now = appNow(), upcomingWeekend = true) {
+export function weekStart(now = appNow(), upcomingWeekend = false) {
   const day = localDate(now)
   const weekday = new Date(`${day}T12:00:00Z`).getUTCDay()
   return addDays(
@@ -178,20 +178,20 @@ export function weekPlan(tasks: Task[], start: string): WeekPlan {
     overdue: open.filter((t) => settled(t) && day(t) !== null && day(t)! < start),
   }
 }
-/** "Teaching week 11 of 13" for the shown week, from the backend clock. */
-export function teachingWeekLabel(
-  clock: { planning_week: number | null; weeks: number } | null,
+/** "Week 11 of 13" for the shown week, from the backend clock (calendar week, Mon–Sun). */
+export function weekLabel(
+  clock: { current_week: number | null; weeks: number } | null,
   shownWeek: string,
   currentWeek: string,
 ) {
-  if (!clock?.planning_week) return null
+  if (!clock?.current_week) return null
   const shift = Math.round(
     (Date.parse(`${shownWeek}T12:00:00Z`) - Date.parse(`${currentWeek}T12:00:00Z`)) / 604800000,
   )
-  const number = clock.planning_week + shift
+  const number = clock.current_week + shift
   if (number < 1) return 'Before the semester'
   if (number > clock.weeks) return 'Exam period'
-  return `Teaching week ${number} of ${clock.weeks}`
+  return `Week ${number} of ${clock.weeks}`
 }
 export function sortTasks(tasks: Task[]) {
   return [...tasks].sort(

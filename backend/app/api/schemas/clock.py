@@ -9,8 +9,7 @@ class ClockStatus(BaseModel):
     real_now: str
     offset_seconds: int
     frozen: bool
-    teaching_week: int | None
-    planning_week: int | None
+    current_week: int | None  # calendar week of the semester (Mon-Sun); None outside it
     weeks: int
 
 

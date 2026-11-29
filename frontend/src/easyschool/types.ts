@@ -123,8 +123,7 @@ export interface Health {
 }
 export interface ClockStatus {
   now: string
-  teaching_week: number | null
-  planning_week: number | null
+  current_week: number | null
   weeks: number
 }
 export interface Workspace {
