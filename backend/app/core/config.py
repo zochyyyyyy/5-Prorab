@@ -69,7 +69,9 @@ class Settings(BaseSettings):
     smtp_user: str = ""
     smtp_password: str = ""
     smtp_from: str = ""
-    smtp_starttls: bool = True
+    smtp_starttls: bool = True  # upgrade a plain connection (port 587); ignored with SSL
+    smtp_ssl: bool = False  # TLS from the first byte (port 465 always uses it)
+    smtp_timeout_s: int = 15
 
     # accounts: the admin is created (or its password reset) from these on every start
     admin_email: str = ""

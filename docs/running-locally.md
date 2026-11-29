@@ -43,6 +43,21 @@ STUDENT_LABS=UX=st 09:10
 
 `.env` is in `.gitignore`. Never commit it and never put the key into frontend code.
 
+Optional, e-mail notifications (**Reminders → E-mail → Email me** sends to the account's address):
+
+```ini
+# Gmail: an app password (Google account -> Security -> App passwords), not your normal password
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=you@gmail.com
+SMTP_PASSWORD=your-app-password
+SMTP_FROM=EasySchool <you@gmail.com>
+```
+
+Port 465 (or `SMTP_SSL=true`) uses TLS from the start, port 587 STARTTLS. To test without a real
+mailbox, point it at a local catcher such as smtp4dev or MailHog: `SMTP_HOST=localhost`,
+`SMTP_PORT=1025`, `SMTP_STARTTLS=false`.
+
 Why `STUDENT_LABS`? The UX site writes deadlines as "Termín: pred začatím 6. cvičenia" (before
 the 6th lab starts). With your lab time EasySchool computes the exact moment. Without it, the
 deadline is set to the start of that week and the task is marked "verify". Days: `po ut st št
@@ -177,6 +192,8 @@ Run the backend checks (same as CI): `ruff check . ; ruff format --check . ; pyt
 | Sync result: `no pages crawled yet` | The first crawl is still running (about 2 minutes). Wait and sync again. |
 | Source status `stale` | A page could not be fetched or read this time; the previous version is used. |
 | Every UX deadline is Monday 00:00 and marked "verify" | Set `STUDENT_LABS` in `.env` (step 2) and restart. |
+| E-mail: `the SMTP server refused the login` | Wrong `SMTP_USER` / `SMTP_PASSWORD`; Gmail needs an app password (2-step verification on). |
+| E-mail: "not set up on this server yet" | `SMTP_HOST` is empty in `.env` (step 2); restart the backend after setting it. |
 | `address already in use` / port busy | Something else uses 8000/5173/8080. Stop it, or run the backend with `--port 8001` (then the frontend proxy in `frontend/vite.config.ts` must point there too). |
 | Start from scratch | Stop the backend and delete `backend/data/` (Docker: `docker compose down -v`). |
 
