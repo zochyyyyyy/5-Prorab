@@ -177,6 +177,31 @@ def test_teacher_moves_a_deadline(env, client):
     assert "changed" in tasks(client)["2. odovzdávka"]["flags"]
 
 
+def test_moved_deadline_sends_a_confirmed_task_back_to_review(env, client):
+    site, extractor, crawl, sync = env
+    sync()
+    second, first = (tasks(client)[k]["id"] for k in ("2. odovzdávka", "1. odovzdávka"))
+    client.patch(f"/api/tasks/{second}", json={"status": "confirmed"})
+    client.patch(
+        f"/api/tasks/{first}", json={"status": "confirmed", "deadline": "2026-10-28T09:10:00+01:00"}
+    )
+    for path, old, new, n in (
+        ("assignments/bp-2-prototyp.html", "10.", "11.", 2),
+        ("assignments/bp-1-figjam.html", "6.", "7.", 1),
+    ):
+        site.overrides[path] = fixture_html(path).replace(
+            f"pred začatím {old} cvičenia", f"pred začatím {new} cvičenia"
+        )
+        extractor.lab[n] = int(new[:-1])
+    crawl()
+    sync()
+    moved = client.get(f"/api/tasks/{second}").json()
+    assert moved["status"] == "proposed", "only the student confirms the new deadline"
+    assert "changed" in moved["flags"]
+    own = client.get(f"/api/tasks/{first}").json()
+    assert own["status"] == "confirmed", "the student's own deadline still stands"
+
+
 def test_user_decisions_survive_a_sync(env, client):
     _, _, _, sync = env
     sync()
