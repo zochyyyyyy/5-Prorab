@@ -940,6 +940,9 @@ body:has(.easyschool-app) {
   background: #a1b9ff;
   box-shadow: 0 0 0 2px rgba(161, 185, 255, 0.25);
 }
+.r-wk-sem-track i.is-shown {
+  box-shadow: inset 0 0 0 1px #a1b9ff;
+}
 .r-wk-num {
   color: #a1b9ff;
 }

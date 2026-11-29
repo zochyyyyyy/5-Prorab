@@ -33,14 +33,17 @@ function timeLeft(deadline: string, now: Date): { text: string; tone: Tone } {
   return { text: `in ${days} days`, tone: days <= 3 ? 'soon' : 'calm' }
 }
 
-/** Shown teaching week as a number, only while it is inside the semester. */
+/**
+ * Today's teaching week (from the backend clock) plus the week the overview shows. They differ on
+ * the weekend, when the overview already shows the coming week; the bar still counts today.
+ */
 function semesterWeek(clock: ClockStatus | null, week: string, currentWeek: string) {
-  if (!clock?.current_week || clock.weeks < 1 || clock.weeks > 30) return null
+  const now = clock?.current_week
+  if (!clock || !now || clock.weeks < 1 || clock.weeks > 30 || now > clock.weeks) return null
   const shift = Math.round(
     (Date.parse(`${week}T12:00:00Z`) - Date.parse(`${currentWeek}T12:00:00Z`)) / 604800000,
   )
-  const number = clock.current_week + shift
-  return number >= 1 && number <= clock.weeks ? { number, total: clock.weeks } : null
+  return { now, shown: now + shift, total: clock.weeks }
 }
 
 function DateTile({ deadline }: { deadline: string | null }) {
@@ -211,20 +214,26 @@ export function WeekOverview({ tasks, week, currentWeek, clock, now, onOpen }: P
             {range}
           </p>
           {semester ? (
-            <div className="r-wk-sem" role="img" aria-label={label ?? undefined}>
+            <div
+              className="r-wk-sem"
+              role="img"
+              aria-label={`Semester week ${semester.now} of ${semester.total}`}
+            >
               <span>
-                Week <b>{semester.number}</b> / {semester.total}
+                Week <b>{semester.now}</b> / {semester.total}
               </span>
               <span className="r-wk-sem-track">
                 {Array.from({ length: semester.total }, (_, i) => (
                   <i
                     key={i}
                     className={
-                      i + 1 < semester.number
+                      i + 1 < semester.now
                         ? 'is-past'
-                        : i + 1 === semester.number
+                        : i + 1 === semester.now
                           ? 'is-now'
-                          : ''
+                          : i + 1 === semester.shown
+                            ? 'is-shown'
+                            : ''
                     }
                   />
                 ))}
