@@ -6,9 +6,7 @@ from types import SimpleNamespace
 import pytest
 
 from app.ai import extract as extract_mod
-from app.ai import pages, refresh
 from app.ai.client import AIUnavailable
-from app.ai.tools import warmup
 
 ITEMS = {
     "items": [
@@ -103,45 +101,3 @@ def test_extract_mails_reports_failed_mail_and_keeps_others(perun, monkeypatch):
     assert [e["id"] for e in result["errors"]] == ["msg-bad", "msg-later"]
     assert "503" in result["errors"][0]["error"]
     assert "cooling down" in result["errors"][1]["error"]  # failed fast, no new requests
-
-
-def test_refresh_marks_page_error_when_perun_is_down(perun, monkeypatch, tmp_path):
-    perun({"fast", "backup"})
-    page = pages.Page("https://k/isi", MAIL["body"], "2026-11-29T20:00:00+01:00", "ok")
-    check = pages.PageCheck(page, False, True, True, [], [])
-    monkeypatch.setattr(pages, "check_page", lambda url, max_age_s: check)
-    monkeypatch.setattr(refresh, "extract_pass_rules", lambda text, code: None)
-    (r,) = refresh.refresh_course_pages([{"code": "ISI", "url": "https://k/isi"}])
-    assert r["status"] == "error" and "PERUN unavailable" in r["error"] and r["items"] == []
-
-
-def test_warmup_collects_counts_and_errors(monkeypatch):
-    monkeypatch.setattr(
-        warmup,
-        "refresh_course_pages",
-        lambda courses=None, max_age_s=900: [
-            {"url": "u1", "status": "ok", "items": [1, 2], "error": None},
-            {"url": "u2", "status": "error", "items": [], "error": "PERUN unavailable"},
-        ],
-    )
-    responses = {
-        "/mais/api/enrollments": [{"course_code": "ISI", "course_name": "Inteligentné"}],
-        "/mail/api/messages": [MAIL, MAIL | {"id": "msg-2"}],
-    }
-    monkeypatch.setattr(warmup, "_get", lambda base, path: responses[path])
-    seen = {}
-
-    def fake_mails(messages, mail_base_url=None, courses=None):
-        seen["courses"] = courses
-        return {"items": ["a"], "errors": [{"id": "msg-2", "error": "down"}]}
-
-    monkeypatch.setattr(warmup, "extract_mails", fake_mails)
-    report = warmup.warm("http://sim:8100")
-    assert (report["pages"], report["page_items"], report["mails"], report["mail_items"]) == (
-        2,
-        2,
-        2,
-        1,
-    )
-    assert [e["source"] for e in report["errors"]] == ["u2", "msg-2"]
-    assert seen["courses"] == [{"code": "ISI", "name": "Inteligentné"}]

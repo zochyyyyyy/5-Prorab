@@ -8,45 +8,29 @@ Structured sources (Moodle-sim, MAIS-sim) are mapped by the backend without AI.
 source and code (not the model) checks it (`evidence[].quote_verified`). Unverified quotes, unknown
 dates, unknown courses and low confidence (< 0.6) are flagged `uncertain` for human review.
 
-## Use from the backend (`/api/sync`)
+## How the backend uses it
 
-```python
-from app.ai.extract import extract_mails
-from app.ai.refresh import refresh_course_pages
-from app.ai.tasks import merge_across_sources, public, resolve_relative, to_task
-
-courses = [{"code": e["course_code"], "name": e["course_name"]} for e in mais_enrollments]
-mails = extract_mails(sim_messages, mail_base_url=SIM_BASE_URL, courses=courses)
-pages = refresh_course_pages(courses=courses)  # all real course pages, polite
-
-tasks = moodle_tasks  # backend's own Moodle mapping
-tasks += [to_task(i) for i in mails["items"]]
-tasks += [to_task(i) for p in pages for i in p["items"]]
-tasks = [resolve_relative(t, semester, occurrences) for t in tasks]  # /semester, /timetable.json
-board = [public(t) for t in merge_across_sources(tasks)]  # one card per obligation, conflicts
-
-# Source status for SyncResult: mails["errors"], p["status"] ("ok" | "stale" | "error")
-# Course fields: p["pass_rules"].points_needed / points_max / pass_rules_text
-```
+`app/services/sync.py` calls `extract(text, source, reference)` for every crawled course page and
+every mail whose text changed since the last sync (results are stored per page version, so the
+next sync calls PERUN only for new text). The backend itself crawls the sites, maps Moodle/MAIS
+without AI, resolves relative deadlines (semester calendar + timetable), merges the same task
+across sources and detects conflicts.
 
 | Module | What it does |
 |---|---|
 | `extract.py` | `extract(text, source)`, `extract_mail(msg)`, `extract_mails(msgs)`, `extract_course_page(url)` – PERUN JSON extraction -> verified `Item`s; course mapping to the student's courses; cache |
 | `quotes.py` | quote check: exact / normalized (diacritics) / partial / missing -> confidence factor |
 | `deadlines.py` | Slovak + ISO dates -> ISO with Europe/Bratislava offset; relative deadline detection |
-| `tasks.py` | `to_task()`, `resolve_relative()` (week N, next lab, end of semester), `merge_across_sources()` (same task from Moodle + mail -> one card, different deadlines -> `conflict`) |
 | `pages.py` | polite fetching of public course pages (profile fetch policy, 10 s/host), HTML -> text, change detection, offline snapshots |
-| `refresh.py` | `refresh_course_pages()` – re-check every course page on each sync |
 | `pass_rules.py` | `extract_pass_rules()` – credit rules (21/40, point split) with code checks + regex fallback |
-| `warmup.py` | warm the cache before a demo |
 | `eval/` | evaluation set (29 simulated mails, hand-labelled) + `run_eval.py` |
-| `service.py`, `prompts.py`, `client.py` | v1 analyze/chat, all prompts, PERUN client + model settings |
+| `prompts.py`, `client.py` | all prompts, PERUN client + model settings |
 
 ## Resilience (a failing source never fails the sync)
 
 - Extraction model `gpt-oss-120b` (fast) -> fallback `deepseek-v4.1-flash`; 60 s timeout, 2 retries.
 - If PERUN is down for every model: `AIUnavailable` for that source only (`extract_mails` lists it in
-  `errors`, `refresh_course_pages` sets `status: "error"`), then a 60 s cool-down fails fast instead
+  `errors`, the sync marks that source `error`/`stale`), then a 60 s cool-down fails fast instead
   of waiting ~30 s per source (measured: 4 pages 119 s -> 16 s).
 - Course pages offline -> cached copy or committed `snapshots/` (`status: "stale"`).
 - Credit rules: regex fallback when PERUN fails.
@@ -56,11 +40,10 @@ board = [public(t) for t in merge_across_sources(tasks)]  # one card per obligat
 
 ```powershell
 cd backend
-python -m app.ai.tools.warmup                       # before the demo: ~35 s once, then ~0 s
 python -m app.ai.tools.try_extract https://kurzy.kpi.fei.tuke.sk/kp/pages/info.html --course KP
 python -m app.ai.tools.eval.run_eval --no-cache --runs 3
 ```
-In Docker: `docker compose exec backend python -m app.ai.tools.warmup --sim http://simulator:8100`.
+Before the demo, one **Sync** in the app is the warm-up: later syncs only extract new text.
 
 ## Measured (2026-11-28)
 
@@ -88,8 +71,7 @@ Details: `eval/README.md`.
 
 ## Tests
 
-`pytest app/ai/tests` – offline (PERUN is faked), covers quotes, dates, extraction, merge and
-conflicts, relative deadlines, pages, credit rules, resilience and the eval matcher.
+`pytest app/ai/tests` – offline (PERUN is faked), covers quotes, dates, extraction, pages, credit rules, resilience and the eval matcher.
 
 ## Known limits
 

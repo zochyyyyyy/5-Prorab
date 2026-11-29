@@ -30,6 +30,10 @@ SOURCES = {
 PORTAL_SOURCE_IDS = {sid for sid, _, _ in SOURCES.values()}
 
 
+# one keep-alive connection: on Windows every new "localhost" connection first waits ~2 s on IPv6
+_client = httpx.Client(timeout=TIMEOUT_S)
+
+
 class PortalError(RuntimeError):
     pass
 
@@ -45,7 +49,7 @@ class PortalDoc:
 
 def _get(settings: Settings, path: str, **params: object) -> object:
     try:
-        r = httpx.get(settings.sim_base_url.rstrip("/") + path, params=params, timeout=TIMEOUT_S)
+        r = _client.get(settings.sim_base_url.rstrip("/") + path, params=params)
         r.raise_for_status()
         return r.json()
     except (httpx.HTTPError, ValueError) as exc:
@@ -200,6 +204,11 @@ def timetable_labs(settings: Settings) -> dict[str, LabSlot]:
 
 def timetable_docs(settings: Settings) -> list[PortalDoc]:
     return []  # the timetable adds no tasks, only lab times (timetable_labs)
+
+
+def enrolled_courses(settings: Settings) -> list[str]:
+    enrollments = _get(settings, "/mais/api/enrollments")
+    return [e["course_code"] for e in enrollments if isinstance(enrollments, list)]
 
 
 def course_records(settings: Settings) -> dict[str, dict]:
