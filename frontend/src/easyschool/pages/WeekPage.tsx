@@ -67,10 +67,9 @@ export function WeekPage({
           <div className="r-section-heading">
             <div>
               <h2 id="coming-up-title">
-                {allDates ? 'All tasks' : 'Coming up'}
+                {allDates ? 'All tasks' : 'Day by day'}
                 <span className="r-count">{visibleTasks.length}</span>
               </h2>
-              <p>The important things, in the order they’re due.</p>
             </div>
             <div className="r-week-controls">
               <button
@@ -301,7 +300,6 @@ export function WeekPage({
               <h3>All your places</h3>
               <span>{workspace.sources.length}</span>
             </div>
-            <p>A single overview, built from the original sources.</p>
             <div className="r-mini-sources">
               {workspace.sources.map((source) => (
                 <button key={source.id} onClick={() => navigate('sources')}>
