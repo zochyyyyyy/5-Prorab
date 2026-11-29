@@ -2,7 +2,7 @@
 
 Dmytro's frontend for team Prorab. Active implementation: `src/easyschool/`.
 
-The minimal dark presentation is defined in `src/easyschool/minimal.css`: restrained blue accents,
+The minimal dark presentation is defined in `src/easyschool/styles/theme.css` (on top of `styles/base.css`): restrained blue accents,
 thin borders, horizontal desktop navigation and compact task cards. It is inspired by the
 [Bloxodes collection layout](https://bloxodes.com/wiki/stand-out/accessories), using original
 EasySchool content and icons. Existing data, API clients and event handlers are unchanged.

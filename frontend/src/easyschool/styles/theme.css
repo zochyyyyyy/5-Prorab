@@ -1,4 +1,4 @@
-/* Presentation only. Existing components, handlers and API contracts are shared. */
+/* Dark theme on top of base.css: colours, spacing and the horizontal navigation only. */
 body:has(.easyschool-app) {
   background: #090b0f;
   color-scheme: dark;
@@ -611,8 +611,8 @@ body:has(.easyschool-app) {
   color: #a4d9bc !important;
 }
 .easyschool-app :is(.r-amber, .r-sand) {
-  background: #302919;
-  color: #e5c483;
+  background: #302919 !important;
+  color: #e5c483 !important;
 }
 .easyschool-app .r-lilac {
   background: #28253d;
@@ -1276,4 +1276,8 @@ body:has(.easyschool-app) {
   .r-app-footer {
     gap: 16px;
   }
+}
+
+.r-change-heading strong {
+  color: var(--r-ink);
 }
