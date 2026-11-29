@@ -2,6 +2,11 @@
 
 Dmytro's frontend for team Prorab. Active implementation: `src/easyschool/`.
 
+The minimal dark presentation is defined in `src/easyschool/minimal.css`: restrained blue accents,
+thin borders, horizontal desktop navigation and compact task cards. It is inspired by the
+[Bloxodes collection layout](https://bloxodes.com/wiki/stand-out/accessories), using original
+EasySchool content and icons. Existing data, API clients and event handlers are unchanged.
+
 ## Run and review
 
 Node.js 22.17+ recommended (tests use native TypeScript stripping).
@@ -59,5 +64,6 @@ CSS-parser override fixes the inherited typography dependency advisory without d
 Done: EasySchool frontend and v2 client, synthetic walkthrough, explicit review safeguards and PWA shell.
 Next: Vlad reviews this frontend-only branch, then verifies it against the integrated backend/simulator.
 Live backend integration is not claimed by the standalone demo. Web push is explicitly unavailable.
-Main at `c689cdb` includes the simulator and AI helpers, but its backend still exposes the old health/API.
-The connection notice explains this instead of claiming the synthetic workspace is live.
+The design branch is based on main `e6e86b4`, including its account/session handling, subscriptions,
+portal connections and semester overview. These behaviors are preserved; this branch adds presentation
+styles only. API 0.2.0 is available on main; full live integration is not claimed by visual preview checks.

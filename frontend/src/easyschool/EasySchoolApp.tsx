@@ -24,6 +24,7 @@ import type {
   Workspace,
 } from './api/types'
 import './styles.css'
+import './minimal.css'
 import { Sidebar } from './layout/Sidebar'
 import { navigation, type Filter, type View } from './layout/navigation'
 import { WeekPage } from './pages/WeekPage'
