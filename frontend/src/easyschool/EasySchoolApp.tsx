@@ -631,6 +631,7 @@ export default function EasySchoolApp({
                   sources={workspace.sources}
                   demo={demo}
                   busy={busy}
+                  canEdit={demo || !me || me.is_admin}
                   onAdd={(name, url) =>
                     sourceAction(() => api!.addSource({ type: 'course_page', name, url }))
                   }

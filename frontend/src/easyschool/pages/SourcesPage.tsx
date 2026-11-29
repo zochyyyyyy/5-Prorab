@@ -8,6 +8,7 @@ export function SourcesView({
   sources,
   demo,
   busy,
+  canEdit,
   onAdd,
   onDelete,
   onSync,
@@ -15,6 +16,8 @@ export function SourcesView({
   sources: Source[]
   demo: boolean
   busy: boolean
+  /** Adding and removing sources is admin-only on the backend; students only sync. */
+  canEdit: boolean
   onAdd(name: string, url: string): Promise<void>
   onDelete(id: string): Promise<void>
   onSync(ids: string[]): Promise<void>
@@ -49,18 +52,20 @@ export function SourcesView({
         <h2>
           Connected sources <span className="r-count">{sources.length}</span>
         </h2>
-        <button
-          className="r-button r-primary r-small"
-          onClick={() => {
-            setShowForm(!showForm)
-            setError('')
-          }}
-        >
-          <Icon name="plus" size={15} />
-          Add course page
-        </button>
+        {canEdit && (
+          <button
+            className="r-button r-primary r-small"
+            onClick={() => {
+              setShowForm(!showForm)
+              setError('')
+            }}
+          >
+            <Icon name="plus" size={15} />
+            Add course page
+          </button>
+        )}
       </div>
-      {showForm && (
+      {canEdit && showForm && (
         <form
           className="r-source-form"
           onSubmit={async (event) => {
@@ -196,13 +201,15 @@ export function SourcesView({
                     View page <Icon name="external" size={12} />
                   </a>
                 )}
-                <button
-                  className="r-text-button"
-                  disabled={busy}
-                  onClick={() => setRemoving(source.id)}
-                >
-                  Remove source
-                </button>
+                {canEdit && (
+                  <button
+                    className="r-text-button"
+                    disabled={busy}
+                    onClick={() => setRemoving(source.id)}
+                  >
+                    Remove source
+                  </button>
+                )}
               </div>
             )}
           </article>
