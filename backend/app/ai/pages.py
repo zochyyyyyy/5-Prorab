@@ -9,8 +9,10 @@ page cannot be fetched (Wi-Fi down, site down), the newest cached copy or the co
 in snapshots/ is returned with status "stale" – the CONTRACT.md Source status.
 """
 
+import ipaddress
 import json
 import re
+import socket
 import sys
 import threading
 import time
@@ -20,11 +22,12 @@ from functools import lru_cache
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from app.ai.deadlines import TZ
 from app.core.config import get_settings
 from app.core.constants import DEFAULT_REQUEST_DELAY_S, USER_AGENT
+from app.scrapers.web.scope import allowed_start_url
 
 HERE = Path(__file__).resolve().parent
 CACHE_DIR = HERE / ".cache" / "pages"
@@ -32,6 +35,9 @@ SNAPSHOT_DIR = HERE / "snapshots"
 DEFAULT_USER_AGENT = USER_AGENT
 DEFAULT_DELAY_S = float(DEFAULT_REQUEST_DELAY_S)
 MAX_BYTES = 5_000_000
+
+EMAIL_RE = re.compile(r"[\w.%+-]+@[\w-]+(?:\.[\w-]+)+")
+EMAIL_PLACEHOLDER = "[e-mail]"
 
 _BLOCK = {"p", "div", "br", "li", "tr", "h1", "h2", "h3", "h4", "h5", "h6", "section", "table"}
 _SKIP = {"script", "style", "noscript", "template"}
@@ -84,6 +90,12 @@ def html_to_text(html: str) -> str:
     return re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
 
 
+def redact_emails(text: str) -> str:
+    """Staff and student e-mail addresses are not needed for deadlines: they never reach the
+    LLM, the cache or the committed snapshots (the repository is public)."""
+    return EMAIL_RE.sub(EMAIL_PLACEHOLDER, text)
+
+
 @lru_cache(maxsize=1)
 def _profile() -> dict:
     """School profile (SCHOOL_PROFILE in app.core.config). {} when it is not available –
@@ -131,21 +143,73 @@ def load_snapshot(url: str) -> Page | None:
     return _load(url, CACHE_DIR) or _load(url, SNAPSHOT_DIR)
 
 
+class UnsafeUrl(ValueError):
+    """The URL may not be fetched (SSRF protection): wrong scheme/port/host or internal address."""
+
+
+def _allowed_hosts() -> set[str]:
+    """The school's course-site hosts (+ EXTRA_COURSE_HOSTS), same list the backend crawler uses."""
+    return get_settings().course_hosts
+
+
+def _resolve(host: str) -> list[str]:
+    return [info[4][0] for info in socket.getaddrinfo(host, None)]
+
+
+def check_url(url: str) -> None:
+    """Refuse anything but https on 443 to an allow-listed host name that resolves only to public
+    addresses – no file://, no IP literals, no localhost / 10.x / 192.168.x / 169.254.169.254
+    (cloud metadata) and no host that DNS points inside the network. Raises UnsafeUrl.
+    """
+    reason = allowed_start_url(url, _allowed_hosts())
+    if reason:
+        raise UnsafeUrl(f"refused {url!r}: {reason}")
+    host = urlsplit(url).hostname or ""
+    try:
+        addresses = _resolve(host)
+    except OSError:
+        return  # unknown host / offline: the request itself fails, the snapshot fallback applies
+    for address in addresses:
+        ip = ipaddress.ip_address(address.split("%", 1)[0])
+        if not ip.is_global:
+            raise UnsafeUrl(f"refused {url!r}: {host} resolves to non-public address {ip}")
+
+
+class _CheckedRedirects(HTTPRedirectHandler):
+    """Every redirect target passes check_url() too (no redirect to an internal address)."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        check_url(newurl)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+_OPENER = build_opener(_CheckedRedirects())
+
+
+def urlopen(request: Request, timeout: float):
+    return _OPENER.open(request, timeout=timeout)
+
+
 def fetch_page(url: str, timeout: float = 20, offline_fallback: bool = True) -> Page:
     """Fetch a public course page politely and return its text.
 
     Raises only when the page cannot be fetched AND no cached/snapshot copy exists.
+    The URL and every redirect pass check_url() (SSRF protection); a refused URL raises
+    UnsafeUrl without any request and without falling back to a snapshot.
     """
+    check_url(url)
     user_agent, delay = _policy()
     try:
         _wait_turn(urlsplit(url).netloc, delay)
         with urlopen(Request(url, headers={"User-Agent": user_agent}), timeout=timeout) as resp:
             charset = resp.headers.get_content_charset() or "utf-8"
             body = resp.read(MAX_BYTES).decode(charset, errors="replace")
-        text = html_to_text(body) if "<" in body[:2000] else body.strip()
+        text = redact_emails(html_to_text(body) if "<" in body[:2000] else body.strip())
         page = Page(url, text, datetime.now(TZ).isoformat(timespec="seconds"), "ok")
         _store(page, CACHE_DIR)
         return page
+    except UnsafeUrl:
+        raise  # a redirect pointed somewhere we must not go: no fallback, report it
     except Exception as exc:
         fallback = load_snapshot(url) if offline_fallback else None
         if fallback is None:
