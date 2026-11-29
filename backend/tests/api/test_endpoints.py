@@ -162,10 +162,14 @@ def test_calendar_contains_only_confirmed(client, db):
 
 def test_receipt_counts(client, db):
     insert_task(db)
+    insert_task(db, "tsk_2")
+    insert_task(db, "tsk_3")
     client.patch("/api/tasks/tsk_1", json={"status": "confirmed"})
+    client.patch("/api/tasks/tsk_3", json={"status": "dismissed"})
     client.post("/api/sync", json={})
     labels = {i["label"]: i for i in client.get("/api/receipt").json()["items"]}
-    assert labels["Re-typing into calendar avoided"]["value"] == 1
+    # same rule as the calendar export: open (proposed/confirmed) tasks with a deadline
+    assert labels["Calendar entries without retyping"]["value"] == 2
     assert labels["EasySchool sync"]["kind"] == "measured"
 
 

@@ -207,7 +207,18 @@ export function createDemoApi(
         data.settings = copy(settings)
         return data.settings
       }),
-    receipt: () => run(() => data.receipt!),
+    receipt: () =>
+      run(() => {
+        // Same rule as Export calendar: open tasks (proposed/confirmed) with a deadline.
+        const entries = data.tasks.filter(
+          (task) => ['proposed', 'confirmed'].includes(task.status) && task.deadline,
+        ).length
+        return {
+          items: data.receipt!.items.map((item) =>
+            item.label === 'Calendar entries without retyping' ? { ...item, value: entries } : item,
+          ),
+        }
+      }),
     notify: () => run(() => ({ sent: true })),
     calendar: async () =>
       new Blob([demoCalendar(data.tasks)], { type: 'text/calendar;charset=utf-8' }),
