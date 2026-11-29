@@ -22,6 +22,8 @@ def dirs(monkeypatch, tmp_path):
     monkeypatch.setattr(pages, "CACHE_DIR", tmp_path / "cache")
     monkeypatch.setattr(pages, "SNAPSHOT_DIR", tmp_path / "snapshots")
     monkeypatch.setattr(pages, "_policy", lambda: ("test-agent", 0.0))
+    monkeypatch.setattr(pages, "_allowed_hosts", lambda: {"kurzy.example"})
+    monkeypatch.setattr(pages, "_resolve", lambda host: ["147.232.1.1"])  # a public address
     return tmp_path
 
 
@@ -57,8 +59,8 @@ def test_fetch_page_ok_caches_text(dirs, monkeypatch):
 
 def test_fetch_page_redacts_emails(dirs, monkeypatch):
     html = (
-        "<p>Cvičiaci: Ing. Ján Novák, email: jan.novak@tuke.sk</p>"
-        "<p>Bc. J. K. j.k@student.tuke.sk</p>"
+        "<p>Cvičiaci: Ing. Ján Novák, email: jan.novak@example.com</p>"
+        "<p>Bc. J. K. j.k@student.example.com</p>"
     )
     monkeypatch.setattr(pages, "urlopen", lambda req, timeout: FakeResponse(html))
     page = pages.fetch_page("https://kurzy.example/dbs/index.html")
@@ -69,6 +71,62 @@ def test_fetch_page_redacts_emails(dirs, monkeypatch):
 def test_fetch_page_refuses_non_http_urls(dirs):
     with pytest.raises(ValueError):
         pages.fetch_page("file:///etc/passwd")
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "file:///etc/passwd",
+        "http://kurzy.example/ux/index.html",  # https only
+        "https://kurzy.example:8443/ux/",  # non-default port
+        "https://169.254.169.254/latest/meta-data/",  # IP literal (cloud metadata)
+        "https://127.0.0.1/admin",
+        "https://user@kurzy.example/x.html",  # credentials / host confusion
+        "https://evil.example/ux/index.html",  # host not on the allow-list
+    ],
+)
+def test_ssrf_refused_without_any_request(dirs, monkeypatch, url):
+    def no_request(*_a, **_k):
+        raise AssertionError("no request may be sent")
+
+    monkeypatch.setattr(pages, "urlopen", no_request)
+    with pytest.raises(pages.UnsafeUrl):
+        pages.fetch_page(url)
+
+
+@pytest.mark.parametrize("address", ["10.10.242.56", "127.0.0.1", "169.254.169.254", "::1"])
+def test_allowed_host_resolving_to_internal_address_is_refused(dirs, monkeypatch, address):
+    monkeypatch.setattr(pages, "_resolve", lambda host: [address])
+    with pytest.raises(pages.UnsafeUrl, match="non-public"):
+        pages.check_url("https://kurzy.example/ux/index.html")
+
+
+def test_redirect_to_internal_address_is_refused(dirs):
+    handler = pages._CheckedRedirects()
+    req = pages.Request("https://kurzy.example/ux/index.html")
+    with pytest.raises(pages.UnsafeUrl):
+        handler.redirect_request(req, None, 302, "Found", {}, "http://169.254.169.254/x")
+    ok = handler.redirect_request(req, None, 302, "Found", {}, "https://kurzy.example/ux/a.html")
+    assert ok.full_url == "https://kurzy.example/ux/a.html"
+
+
+def test_unsafe_url_never_falls_back_to_a_snapshot(dirs, monkeypatch):
+    url = "https://kurzy.example/ux/index.html"
+    snap = dirs / "snapshots"
+    snap.mkdir()
+    data = {"url": url, "fetched_at": "2026-11-28T16:30:00+01:00", "text": "UX snapshot"}
+    (snap / f"{pages.snapshot_name(url)}.json").write_text(json.dumps(data), encoding="utf-8")
+
+    def redirected(*_a, **_k):
+        raise pages.UnsafeUrl("redirect to an internal address")
+
+    monkeypatch.setattr(pages, "urlopen", redirected)
+    with pytest.raises(pages.UnsafeUrl):
+        pages.fetch_page(url)
+
+
+def test_real_school_host_is_allowed():
+    assert "kurzy.kpi.fei.tuke.sk" in pages._allowed_hosts()
 
 
 def test_committed_snapshots_have_no_emails():
