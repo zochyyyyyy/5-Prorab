@@ -108,7 +108,7 @@ export function WeekOverview({ tasks, week, currentWeek, clock, now, onOpen }: P
       </section>
       <Block
         title={isCurrent ? 'Due this week' : 'Due that week'}
-        hint="What to hand in, by when and where – with the sentence it comes from."
+        hint="What to hand in, by when and where."
         tasks={plan.due}
         empty="Nothing due this week. Enjoy it, or get ahead below."
         onOpen={onOpen}

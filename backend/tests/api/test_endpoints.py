@@ -152,7 +152,8 @@ def test_calendar_contains_only_confirmed(client, db):
     insert_task(db, "tsk_c")
     insert_task(db, "tsk_p", title="Proposed only")
     client.patch("/api/tasks/tsk_c", json={"status": "confirmed"})
-    r = client.get("/api/calendar.ics")
+    assert client.get("/api/calendar.ics").text.count("BEGIN:VEVENT") == 2, "open tasks"
+    r = client.get("/api/calendar.ics?status=confirmed")
     assert r.headers["content-type"].startswith("text/calendar")
     body = r.text
     assert body.count("BEGIN:VEVENT") == 1 and "tsk_c@prorab" in body

@@ -20,13 +20,16 @@ def build_courses(
     tasks: list[dict],
     now: datetime,
     records: dict[str, dict] | None = None,
+    page_rules: dict[str, dict] | None = None,
 ) -> list[dict]:
+    """records: points/rules/exam terms from the portals (connected users only); page_rules:
+    credit rules read from the public course page. Unknown numbers stay None."""
     """course_sources: course code -> URL of its course page source."""
     known = profile_courses(profile)
     codes = list(course_sources) + sorted(
         {t["course_code"] for t in tasks if t["course_code"]} - set(course_sources)
     )
-    records = records or {}
+    records, page_rules = records or {}, page_rules or {}
     out = []
     for code in codes:
         course = known.get(code, {})
@@ -40,20 +43,27 @@ def build_courses(
             {
                 "code": code,
                 "name": course.get("name") or code,
-                "credits": int(course.get("credits") or 0),
+                "credits": int(course["credits"]) if course.get("credits") else None,
                 "url": course_sources.get(code) or course.get("page") or "",
-                "points_current": 0,
-                "points_max_so_far": 0,
-                "points_needed": 0,
-                "points_max": 0,
+                "points_current": None,
+                "points_max_so_far": None,
+                "points_needed": None,
+                "points_max": None,
                 "pass_rules_text": "",
                 "pass_status": "unknown",
-                "points_still_needed": 0,
+                "points_still_needed": None,
                 "open_tasks": len(open_tasks),
                 "next_deadline": clock.iso(min(upcoming)) if upcoming else None,
                 "exam_terms": [],
             }
         )
+        if code in page_rules:
+            rule = page_rules[code]
+            out[-1].update(
+                points_needed=rule.get("points_needed"),
+                points_max=rule.get("points_max"),
+                pass_rules_text=rule.get("pass_rules_text") or "",
+            )
         if code in records:
             out[-1].update(_with_points(records[code]))
     return out

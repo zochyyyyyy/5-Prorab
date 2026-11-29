@@ -241,3 +241,18 @@ def test_time_machine_hides_labs_not_published_yet(env, client, monkeypatch):
     titles = set(tasks(client))
     assert "Domáca úloha " not in titles, "the week-9 lab is not out in week 5"
     assert {"1. odovzdávka", "2. odovzdávka", "3. odovzdávka"} <= titles, "assignments are"
+
+
+def test_credit_rules_come_from_the_course_page(env, client, monkeypatch):
+    from app.ai import extract as ai_extract
+
+    def no_perun(messages):
+        raise RuntimeError("PERUN is not called in tests")
+
+    monkeypatch.setattr(ai_extract, "complete_json", no_perun)  # regex fallback
+    _, _, _, sync = env
+    sync()
+    ux = client.get("/api/courses").json()["courses"][0]
+    assert (ux["points_needed"], ux["points_max"]) == (21, 40)
+    assert "21" in ux["pass_rules_text"] and ux["points_current"] is None
+    assert ux["pass_status"] == "unknown", "no points without the portals"

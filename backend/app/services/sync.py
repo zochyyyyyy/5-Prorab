@@ -41,6 +41,7 @@ from app.storage.repositories import tasks as tasks_repo
 
 log = logging.getLogger(__name__)
 PORTAL_COURSES_KEY = "portal_courses"
+RULES_KEY = "course_rules:{}"  # credit rules read from a public course page
 
 Extractor = Callable[[str, dict, date], list[dict]]
 
@@ -201,6 +202,38 @@ def _refresh_portal(
         except portals.PortalError as exc:
             log.warning("MAIS course records unavailable: %s", exc)
     return None
+
+
+def _course_rules(conn: sqlite3.Connection, source: sqlite3.Row, docs: list[sqlite3.Row]) -> None:
+    """Credit rules ("aspoň 21 zo 40") from the course page that states them; the AI reads them
+    again only when that page changed, the regex is the fallback."""
+    from app.ai.pass_rules import extract_pass_rules, regex_rules
+
+    code = source["course_code"]
+    page = next(
+        (d for d in sorted(docs, key=lambda d: (d["depth"], d["url"])) if regex_rules(d["text"])),
+        None,
+    )
+    if not code or page is None:
+        return
+    key = RULES_KEY.format(code)
+    stored = kv.get(conn, key)
+    if isinstance(stored, dict) and stored.get("hash") == page["content_hash"]:
+        return
+    rules = extract_pass_rules(page["text"], code)
+    if rules is None or rules.points_needed is None:
+        return
+    kv.put(
+        conn,
+        key,
+        {
+            "hash": page["content_hash"],
+            "url": page["url"],
+            "points_needed": rules.points_needed,
+            "points_max": rules.points_max,
+            "pass_rules_text": rules.pass_rules_text or "",
+        },
+    )
 
 
 def _labs(conn: sqlite3.Connection, settings: Settings) -> dict[str, LabSlot]:
@@ -366,6 +399,8 @@ def _run(
         docs = [d for d in documents_repo.relevant(conn, source["id"]) if _published(d, week)]
         errors = _extract_changed(conn, source, docs, extractor, names) if docs else []
         cands, fresh = _candidates(conn, source, docs, labs, semester)
+        if source["type"] == "course_page" and docs:
+            _course_rules(conn, source, docs)
         candidates += cands
         if portal_error:
             error = portal_error

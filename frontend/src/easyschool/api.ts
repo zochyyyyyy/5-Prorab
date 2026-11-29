@@ -187,7 +187,7 @@ export function createLiveApi(base = '/api', fetcher: typeof fetch = fetch): Eas
     calendar: async () => {
       let response: Response
       try {
-        response = await fetcher(base + '/calendar.ics?status=confirmed', {
+        response = await fetcher(base + '/calendar.ics?status=proposed,confirmed', {
           signal: AbortSignal.timeout(15000),
         })
       } catch {

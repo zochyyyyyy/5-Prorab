@@ -206,11 +206,6 @@ def timetable_docs(settings: Settings) -> list[PortalDoc]:
     return []  # the timetable adds no tasks, only lab times (timetable_labs)
 
 
-def enrolled_courses(settings: Settings) -> list[str]:
-    enrollments = _get(settings, "/mais/api/enrollments")
-    return [e["course_code"] for e in enrollments if isinstance(enrollments, list)]
-
-
 def course_records(settings: Settings) -> dict[str, dict]:
     """Per course: pass rules from MAIS, points from the Moodle gradebook, open exam terms."""
     enrollments = _get(settings, "/mais/api/enrollments")

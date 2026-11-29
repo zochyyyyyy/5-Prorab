@@ -266,11 +266,8 @@ export default function EasySchoolApp({
   }
   const weekTasks = workspace.tasks.filter((task) => inWeek(task, week))
   const weekActive = weekTasks.filter((task) => !['done', 'dismissed'].includes(task.status))
-  const confirmed = workspace.tasks.filter((task) => task.status === 'confirmed' && task.deadline)
-  const calendarUnsafe = workspace.tasks.some(
-    (task) =>
-      task.status === 'confirmed' &&
-      (!task.deadline || Boolean(task.conflict) || task.flags.includes('conflict')),
+  const exportable = workspace.tasks.filter(
+    (task) => ['proposed', 'confirmed'].includes(task.status) && task.deadline,
   )
   const unseen = workspace.changes.filter((change) => !change.seen)
   const selected = workspace.tasks.find((task) => task.id === selectedTask)
@@ -382,7 +379,7 @@ export default function EasySchoolApp({
     }
   }
   const exportCalendar = async () => {
-    if (!api || calendarUnsafe) return
+    if (!api) return
     setPending(true)
     try {
       download(
@@ -390,9 +387,7 @@ export default function EasySchoolApp({
         demo ? 'easyschool-demo-calendar.ics' : 'easyschool-calendar.ics',
       )
       setToast(
-        demo
-          ? 'Demo calendar downloaded. Only confirmed sample tasks are included.'
-          : 'Calendar downloaded. Only confirmed tasks are included.',
+        `Calendar downloaded: ${exportable.length} open ${exportable.length === 1 ? 'task' : 'tasks'} with a deadline (done and dismissed are left out).`,
       )
     } catch (err) {
       setAlert(messageOf(err))
@@ -454,7 +449,6 @@ export default function EasySchoolApp({
           </div>
           <Icon name="chevron" size={14} />
         </div>
-        <div className="r-nav-label">YOUR LITTLE OVERVIEW</div>
         <nav aria-label="Main navigation">
           {navigation.map((item) => (
             <button
@@ -578,21 +572,16 @@ export default function EasySchoolApp({
         )}
         <main className="r-main">
           <div className="r-page-actions">
-            <span>
-              <Icon name="shield" size={14} />
-              Sources first. Your decision, always.
-            </span>
+            <span />
             <div>
               <button
                 className="r-button r-export"
                 onClick={exportCalendar}
-                disabled={busy || !confirmed.length || calendarUnsafe}
+                disabled={busy || !exportable.length}
                 title={
-                  calendarUnsafe
-                    ? 'Resolve conflicts and missing deadlines on confirmed tasks before exporting.'
-                    : confirmed.length
-                      ? 'Export confirmed tasks to an .ics calendar'
-                      : 'Confirm a task to include it in your calendar'
+                  exportable.length
+                    ? 'Download your open tasks with a deadline as an .ics calendar'
+                    : 'No open task has a deadline yet'
                 }
               >
                 <Icon name="calendar" size={16} />
@@ -653,7 +642,7 @@ export default function EasySchoolApp({
                 <>
                   <WeekOverview
                     tasks={workspace.tasks}
-                    week={week}
+                    week={weekStart()}
                     currentWeek={weekStart()}
                     clock={clockStatus}
                     now={calendarNow}
@@ -955,43 +944,6 @@ export default function EasySchoolApp({
                           Manage sources <Icon name="arrow" size={14} />
                         </button>
                       </section>
-                      <section className="r-aside-panel r-changes-preview">
-                        <div className="r-section-heading">
-                          <h3>A quick heads-up</h3>
-                          <Icon name="changes" size={17} />
-                        </div>
-                        {unseen.length ? (
-                          <>
-                            <strong>
-                              {unseen.length} {unseen.length === 1 ? 'change' : 'changes'} since
-                              your last look
-                            </strong>
-                            <p>Small updates can make a big difference to your week.</p>
-                            <button className="r-text-button" onClick={() => navigate('changes')}>
-                              See what changed <Icon name="arrow" size={14} />
-                            </button>
-                          </>
-                        ) : (
-                          <p>You’re caught up. New changes will appear after your next sync.</p>
-                        )}
-                      </section>
-                      <section className="r-calendar-note">
-                        <span>
-                          <Icon name="calendar" size={19} />
-                        </span>
-                        <h3>One plan. Your calendar.</h3>
-                        <p>
-                          Confirmed tasks are ready to export. Uncertain ones stay here until you’ve
-                          checked them.
-                        </p>
-                        <button
-                          className="r-text-button"
-                          disabled={busy || !confirmed.length}
-                          onClick={exportCalendar}
-                        >
-                          {confirmed.length} ready to export <Icon name="arrow" size={13} />
-                        </button>
-                      </section>
                     </aside>
                   </div>
                   {syncResult && (
@@ -1030,9 +982,6 @@ export default function EasySchoolApp({
                 />
               )}
               {view === 'sources' && me && <PortalsPanel onChanged={reloadWorkspace} />}
-              {view === 'sources' && me && (
-                <SubscriptionsPanel key={loadKey} onSaved={reloadWorkspace} />
-              )}
               {view === 'sources' && (
                 <SourcesView
                   sources={workspace.sources}
@@ -1044,6 +993,9 @@ export default function EasySchoolApp({
                   onDelete={(id) => sourceAction(() => api!.deleteSource(id))}
                   onSync={(ids) => sync(ids)}
                 />
+              )}
+              {view === 'courses' && me && (
+                <SubscriptionsPanel key={loadKey} onSaved={reloadWorkspace} />
               )}
               {view === 'courses' && (
                 <CoursesView

@@ -72,7 +72,11 @@ export function ChangesView({
   onSeen(ids: string[]): Promise<void>
 }) {
   const [unseenOnly, setUnseenOnly] = useState(false)
-  const visible = unseenOnly ? changes.filter((change) => !change.seen) : changes
+  const [course, setCourse] = useState('')
+  const courses = [...new Set(changes.map((change) => change.course_code).filter(Boolean))].sort()
+  const visible = changes.filter(
+    (change) => (!unseenOnly || !change.seen) && (!course || change.course_code === course),
+  )
   const unseen = changes.filter((change) => !change.seen)
   const [error, setError] = useState('')
   return (
@@ -89,6 +93,19 @@ export function ChangesView({
             Unread <span>{unseen.length}</span>
           </button>
         </div>
+        <select
+          className="r-change-course"
+          aria-label="Filter changes by course"
+          value={course}
+          onChange={(event) => setCourse(event.target.value)}
+        >
+          <option value="">All courses</option>
+          {courses.map((code) => (
+            <option key={code} value={code}>
+              {code}
+            </option>
+          ))}
+        </select>
         <button
           className="r-button r-small"
           disabled={busy || !unseen.length}

@@ -22,7 +22,7 @@ STATUSES = {"proposed", "confirmed", "dismissed", "done"}
 
 @router.get("/calendar.ics", response_class=Response)
 def calendar(
-    status: str = "confirmed",
+    status: str = "proposed,confirmed",
     user: User = Depends(calendar_user),
     conn: sqlite3.Connection = Depends(get_db),
     settings: Settings = Depends(get_settings),
