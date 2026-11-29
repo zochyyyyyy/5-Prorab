@@ -143,12 +143,6 @@ mock data until the backend is ready; the backend must return exactly these shap
 | Method | Path | Request | Response |
 |---|---|---|---|
 | GET | `/api/health` | – | `{ "status": "ok", "version": "0.2.0", "model": "deepseek-v4.1-flash", "simulator": "ok", "now": "2026-11-29T18:00:00+01:00" }` – `now` is the app's clock; the UI uses it as "today" |
-| POST | `/api/auth/register` | `{ "email", "password" }` | `201` `Me` + session cookie; subscribed to every course with a source. `409 email_taken`, `403 signup_closed` |
-| POST | `/api/auth/login` | `{ "email", "password" }` | `Me` + session cookie; `401 invalid_credentials` |
-| POST | `/api/auth/logout` | – | `204` |
-| GET | `/api/auth/me` | – | `Me` = `{ "id": 1, "email": "eva@tuke.sk", "is_admin": false, "courses": ["UX"] }` |
-| GET | `/api/subscriptions` | – | `{ "courses": [{ "code": "UX", "name": "...", "has_source": true, "subscribed": true }] }` |
-| PUT | `/api/subscriptions` | `{ "courses": ["UX", "KP"] }` | same as GET; `422 unknown_course` |
 | GET | `/api/clock` | – | `{ "now", "real_now", "offset_seconds", "frozen", "current_week", "weeks" }` – `current_week` = calendar week of the semester, Mon–Sun |
 | PUT | `/api/clock` | `{ "week": 6 }` or `{ "now": "2026-10-26T08:00:00+01:00" }` | clock status + `"simulator"` + `"sync"` (SyncResult) – demo time machine (`DEMO_MODE`), moves the backend and the simulator; time keeps running from there |
 | DELETE | `/api/clock` | – | same as PUT – back to real time |
