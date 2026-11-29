@@ -164,6 +164,23 @@ def test_submission_status_follows_moodle(sim, settings):
     assert (ux["submission_status"], ux["status"]) == ("submitted", "done")
 
 
+def test_syncing_one_source_keeps_what_the_others_said(sim, settings):
+    def change_count():
+        with closing(connect(settings.database_path)) as conn:
+            return conn.execute("SELECT COUNT(*) FROM changes").fetchone()[0]
+
+    run_sync(settings, extractor=mail_extractor)
+    before, changes = by_kind(settings)["assignment"], change_count()
+
+    run_sync(settings, ["src_mail"], extractor=mail_extractor)
+    ux = by_kind(settings)["assignment"]
+    assert "conflict" in ux["flags"], "Moodle still disagrees with the mail"
+    assert {v["source_id"] for v in ux["conflict"]["values"]} == {"src_moodle", "src_mail"}
+    assert ux["deadline"] == before["deadline"]
+    assert ux["submission_status"] == before["submission_status"]
+    assert change_count() == changes, "nothing changed, so nothing is reported"
+
+
 def test_simulator_down_keeps_previous_tasks(sim, settings):
     run_sync(settings, extractor=mail_extractor)
     sim.down = True
