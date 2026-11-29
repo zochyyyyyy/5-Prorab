@@ -129,6 +129,8 @@ def test_portals_become_tasks(sim, settings):
     result = run_sync(settings, extractor=mail_extractor)
     statuses = {s["source_id"]: s["status"] for s in result["sources"]}
     assert all(statuses[s] == "ok" for s in ("src_moodle", "src_mail", "src_mais", "src_timetable"))
+    with closing(connect(settings.database_path)) as conn:
+        assert sources_repo.get(conn, "src_timetable")["last_synced_at"], "timetable was checked"
 
     tasks = by_kind(settings)
     ux = tasks["assignment"]

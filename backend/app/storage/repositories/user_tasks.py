@@ -3,7 +3,7 @@
 import sqlite3
 
 from app.core import clock
-from app.storage.db import dumps
+from app.storage.db import dumps, loads
 
 
 def all_for(conn: sqlite3.Connection, user_id: int) -> dict[str, sqlite3.Row]:
@@ -45,3 +45,21 @@ def update(
         f"UPDATE user_tasks SET {', '.join(sets)} WHERE user_id = ? AND task_id = ?",
         [*args, user_id, task_id],
     )
+
+
+def reopen_confirmed(conn: sqlite3.Connection, changed: dict[str, set[str]], now: str) -> None:
+    """A sync changed facts of a task (task_id -> fields): whoever confirmed it reviews it again,
+    unless their own value for every changed field still stands."""
+    for task_id, fields in changed.items():
+        rows = conn.execute(
+            "SELECT user_id, overrides FROM user_tasks WHERE task_id = ? AND status = 'confirmed'",
+            (task_id,),
+        ).fetchall()
+        for r in rows:
+            if fields <= set(loads(r["overrides"], {})):
+                continue
+            conn.execute(
+                "UPDATE user_tasks SET status = 'proposed', updated_at = ?"
+                " WHERE user_id = ? AND task_id = ?",
+                (now, r["user_id"], task_id),
+            )

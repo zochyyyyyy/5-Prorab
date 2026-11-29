@@ -132,6 +132,9 @@ export function createDemoApi(
             `${addDays(localDate(reflection.deadline!), -1)}T18:00`,
           )
           reflection.flags = [...new Set([...reflection.flags, 'changed' as const])]
+          // Only the student confirms what goes on their plan: a moved deadline goes back to review.
+          if (reflection.status === 'confirmed') reflection.status = 'proposed'
+          reflection.updated_at = started
           reflection.evidence.push({
             source_id: 'src_mail',
             source_type: 'mail',

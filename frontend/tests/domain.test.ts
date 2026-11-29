@@ -155,6 +155,15 @@ test('demo sync preserves tasks after a source failure and records a real sample
   )
 })
 
+test('demo sync sends a confirmed task with a moved deadline back to review', async () => {
+  const api = createDemoApi({ now, storage: null, delay: 0 })
+  await api.patchTask('demo_ui', { status: 'confirmed' })
+  await api.sync()
+  const task = await api.task('demo_ui')
+  assert.equal(task.status, 'proposed')
+  assert.ok(task.flags.includes('changed'))
+})
+
 test('demo state persists locally and does not modify exported objects by reference', async () => {
   const saved = new Map<string, string>()
   const storage = {
