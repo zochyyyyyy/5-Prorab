@@ -1,5 +1,5 @@
 import { appNow } from './clock.ts'
-import type { Course, Task } from './types.ts'
+import type { Course, Task } from '../api/types.ts'
 
 export const ZONE = 'Europe/Bratislava'
 export const kindNames = {
@@ -209,9 +209,7 @@ const utcIcs = (value: string) =>
     .replace(/\.\d{3}Z$/, 'Z')
 export function demoCalendar(tasks: Task[], now = appNow()) {
   const events = tasks
-    .filter(
-      (task) => task.status === 'confirmed' && task.deadline && !task.flags.includes('conflict'),
-    )
+    .filter((task) => ['proposed', 'confirmed'].includes(task.status) && task.deadline)
     .map((task) =>
       [
         'BEGIN:VEVENT',

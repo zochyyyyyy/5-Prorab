@@ -13,9 +13,9 @@ import {
   weekLabel,
   weekPlan,
   weekStart,
-} from '../src/easyschool/domain.ts'
-import { createFixtures } from '../src/easyschool/fixtures.ts'
-import { createDemoApi } from '../src/easyschool/demo.ts'
+} from '../src/easyschool/lib/domain.ts'
+import { createFixtures } from '../src/easyschool/api/fixtures.ts'
+import { createDemoApi } from '../src/easyschool/api/demo.ts'
 
 const now = new Date('2026-11-28T14:00:00Z')
 
@@ -102,7 +102,7 @@ test('source links reject scripts and embedded credentials; public inputs reject
   assert.ok(safeUrl('http://localhost:8100/mail/#msg-12'))
 })
 
-test('conflicted tasks require a source choice before confirmation; calendar excludes unreviewed work', async () => {
+test('conflicted tasks require a source choice before confirmation; calendar has every open task', async () => {
   const api = createDemoApi({ now, storage: null, delay: 0 })
   await assert.rejects(api.patchTask('demo_rest', { status: 'confirmed' }), /Resolve/)
   await assert.rejects(api.resolveConflict('demo_rest', 'wrong-source'), /Choose/)
@@ -111,10 +111,11 @@ test('conflicted tasks require a source choice before confirmation; calendar exc
   assert.equal(resolved.status, 'proposed')
   assert.ok(!resolved.flags.includes('conflict'))
   await api.patchTask('demo_rest', { status: 'confirmed' })
+  await api.patchTask('demo_lab', { status: 'dismissed' })
   const ics = await (await api.calendar()).text()
   assert.match(ics, /demo_rest@easyschool-demo/)
-  assert.doesNotMatch(ics, /demo_ui@easyschool-demo/)
-  assert.doesNotMatch(ics, /demo_lab@easyschool-demo/)
+  assert.match(ics, /demo_ui@easyschool-demo/, 'proposed tasks with a deadline are in')
+  assert.doesNotMatch(ics, /demo_lab@easyschool-demo/, 'dismissed tasks are out')
 })
 
 test('calendar escapes injected fields instead of creating new calendar properties', () => {
@@ -123,7 +124,7 @@ test('calendar escapes injected fields instead of creating new calendar properti
   const calendar = demoCalendar([task], now)
   assert.ok(calendar.includes('A\\nATTENDEE:someone@example.com\\;extra\\,part'))
   assert.ok(!calendar.includes('\r\nATTENDEE:'))
-  task.flags.push('conflict')
+  task.status = 'done'
   assert.ok(!demoCalendar([task], now).includes('BEGIN:VEVENT'))
 })
 

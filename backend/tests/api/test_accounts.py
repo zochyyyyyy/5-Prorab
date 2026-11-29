@@ -135,11 +135,8 @@ def test_admin_only(make_student, method, path, body):
     assert (r.status_code, r.json()["code"]) == (403, "forbidden")
 
 
-def test_portals_are_personal(client, make_student, db, monkeypatch):
-    from app.scrapers.portals import simulator as portals
+def test_portals_are_personal(client, make_student, db):
     from app.storage.repositories import sources as sources_repo
-
-    monkeypatch.setattr(portals, "enrolled_courses", lambda settings: ["UX", "ISI"])
 
     sources_repo.ensure_portals(db, "http://localhost:8100")
     insert_task(db, "tsk_page")
@@ -150,6 +147,6 @@ def test_portals_are_personal(client, make_student, db, monkeypatch):
     assert [t["id"] for t in eva.get("/api/tasks").json()["tasks"]] == ["tsk_page"]
 
     me = eva.put("/api/portals").json()
-    assert me["portals_connected"] is True and me["courses"] == ["ISI", "UX"], "MAIS enrollments"
+    assert me["portals_connected"] is True and me["courses"] == ["UX"], "chosen courses stay"
     assert len(eva.get("/api/tasks").json()["tasks"]) == 2
     assert eva.delete("/api/portals").json()["portals_connected"] is False

@@ -7,7 +7,6 @@ from app.api.deps import SESSION_COOKIE, current_user, get_db, get_settings, ses
 from app.api.schemas.auth import Credentials, Me, SubscriptionList, SubscriptionUpdate
 from app.core.config import Settings
 from app.core.errors import ApiError
-from app.scrapers.portals import simulator as portals
 from app.services import accounts
 from app.services.accounts import User
 from app.storage.db import transaction
@@ -70,19 +69,11 @@ def me(user: User = Depends(current_user)) -> dict:
 
 @router.put("/portals", response_model=Me)
 def connect_portals(
-    user: User = Depends(current_user),
-    conn: sqlite3.Connection = Depends(get_db),
-    settings: Settings = Depends(get_settings),
+    user: User = Depends(current_user), conn: sqlite3.Connection = Depends(get_db)
 ) -> dict:
-    """Connect Moodle, MAIS and school mail (simulated: the demo student's accounts); the
-    courses the student is enrolled in (MAIS) are added to their subscriptions."""
-    try:
-        enrolled = portals.enrolled_courses(settings)
-    except portals.PortalError as exc:
-        raise ApiError(502, "portal_unreachable", str(exc)) from exc
-    with transaction(conn):
-        accounts.set_portals(conn, user.id, True)
-        subscriptions_repo.replace(conn, user.id, [*user.courses, *enrolled])
+    """Connect Moodle, MAIS and school mail (simulated: the demo student's accounts). The
+    chosen courses stay as they are."""
+    accounts.set_portals(conn, user.id, True)
     return asdict(accounts.load(conn, user.id))
 
 

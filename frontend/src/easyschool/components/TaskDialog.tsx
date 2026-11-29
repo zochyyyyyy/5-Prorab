@@ -6,9 +6,9 @@ import {
   safeUrl,
   sourceNames,
   toLocalInput,
-} from './domain'
+} from '../lib/domain'
 import { Icon } from './Icon'
-import type { Source, Task, TaskPatch } from './types'
+import type { Source, Task, TaskPatch } from '../api/types'
 
 export function TaskDialog({
   task,

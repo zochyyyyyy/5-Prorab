@@ -3604,3 +3604,13 @@ body:has(.r-task-dialog[open]) {
   border-radius: 8px;
   font: inherit;
 }
+.r-change-course {
+  min-height: 38px;
+  margin-left: auto;
+  margin-right: 8px;
+  padding: 0 34px 0 12px;
+  border: 1px solid var(--r-border);
+  border-radius: 9px;
+  background-color: var(--r-paper);
+  color: var(--r-ink);
+}

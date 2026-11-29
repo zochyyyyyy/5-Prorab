@@ -17,15 +17,15 @@ class ExamTerm(BaseModel):
 class Course(BaseModel):
     code: str
     name: str
-    credits: int
+    credits: int | None
     url: str
-    points_current: float
-    points_max_so_far: float
-    points_needed: float
-    points_max: float
+    points_current: float | None
+    points_max_so_far: float | None
+    points_needed: float | None
+    points_max: float | None
     pass_rules_text: str
     pass_status: Literal["on_track", "at_risk", "failed", "passed", "unknown"]
-    points_still_needed: float
+    points_still_needed: float | None
     open_tasks: int
     next_deadline: str | None
     exam_terms: list[ExamTerm]

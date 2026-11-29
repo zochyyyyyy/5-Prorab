@@ -1,4 +1,4 @@
-import { addDays, fromLocalInput, weekStart } from './domain.ts'
+import { addDays, fromLocalInput, weekStart } from '../lib/domain.ts'
 import type { Course, Evidence, Source, Task, Workspace } from './types.ts'
 
 export function createFixtures(now = new Date()): Workspace {
