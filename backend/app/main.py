@@ -10,6 +10,7 @@ from app.api import router
 from app.core.config import Settings
 from app.core.constants import API_VERSION, CORS_ORIGINS
 from app.core.errors import register_error_handlers
+from app.services import accounts
 from app.services import clock as time_machine
 from app.services.scheduler import CrawlScheduler
 from app.services.sync import SyncInProgress, run_sync
@@ -40,6 +41,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         conn = connect(settings.database_path)
         try:
             sources_repo.ensure_course_pages(conn, settings.profile, settings.courses)
+            accounts.ensure_admin(conn, settings)
         finally:
             conn.close()
         time_machine.load(settings)

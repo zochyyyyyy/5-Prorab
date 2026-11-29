@@ -3512,3 +3512,77 @@ body:has(.r-task-dialog[open]) {
 .r-wk-columns .r-wk-title {
   white-space: normal;
 }
+
+.r-auth {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 16px;
+}
+.r-auth-card {
+  display: grid;
+  gap: 14px;
+  width: min(380px, 100%);
+  padding: 28px;
+  border: 1px solid var(--r-border);
+  border-radius: 14px;
+  background: var(--r-paper);
+}
+.r-auth-card h1 {
+  margin: 0;
+  color: var(--r-green);
+}
+.r-auth-card p {
+  margin: 0;
+  color: var(--r-muted);
+}
+.r-auth-card label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+.r-auth-card input {
+  padding: 10px 12px;
+  border: 1px solid var(--r-border);
+  border-radius: 8px;
+  font: inherit;
+}
+.r-auth-switch {
+  border: 0;
+  background: none;
+  color: var(--r-green);
+  cursor: pointer;
+  font: inherit;
+}
+.r-auth-error {
+  color: #b42318 !important;
+}
+.r-subscriptions {
+  margin-bottom: 24px;
+  padding: 20px;
+  border: 1px solid var(--r-border);
+  border-radius: 14px;
+  background: var(--r-paper);
+}
+.r-subscriptions h2 {
+  margin: 0 0 4px;
+}
+.r-subscriptions p {
+  margin: 0 0 12px;
+  color: var(--r-muted);
+}
+.r-subscriptions ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.r-subscriptions label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.r-subscriptions em {
+  color: var(--r-muted);
+}

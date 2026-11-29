@@ -10,7 +10,7 @@ from app.core import clock
 OPEN_STATUSES = {"proposed", "confirmed"}
 
 
-def _profile_courses(profile: dict) -> dict[str, dict]:
+def profile_courses(profile: dict) -> dict[str, dict]:
     courses = (profile.get("courses") or []) + (profile.get("extra_real_course_pages") or [])
     return {c["code"]: c for c in courses if c.get("code")}
 
@@ -19,7 +19,7 @@ def build_courses(
     profile: dict, course_sources: dict[str, str], tasks: list[dict], now: datetime
 ) -> list[dict]:
     """course_sources: course code -> URL of its course page source."""
-    known = _profile_courses(profile)
+    known = profile_courses(profile)
     codes = list(course_sources) + sorted(
         {t["course_code"] for t in tasks if t["course_code"]} - set(course_sources)
     )

@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, Request
 
-from app.api.deps import get_settings
+from app.api.deps import current_user, get_settings
 from app.api.schemas.sync import SyncRequest, SyncResult
 from app.core.config import Settings
 from app.core.errors import ApiError
@@ -9,7 +9,7 @@ from app.services.sync import SyncInProgress, UnknownSource, run_sync
 router = APIRouter(tags=["sync"])
 
 
-@router.post("/sync", response_model=SyncResult)
+@router.post("/sync", response_model=SyncResult, dependencies=[Depends(current_user)])
 def sync(
     request: Request, body: SyncRequest | None = None, settings: Settings = Depends(get_settings)
 ) -> dict:
