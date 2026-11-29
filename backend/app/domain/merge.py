@@ -47,6 +47,14 @@ def actionable(cand: Candidate) -> bool:
     )
 
 
+def _authority(source_id: str) -> int:
+    """Who a date is credited to when several sources state it: the portal that holds the
+    assignment, then the course page, then mail (which often only repeats a date)."""
+    if source_id in ("src_moodle", "src_mais"):
+        return 0
+    return 2 if source_id == "src_mail" else 1
+
+
 def _verified(c: Candidate) -> bool:
     return any(e.get("quote_verified") for e in c.item.get("evidence") or [])
 
@@ -99,7 +107,8 @@ def merge_group(cands: list[Candidate], course_name: str) -> dict:
     dated = [c for c in cands if c.resolution.deadline is not None]
     top = max((c.resolution.specificity for c in dated), default=0)
     at_top = sorted(
-        (c for c in dated if c.resolution.specificity == top), key=lambda c: c.resolution.deadline
+        (c for c in dated if c.resolution.specificity == top),
+        key=lambda c: (c.resolution.deadline, _authority(c.source_id)),
     )
     values: list[dict] = []
     for c in at_top:

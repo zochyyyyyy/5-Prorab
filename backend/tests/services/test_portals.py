@@ -89,6 +89,18 @@ class FakeSimulator:
         raise AssertionError(path)
 
 
+def test_a_repeated_date_is_credited_to_moodle(monkeypatch, sim, settings):
+    def two_mails(text, source, reference):
+        moved = mail_extractor(text, source, reference)[0]
+        repeat = {**moved, "deadline": "2026-12-02T23:59:00+01:00", "title": "Zadanie časť 2"}
+        repeat["evidence"] = [{**moved["evidence"][0], "quote": "do piatku 4.12. 23:59"}]
+        return [repeat, moved]
+
+    run_sync(settings, extractor=two_mails)
+    values = by_kind(settings)["assignment"]["conflict"]["values"]
+    assert [v["source_id"] for v in values] == ["src_moodle", "src_mail"]
+
+
 def mail_extractor(text, source, reference):
     assert source["type"] == "mail" and source["published_at"] == MAIL["date"]
     assert reference.isoformat() == "2026-11-27", "relative dates count from the mail's date"
