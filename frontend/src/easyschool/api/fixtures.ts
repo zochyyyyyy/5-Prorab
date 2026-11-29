@@ -1,8 +1,8 @@
-import { addDays, fromLocalInput, weekStart } from '../lib/domain.ts'
+import { addDays, focusWeek, fromLocalInput } from '../lib/domain.ts'
 import type { Course, Evidence, Source, Task, Workspace } from './types.ts'
 
 export function createFixtures(now = new Date()): Workspace {
-  const monday = weekStart(now)
+  const monday = focusWeek(now)
   const at = (day: number, time = '23:59') => fromLocalInput(`${addDays(monday, day)}T${time}`)!
   const updated = now.toISOString()
   const sources: Source[] = [

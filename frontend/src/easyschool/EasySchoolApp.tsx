@@ -7,7 +7,7 @@ import { SubscriptionsPanel } from './account/SubscriptionsPanel'
 import type { Me } from './api/account'
 import { appNow } from './lib/clock'
 import { createDemoApi, resetDemoStorage } from './api/demo'
-import { download, inWeek, localDate, needsReview, sortTasks, weekStart } from './lib/domain'
+import { download, inWeek, localDate, needsReview, sortTasks, focusWeek } from './lib/domain'
 import { Icon } from './components/Icon'
 import { TaskDialog } from './components/TaskDialog'
 import { Empty } from './components/common'
@@ -67,7 +67,7 @@ export default function EasySchoolApp({
   const [toast, setToast] = useState('')
   const [alert, setAlert] = useState('')
   const [selectedTask, setSelectedTask] = useState<string | null>(null)
-  const [week, setWeek] = useState(() => weekStart())
+  const [week, setWeek] = useState(() => focusWeek())
   const [filter, setFilter] = useState<Filter>('todo')
   const [course, setCourse] = useState('')
   const [query, setQuery] = useState('')
@@ -100,11 +100,11 @@ export default function EasySchoolApp({
           .then((status) => {
             if (!active) return
             setClockStatus(status)
-            setWeek(weekStart())
+            setWeek(focusWeek())
             setCalendarNow(appNow())
           })
           .catch(() => setClockStatus(null))
-        setWeek(weekStart())
+        setWeek(focusWeek())
         setCalendarNow(appNow())
         setConnecting(false)
         if (connection > 0)

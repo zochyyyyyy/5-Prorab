@@ -1,7 +1,15 @@
 import { WeekOverview } from './WeekOverview'
 import type { ClockStatus, SyncResult, Task, Workspace } from '../api/types'
 import type { Filter, View } from '../layout/navigation'
-import { addDays, dateLabel, deadlineLabel, kindNames, localDate, weekStart } from '../lib/domain'
+import {
+  addDays,
+  dateLabel,
+  deadlineLabel,
+  kindNames,
+  focusWeek,
+  localDate,
+  weekStart,
+} from '../lib/domain'
 import { Icon } from '../components/Icon'
 import { Empty } from '../components/common'
 
@@ -56,7 +64,7 @@ export function WeekPage({
     <>
       <WeekOverview
         tasks={workspace.tasks}
-        week={weekStart()}
+        week={focusWeek()}
         currentWeek={weekStart()}
         clock={clockStatus}
         now={calendarNow}
@@ -87,7 +95,7 @@ export function WeekPage({
                 className="r-text-button"
                 onClick={() => {
                   setAllDates(false)
-                  setWeek(weekStart())
+                  setWeek(focusWeek())
                   setDay(null)
                 }}
               >
