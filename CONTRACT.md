@@ -9,6 +9,11 @@ mock data until the backend is ready; the backend must return exactly these shap
 - Datetimes: ISO 8601 **with offset**, Europe/Bratislava, e.g. `"2026-12-02T09:00:00+01:00"`. Dates: `"2026-12-02"`.
 - IDs are strings. Lists are returned sorted as stated per endpoint.
 - Errors: HTTP 4xx/5xx with `{ "error": "human readable message", "code": "machine_code" }`.
+- **Accounts.** Every endpoint except `/api/health`, `GET /api/clock` and `/api/auth/*` needs a session:
+  the HttpOnly cookie `easyschool_session` set by login/register (or `Authorization: Bearer <token>`).
+  Without it: `401 unauthorized`. Admin-only (`403 forbidden` otherwise): `PUT/DELETE /api/clock`,
+  `POST/DELETE /api/sources`. Tasks and changes are shared; each user sees only subscribed courses and
+  has their own task status/edits, seen changes and reminder settings.
 - The backend talks to the simulator (`simulator/README.md`) and to real course pages; the frontend never does.
 
 ## Shared objects
@@ -155,7 +160,7 @@ mock data until the backend is ready; the backend must return exactly these shap
 | GET | `/api/settings/reminders` | – | `ReminderSettings` |
 | PUT | `/api/settings/reminders` | `ReminderSettings` | `ReminderSettings` |
 | POST | `/api/notify/test` | `{ "channel": "discord" }` | `{ "sent": true }` |
-| GET | `/api/calendar.ics` | query: `status=confirmed` (default) | `text/calendar` (webcal subscribable) |
+| GET | `/api/calendar.ics` | query: `status=confirmed` (default), `token` (session token, for calendar apps) | `text/calendar` (webcal subscribable) |
 | GET | `/api/receipt` | – | `Receipt` (below) |
 
 ### SyncResult

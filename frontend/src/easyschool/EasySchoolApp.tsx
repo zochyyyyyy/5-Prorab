@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { connectApi } from './api'
+import { SubscriptionsPanel, type Me } from './Auth'
 import { appNow } from './clock'
 import { createDemoApi, resetDemoStorage } from './demo'
 import {
@@ -46,7 +47,13 @@ const navigation: { id: View; name: string; icon: IconName }[] = [
 const messageOf = (err: unknown) =>
   err instanceof Error ? err.message : 'Something went wrong. Please try again.'
 
-export default function EasySchoolApp() {
+export default function EasySchoolApp({
+  me = null,
+  onLogout,
+}: {
+  me?: Me | null
+  onLogout?: () => void
+}) {
   const [view, setView] = useState<View>('week')
   const [menu, setMenu] = useState(false)
   const [api, setApi] = useState<EasySchoolApi | null>(null)
@@ -517,9 +524,20 @@ export default function EasySchoolApp() {
               <i />
               {connecting ? 'Connecting' : demo ? 'Demo workspace' : 'Live workspace'}
             </span>
-            <span className="r-header-avatar" title="Jana · synthetic student persona">
-              JK
-            </span>
+            {me ? (
+              <>
+                <span className="r-header-avatar" title={me.email}>
+                  {me.email.slice(0, 2).toUpperCase()}
+                </span>
+                <button className="r-button r-small" onClick={onLogout}>
+                  Log out
+                </button>
+              </>
+            ) : (
+              <span className="r-header-avatar" title="Jana · synthetic student persona">
+                JK
+              </span>
+            )}
           </div>
         </header>
         {demo && (
@@ -1007,6 +1025,7 @@ export default function EasySchoolApp() {
                   }
                 />
               )}
+              {view === 'sources' && me && <SubscriptionsPanel onSaved={reloadWorkspace} />}
               {view === 'sources' && (
                 <SourcesView
                   sources={workspace.sources}

@@ -1,15 +1,17 @@
 """Tasks as the API returns them: what the sources say + the student's own decisions +
-flags from unseen changes + reminder times."""
+flags from unseen changes + reminder times. Without a user: the shared view nobody decided on."""
 
 import sqlite3
 from datetime import datetime
 
 from app.core import clock
 from app.domain.reminders import reminder_times
+from app.services.accounts import User
 from app.storage.db import loads
 from app.storage.repositories import changes as changes_repo
 from app.storage.repositories import reminder_settings
 from app.storage.repositories import tasks as tasks_repo
+from app.storage.repositories import user_tasks as user_tasks_repo
 
 TASK_DEFAULTS: dict = {
     "course_code": "",
@@ -32,10 +34,13 @@ TASK_DEFAULTS: dict = {
 CHANGED_KINDS = {"deadline_changed", "updated"}
 
 
-def present(row: sqlite3.Row, unseen: set[str], settings: dict, now: datetime) -> dict:
+def present(
+    row: sqlite3.Row, mine: sqlite3.Row | None, unseen: set[str], settings: dict, now: datetime
+) -> dict:
     data = {**TASK_DEFAULTS, **loads(row["data"], {})}
-    overrides: dict = loads(row["overrides"], {})
-    resolution: dict | None = loads(row["resolution"])
+    overrides: dict = loads(mine["overrides"], {}) if mine else {}
+    resolution: dict | None = loads(mine["resolution"]) if mine else None
+    status = mine["status"] if mine else "proposed"
     flags = set(data["flags"])
     conflict = data["conflict"]
 
@@ -58,12 +63,12 @@ def present(row: sqlite3.Row, unseen: set[str], settings: dict, now: datetime) -
     )
     data["flags"] = lead + [f for f in ("conflict", "uncertain") if f in flags]
     data["conflict"] = conflict
-    data["status"] = row["status"]
+    data["status"] = status
     data["id"] = row["id"]
-    data["updated_at"] = row["updated_at"]
+    data["updated_at"] = max(row["updated_at"], mine["updated_at"]) if mine else row["updated_at"]
 
     reminders: list[str] = []
-    if data["deadline"] and row["status"] != "dismissed":
+    if data["deadline"] and status != "dismissed":
         times = reminder_times(
             clock.parse(data["deadline"]), data["kind"], data["course_code"], settings, now
         )
@@ -72,16 +77,24 @@ def present(row: sqlite3.Row, unseen: set[str], settings: dict, now: datetime) -
     return data
 
 
-def list_tasks(conn: sqlite3.Connection, now: datetime | None = None) -> list[dict]:
-    now = now or clock.now()
-    unseen = changes_repo.unseen_kinds(conn)
-    settings = reminder_settings.get(conn)
-    return [present(r, unseen.get(r["id"], set()), settings, now) for r in tasks_repo.rows(conn)]
+def list_tasks(conn: sqlite3.Connection, user: User | None = None) -> list[dict]:
+    """The user's tasks: only courses they subscribe to."""
+    now = clock.now()
+    uid = user.id if user else None
+    unseen = changes_repo.unseen_kinds(conn, uid)
+    settings = reminder_settings.get(conn, uid)
+    mine = user_tasks_repo.all_for(conn, user.id) if user else {}
+    rows = tasks_repo.rows(conn)
+    if user is not None:
+        wanted = set(user.courses)
+        rows = [r for r in rows if loads(r["data"], {}).get("course_code") in wanted]
+    return [present(r, mine.get(r["id"]), unseen.get(r["id"], set()), settings, now) for r in rows]
 
 
-def get_task(conn: sqlite3.Connection, task_id: str, now: datetime | None = None) -> dict | None:
+def get_task(conn: sqlite3.Connection, user: User, task_id: str) -> dict | None:
     row = tasks_repo.row(conn, task_id)
-    if row is None:
+    if row is None or loads(row["data"], {}).get("course_code") not in user.courses:
         return None
-    unseen = changes_repo.unseen_kinds(conn).get(task_id, set())
-    return present(row, unseen, reminder_settings.get(conn), now or clock.now())
+    unseen = changes_repo.unseen_kinds(conn, user.id).get(task_id, set())
+    mine = user_tasks_repo.get(conn, user.id, task_id)
+    return present(row, mine, unseen, reminder_settings.get(conn, user.id), clock.now())

@@ -47,9 +47,6 @@ CREATE TABLE IF NOT EXISTS tasks (
     identity      TEXT NOT NULL UNIQUE,
     source_ids    TEXT NOT NULL DEFAULT '[]',
     data          TEXT NOT NULL,
-    status        TEXT NOT NULL DEFAULT 'proposed',
-    overrides     TEXT NOT NULL DEFAULT '{}',
-    resolution    TEXT,
     missing_syncs INTEGER NOT NULL DEFAULT 0,
     removed_at    TEXT,
     created_at    TEXT NOT NULL,
@@ -65,8 +62,7 @@ CREATE TABLE IF NOT EXISTS changes (
     old_value   TEXT,
     new_value   TEXT,
     source_id   TEXT NOT NULL DEFAULT '',
-    detected_at TEXT NOT NULL,
-    seen        INTEGER NOT NULL DEFAULT 0
+    detected_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS changes_task ON changes (task_id);
 
@@ -80,4 +76,42 @@ CREATE TABLE IF NOT EXISTS syncs (
 CREATE TABLE IF NOT EXISTS settings (
     key   TEXT PRIMARY KEY,
     value TEXT NOT NULL
+);
+
+-- Accounts (v3). Tasks and changes are shared by everyone; what each student decided about them
+-- lives in user_tasks and seen_changes (older databases keep unused columns for that in tasks).
+CREATE TABLE IF NOT EXISTS users (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    email         TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    password_hash TEXT NOT NULL,
+    is_admin      INTEGER NOT NULL DEFAULT 0,
+    created_at    TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS sessions (
+    token      TEXT PRIMARY KEY,
+    user_id    INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    expires_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS subscriptions (
+    user_id     INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    course_code TEXT NOT NULL,
+    PRIMARY KEY (user_id, course_code)
+);
+
+CREATE TABLE IF NOT EXISTS user_tasks (
+    user_id    INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    task_id    TEXT NOT NULL,
+    status     TEXT NOT NULL DEFAULT 'proposed',
+    overrides  TEXT NOT NULL DEFAULT '{}',
+    resolution TEXT,
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY (user_id, task_id)
+);
+
+CREATE TABLE IF NOT EXISTS seen_changes (
+    user_id INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    seq     INTEGER NOT NULL,
+    PRIMARY KEY (user_id, seq)
 );

@@ -63,6 +63,12 @@ class Settings(BaseSettings):
     # notifications
     discord_webhook_url: str = ""
 
+    # accounts: the admin is created (or its password reset) from these on every start
+    admin_email: str = ""
+    admin_password: str = ""
+    allow_signup: bool = True
+    session_days: int = 30
+
     @property
     def database_path(self) -> Path:
         return database_path(self.database_url)

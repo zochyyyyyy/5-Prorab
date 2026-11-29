@@ -151,7 +151,7 @@ def test_courses(client, db):
 def test_calendar_contains_only_confirmed(client, db):
     insert_task(db, "tsk_c")
     insert_task(db, "tsk_p", title="Proposed only")
-    db.execute("UPDATE tasks SET status = 'confirmed' WHERE id = 'tsk_c'")
+    client.patch("/api/tasks/tsk_c", json={"status": "confirmed"})
     r = client.get("/api/calendar.ics")
     assert r.headers["content-type"].startswith("text/calendar")
     body = r.text
@@ -161,7 +161,7 @@ def test_calendar_contains_only_confirmed(client, db):
 
 def test_receipt_counts(client, db):
     insert_task(db)
-    db.execute("UPDATE tasks SET status = 'confirmed'")
+    client.patch("/api/tasks/tsk_1", json={"status": "confirmed"})
     client.post("/api/sync", json={})
     labels = {i["label"]: i for i in client.get("/api/receipt").json()["items"]}
     assert labels["Re-typing into calendar avoided"]["value"] == 1
