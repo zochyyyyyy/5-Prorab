@@ -59,6 +59,7 @@ class Settings(BaseSettings):
     sim_base_url: str = "http://localhost:8100"
     sim_public_url: str = "http://localhost:8100"
     sim_moodle_token: str = "demo-moodle-token"
+    simulator_enabled: bool = True  # Moodle, mail, MAIS and timetable sources
 
     # notifications
     discord_webhook_url: str = ""

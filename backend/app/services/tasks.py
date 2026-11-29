@@ -40,7 +40,9 @@ def present(
     data = {**TASK_DEFAULTS, **loads(row["data"], {})}
     overrides: dict = loads(mine["overrides"], {}) if mine else {}
     resolution: dict | None = loads(mine["resolution"]) if mine else None
-    status = mine["status"] if mine else "proposed"
+    # handed in according to Moodle counts as done until the student decides otherwise
+    default = "done" if data["submission_status"] == "submitted" else "proposed"
+    status = mine["status"] if mine else default
     flags = set(data["flags"])
     conflict = data["conflict"]
 

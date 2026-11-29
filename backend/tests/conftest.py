@@ -16,7 +16,8 @@ def settings(tmp_path: Path) -> Settings:
         demo_mode=True,
         admin_email="admin",
         admin_password="admin",
-        sim_base_url="http://127.0.0.1:9",  # never reach a simulator a developer runs
+        sim_base_url="http://127.0.0.1:9",
+        simulator_enabled=False,  # never reach a simulator a developer runs
     )
 
 

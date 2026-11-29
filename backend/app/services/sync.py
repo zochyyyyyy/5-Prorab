@@ -1,8 +1,8 @@
 """Sync: what the sources say -> tasks, changes and source statuses. One sync at a time.
 
-    crawled pages -> AI extraction (only for pages whose text changed) -> deadlines resolved
-    from the semester calendar -> same obligation matched across pages -> merged -> compared
-    with the stored task -> changes
+    crawled pages + portal documents (Moodle, mail, MAIS) -> AI extraction (only for free text
+    that changed) -> deadlines resolved from the semester calendar and the timetable -> same
+    obligation matched across sources -> merged -> compared with the stored task -> changes
 
 A source that fails keeps its previous results, and tasks disappear only after their healthy
 sources stopped mentioning them twice in a row.
@@ -21,12 +21,13 @@ from datetime import date
 from app.core import clock
 from app.core.config import Settings
 from app.core.constants import EXTRACT_WORKERS, MISSING_SYNCS_BEFORE_REMOVAL
-from app.domain.deadlines import resolve
+from app.domain.deadlines import LabSlot, resolve
 from app.domain.diff import diff_task
 from app.domain.matching import assign_identities
 from app.domain.merge import Candidate, actionable, merge_group
 from app.domain.semester import Semester
 from app.scrapers.course_site.navigation import is_weekly_lab
+from app.scrapers.portals import simulator as portals
 from app.services import tasks as task_views
 from app.storage.db import connect, loads, transaction
 from app.storage.repositories import changes as changes_repo
@@ -113,11 +114,12 @@ def _extract_changed(
             "url": doc["url"],
             "title": doc["title"],
             "fetched_at": doc["fetched_at"],
+            "published_at": _written_at(source, doc),
             "course_code": code,
             "course_name": names.get(code or "", ""),
             "courses": known,
         }
-        return extractor(doc["text"], meta, clock.parse(doc["fetched_at"]).date())
+        return extractor(doc["text"], meta, clock.parse(_written_at(source, doc)).date())
 
     errors = []
     with ThreadPoolExecutor(max_workers=EXTRACT_WORKERS) as pool:
@@ -151,19 +153,72 @@ def _published(doc: sqlite3.Row, week: int | None) -> bool:
     return doc["week"] <= week
 
 
-def _reference_day(doc: sqlite3.Row, semester: Semester) -> date:
+def _written_at(source: sqlite3.Row, doc: sqlite3.Row) -> str:
+    """When the text was written: a mail's date, otherwise when the page was fetched."""
+    if source["type"] == "mail" and doc["last_modified"]:
+        return doc["last_modified"]
+    return doc["fetched_at"]
+
+
+def _refresh_portal(
+    conn: sqlite3.Connection, settings: Settings, source: sqlite3.Row
+) -> str | None:
+    """Fresh documents from a portal; structured items are stored as their extraction, so only
+    free text (mails) goes to the AI. On error the previous documents stay."""
+    try:
+        docs = portals.FETCHERS[source["type"]](settings)
+    except portals.PortalError as exc:
+        return str(exc)
+    now = clock.iso(clock.now())
+    with transaction(conn):
+        for d in docs:
+            digest = hashlib.sha1(d.text.encode("utf-8")).hexdigest()
+            documents_repo.save(
+                conn,
+                source["id"],
+                url=d.url,
+                title=d.title,
+                text=d.text,
+                content_hash=digest,
+                links=[],
+                relevant=True,
+                depth=0,
+                etag=None,
+                last_modified=d.published_at,
+                fetched_at=now,
+                checked_at=now,
+            )
+            if d.items is not None:
+                extractions_repo.save(conn, source["id"], d.url, digest, d.items)
+        documents_repo.forget_unvisited(conn, source["id"], {d.url for d in docs})
+        sources_repo.set_status(conn, source["id"], "ok", None, now)
+    return None
+
+
+def _labs(conn: sqlite3.Connection, settings: Settings) -> dict[str, LabSlot]:
+    """Lab times: the timetable portal, then STUDENT_LABS on top."""
+    labs: dict[str, LabSlot] = {}
+    if any(r["type"] == "timetable" for r in sources_repo.rows(conn)):
+        try:
+            labs = portals.timetable_labs(settings)
+        except portals.PortalError as exc:
+            log.warning("timetable unavailable: %s", exc)
+    return {**labs, **settings.labs}
+
+
+def _reference_day(doc: sqlite3.Row, semester: Semester, source: sqlite3.Row) -> date:
     """The day a page speaks from: "do budúceho cvičenia" on the week-7 lab page means lab 8,
     whenever the page is read."""
     if doc["week"] and is_weekly_lab(doc["section"], doc["url"]):
         return semester.monday(doc["week"])
-    return clock.parse(doc["fetched_at"]).date()
+    return clock.parse(_written_at(source, doc)).date()
 
 
 def _candidates(
     conn: sqlite3.Connection,
     source: sqlite3.Row,
     docs: list[sqlite3.Row],
-    settings: Settings,
+    labs: dict[str, LabSlot],
     semester: Semester,
 ) -> tuple[list[Candidate], bool]:
     """Candidates from the stored extractions; also whether every page has a fresh one."""
@@ -174,7 +229,7 @@ def _candidates(
             fresh = False
             continue
         fresh = fresh and ext["content_hash"] == doc["content_hash"]
-        reference = _reference_day(doc, semester)
+        reference = _reference_day(doc, semester, source)
         for item in loads(ext["items"], []):
             course = source["course_code"] or item.get("course_code") or ""
             quotes = [e.get("quote") or "" for e in item.get("evidence") or []]
@@ -184,7 +239,7 @@ def _candidates(
                 [item.get("deadline_raw") or "", *quotes, item.get("description") or ""],
                 semester,
                 reference,
-                settings.labs.get(course),
+                labs.get(course),
             )
             cand = Candidate(source["id"], doc["url"], course, item, resolution, doc["title"])
             if source["type"] != "course_page" or actionable(cand):
@@ -284,18 +339,29 @@ def _run(
     semester = Semester.from_profile(settings.semester)
     week = semester.current_week(started)
     names = _course_names(settings)
+    labs = _labs(conn, settings)
     candidates: list[Candidate] = []
     results, synced, healthy = [], set(), set()
     for source in sources_repo.rows(conn, source_ids):
         synced.add(source["id"])
-        if source["type"] != "course_page":
-            results.append({"source_id": source["id"], "status": "ok", "items": 0, "error": None})
+        if source["type"] == "timetable":
+            results.append(
+                {"source_id": source["id"], "status": "ok", "items": len(labs), "error": None}
+            )
             continue
+        portal_error = None
+        if source["type"] in portals.PORTAL_TYPES:
+            portal_error = _refresh_portal(conn, settings, source)
+            if portal_error:
+                sources_repo.set_status(conn, source["id"], "error", portal_error, None)
+            source = sources_repo.rows(conn, [source["id"]])[0]
         docs = [d for d in documents_repo.relevant(conn, source["id"]) if _published(d, week)]
         errors = _extract_changed(conn, source, docs, extractor, names) if docs else []
-        cands, fresh = _candidates(conn, source, docs, settings, semester)
+        cands, fresh = _candidates(conn, source, docs, labs, semester)
         candidates += cands
-        if not docs:
+        if portal_error:
+            error = portal_error
+        elif not docs:
             error = source["error"] or "no pages crawled yet"
         elif errors:
             error = "; ".join(dict.fromkeys(errors))

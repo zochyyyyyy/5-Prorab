@@ -41,6 +41,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         conn = connect(settings.database_path)
         try:
             sources_repo.ensure_course_pages(conn, settings.profile, settings.courses)
+            if settings.simulator_enabled:
+                sources_repo.ensure_portals(conn, settings.sim_public_url)
             accounts.ensure_admin(conn, settings)
         finally:
             conn.close()

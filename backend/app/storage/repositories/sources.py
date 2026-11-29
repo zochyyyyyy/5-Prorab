@@ -73,6 +73,18 @@ def ensure_course_pages(conn: sqlite3.Connection, profile: dict, codes: list[str
         add(conn, "course_page", name, page, real=True, course_code=code, source_id=sid)
 
 
+def ensure_portals(conn: sqlite3.Connection, public_url: str) -> None:
+    """The simulated portals as sources (once; removing one is respected until a fresh DB)."""
+    from app.scrapers.portals.simulator import SOURCES
+
+    if conn.execute("SELECT 1 FROM settings WHERE key = 'portals_added'").fetchone():
+        return
+    for type_, (sid, name, path) in SOURCES.items():
+        if not conn.execute("SELECT 1 FROM sources WHERE id = ?", (sid,)).fetchone():
+            add(conn, type_, name, public_url.rstrip("/") + path, real=False, source_id=sid)
+    conn.execute("INSERT INTO settings (key, value) VALUES ('portals_added', 'true')")
+
+
 def delete(conn: sqlite3.Connection, source_id: str) -> bool:
     """Removes the source; tasks known only from it disappear with it."""
     now = clock.iso(clock.now())

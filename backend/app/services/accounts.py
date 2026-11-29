@@ -7,10 +7,11 @@ from app.core.config import Settings
 from app.core.errors import ApiError
 from app.core.security import verify_password
 from app.domain.courses import profile_courses
-from app.storage.db import transaction
+from app.storage.db import loads, transaction
 from app.storage.repositories import sessions as sessions_repo
 from app.storage.repositories import sources as sources_repo
 from app.storage.repositories import subscriptions as subscriptions_repo
+from app.storage.repositories import tasks as tasks_repo
 from app.storage.repositories import users as users_repo
 
 MIN_PASSWORD = 4
@@ -33,7 +34,10 @@ def load(conn: sqlite3.Connection, user_id: int) -> User | None:
 
 
 def courses_with_sources(conn: sqlite3.Connection) -> list[str]:
-    return sorted({r["course_code"] for r in sources_repo.rows(conn) if r["course_code"]})
+    """Courses with their own page, plus courses the portals (Moodle, mail, MAIS) gave tasks for."""
+    pages = {r["course_code"] for r in sources_repo.rows(conn) if r["course_code"]}
+    tasked = {loads(r["data"], {}).get("course_code") for r in tasks_repo.rows(conn)}
+    return sorted((pages | tasked) - {None, ""})
 
 
 def catalog(conn: sqlite3.Connection, settings: Settings) -> list[dict]:
