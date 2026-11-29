@@ -1,3 +1,4 @@
+import re
 from datetime import timedelta
 
 import pytest
@@ -54,7 +55,8 @@ def test_broken_json_gets_a_clear_message(client, live_clock):
     )
     body = r.json()
     assert (r.status_code, body["code"]) == (422, "validation_error")
-    assert body["error"].startswith("request body is not valid JSON (character 11")
+    # Python 3.13+ points at the trailing comma (10), older versions at the brace after it (11)
+    assert re.match(r"request body is not valid JSON \(character 1[01]: ", body["error"])
 
 
 def test_offset_survives_a_restart(client, live_clock, settings):
