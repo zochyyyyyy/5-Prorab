@@ -40,7 +40,8 @@ Requirements: Python 3.11+, Node.js 22+, or Docker Desktop. LLM calls go to the 
 (OpenAI-compatible API, key from the hackathon portal).
 
 **Status of this version (MVP):** the backend reads the real UX course site and builds tasks from it
-with AI; Moodle, MAIS, mail and timetable from the simulator are the next step. Details: the
+with AI. After **Connect Moodle, MAIS & mail**, every sync also reads Moodle, MAIS, mail and the
+timetable from the simulator (SIMULATION) and merges them with the course page. Details: the
 "What this version does" table in the guide above.
 
 ## What is real and what is simulated
@@ -66,12 +67,12 @@ deadlines and never store or show contact details. Everything simulated carries 
 
 | Part | State |
 |---|---|
-| Simulator (Moodle, MAIS, mail, timetable, admin panel) | done, 71 tests |
+| Simulator (Moodle, MAIS, mail, timetable, admin panel) | done, 75 tests |
 | AI extraction, quote verification, week-number deadlines, course pages | done, tests in `backend/app/ai/tests` |
 | Frontend (all CONTRACT v2 screens, demo data fallback) | done, tests in `frontend/tests` |
 | Backend engine implementing CONTRACT v2 (`/api/sync`, `/api/tasks`, …) | done for the real UX course site: crawler with AI link choice, extraction, deadlines from the semester calendar, cross-page merge, change history, calendar; tests in `backend/tests` |
 | End-to-end flow real course page → backend → frontend | done (needs a PERUN key in `.env`) |
-| Simulator connectors (Moodle, MAIS, mail, timetable) → backend | next |
+| Simulator connectors (Moodle, MAIS, mail, timetable) → backend | done: Sync reads the simulated portals once the student connects them; Moodle vs. mail deadline conflicts shown with both quotes (mail extraction needs the PERUN key) |
 
 The frontend shows built-in demo data until the backend reports API version 0.2. The simulator control panel lets us change
 a deadline live during the demo to show how EasySchool reacts.
