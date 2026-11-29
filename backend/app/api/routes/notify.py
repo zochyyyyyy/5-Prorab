@@ -103,7 +103,10 @@ def notify_example(
     text = example_reminder(settings.app_name, task_views.list_tasks(conn, user), clock.now())
     if text is None:
         raise ApiError(409, "nothing_due", "no open task with a deadline ahead")
-    channels = deliver(conn, settings, user.id, text)
+    errors: list[str] = []
+    channels = deliver(conn, settings, user.id, text, errors)
+    if errors and not channels:  # every connected channel failed: say why, not "sent nowhere"
+        raise ApiError(502, "notify_failed", "; ".join(errors))
     return {"sent": bool(channels), "channels": channels, "text": text}
 
 
