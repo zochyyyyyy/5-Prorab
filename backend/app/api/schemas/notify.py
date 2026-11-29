@@ -9,3 +9,11 @@ class NotifyTest(BaseModel):
 
 class NotifyResult(BaseModel):
     sent: bool
+
+
+class DiscordStatus(BaseModel):
+    connected: bool
+
+
+class DiscordConnect(BaseModel):
+    webhook_url: str

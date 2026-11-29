@@ -3592,3 +3592,15 @@ body:has(.r-task-dialog[open]) {
 .r-portals .r-portals-note {
   font-size: 0.85em;
 }
+.r-discord-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.r-discord-form input {
+  flex: 1 1 260px;
+  padding: 10px 12px;
+  border: 1px solid var(--r-border);
+  border-radius: 8px;
+  font: inherit;
+}

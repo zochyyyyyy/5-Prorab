@@ -26,6 +26,7 @@ from app.domain.diff import diff_task
 from app.domain.matching import assign_identities
 from app.domain.merge import Candidate, actionable, merge_group
 from app.domain.semester import Semester
+from app.notifications import after_sync as _notify
 from app.scrapers.course_site.navigation import is_weekly_lab
 from app.scrapers.portals import simulator as portals
 from app.services import tasks as task_views
@@ -402,5 +403,6 @@ def _run(
         "uncertain": sum("uncertain" in t["flags"] for t in tasks),
     }
     syncs_repo.save(conn, result)
+    _notify(settings, changes)
     log.info("sync: %s", {k: result[k] for k in ("tasks_total", "new", "changed", "conflicts")})
     return result

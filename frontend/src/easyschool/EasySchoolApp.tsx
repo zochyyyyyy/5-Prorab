@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { connectApi } from './api'
-import { PortalsPanel, SubscriptionsPanel, type Me } from './Auth'
+import { DiscordPanel, PortalsPanel, SubscriptionsPanel, type Me } from './Auth'
 import { appNow } from './clock'
 import { createDemoApi, resetDemoStorage } from './demo'
 import {
@@ -1052,6 +1052,7 @@ export default function EasySchoolApp({
                   }}
                 />
               )}
+              {view === 'reminders' && me && <DiscordPanel />}
               {view === 'reminders' &&
                 (workspace.settings ? (
                   <RemindersView

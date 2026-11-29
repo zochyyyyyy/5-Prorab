@@ -167,7 +167,10 @@ mock data until the backend is ready; the backend must return exactly these shap
 | GET | `/api/courses` | – | `{ "courses": [Course] }` |
 | GET | `/api/settings/reminders` | – | `ReminderSettings` |
 | PUT | `/api/settings/reminders` | `ReminderSettings` | `ReminderSettings` |
-| POST | `/api/notify/test` | `{ "channel": "discord" }` | `{ "sent": true }` |
+| GET | `/api/notify/discord` | – | `{ "connected": false }` – the user's own Discord webhook |
+| PUT | `/api/notify/discord` | `{ "webhook_url": "https://discord.com/api/webhooks/…" }` | `{ "connected": true }` – sends a welcome message first; `422 invalid_webhook`, `502 notify_failed`. After every sync each connected user gets one message with the changes in their courses |
+| DELETE | `/api/notify/discord` | – | `{ "connected": false }` |
+| POST | `/api/notify/test` | `{ "channel": "discord" }` | `{ "sent": true }` – to the user's webhook (or `DISCORD_WEBHOOK_URL`) |
 | GET | `/api/calendar.ics` | query: `status=confirmed` (default), `token` (session token, for calendar apps) | `text/calendar` (webcal subscribable) |
 | GET | `/api/receipt` | – | `Receipt` (below) |
 
