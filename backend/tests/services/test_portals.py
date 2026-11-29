@@ -55,8 +55,26 @@ class FakeSimulator:
         if path.startswith("/moodle"):
             if params["wsfunction"] == "mod_assign_get_assignments":
                 return {"courses": [{"shortname": "UX", "assignments": [ASSIGNMENT]}]}
+            if params["wsfunction"] == "gradereport_user_get_grade_items":
+                items = [
+                    {"itemtype": "mod", "graderaw": 4.0, "grademax": 10.0},
+                    {"itemtype": "mod", "graderaw": None, "grademax": 15.0},
+                    {"itemtype": "course", "graderaw": 4.0, "grademax": 50.0},
+                ]
+                return {"usergrades": [{"gradeitems": items}]}
             status = "submitted" if self.submitted else "new"
             return {"lastattempt": {"submission": {"status": status}}}
+        if path == "/mais/api/enrollments":
+            return [
+                {
+                    "course_code": "MSP",
+                    "credits": 5,
+                    "pass_rules": "min. 25 z 50",
+                    "points_needed": 25,
+                    "points_max": 50,
+                    "moodle_course_id": 202,
+                }
+            ]
         if path == "/mail/api/messages":
             return [MAIL]
         if path == "/mais/api/exam-terms":
@@ -147,3 +165,24 @@ def test_simulator_down_keeps_previous_tasks(sim, settings):
 def test_timetable_gives_lab_times(sim, settings):
     labs = portals.timetable_labs(settings)
     assert (labs["SMART-IoT"].weekday, labs["SMART-IoT"].start.isoformat()) == (1, "13:00:00")
+
+
+def test_course_points_from_mais_and_moodle(sim, settings):
+    from app.services.sync import PORTAL_COURSES_KEY
+    from app.storage.repositories import kv
+
+    run_sync(settings, extractor=mail_extractor)
+    with closing(connect(settings.database_path)) as conn:
+        msp = kv.get(conn, PORTAL_COURSES_KEY)["MSP"]
+    assert (msp["points_current"], msp["points_max_so_far"], msp["points_needed"]) == (4, 10, 25)
+    assert [t["id"] for t in msp["exam_terms"]] == ["ext_5", "ext_4"]
+
+
+@pytest.mark.parametrize(
+    "current,so_far,status",
+    [(30, 40, "passed"), (4, 10, "at_risk"), (8, 10, "on_track"), (5, 45, "failed")],
+)
+def test_pass_status(current, so_far, status):
+    from app.domain.courses import pass_status
+
+    assert pass_status(current, so_far, 25, 50) == status

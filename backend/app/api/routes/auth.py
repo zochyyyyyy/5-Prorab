@@ -67,6 +67,23 @@ def me(user: User = Depends(current_user)) -> dict:
     return asdict(user)
 
 
+@router.put("/portals", response_model=Me)
+def connect_portals(
+    user: User = Depends(current_user), conn: sqlite3.Connection = Depends(get_db)
+) -> dict:
+    """Connect Moodle, MAIS and school mail (simulated: the demo student's accounts)."""
+    accounts.set_portals(conn, user.id, True)
+    return asdict(accounts.load(conn, user.id))
+
+
+@router.delete("/portals", response_model=Me)
+def disconnect_portals(
+    user: User = Depends(current_user), conn: sqlite3.Connection = Depends(get_db)
+) -> dict:
+    accounts.set_portals(conn, user.id, False)
+    return asdict(accounts.load(conn, user.id))
+
+
 @router.get("/subscriptions", response_model=SubscriptionList)
 def list_subscriptions(
     user: User = Depends(current_user),

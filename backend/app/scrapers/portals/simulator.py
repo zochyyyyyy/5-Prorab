@@ -17,6 +17,7 @@ from app.core.config import Settings
 from app.domain.deadlines import LabSlot
 
 TIMEOUT_S = 10
+MOODLE_USER = 100001  # the simulated student whose portals a user connects
 PORTAL_TYPES = ("moodle", "mail", "mais", "timetable")
 SOURCES = {
     "moodle": ("src_moodle", "Moodle (SIMULATION)", "/moodle/"),
@@ -24,6 +25,9 @@ SOURCES = {
     "mais": ("src_mais", "MAIS (SIMULATION)", "/mais/"),
     "timetable": ("src_timetable", "Timetable (SIMULATION)", "/timetable.ics"),
 }
+
+
+PORTAL_SOURCE_IDS = {sid for sid, _, _ in SOURCES.values()}
 
 
 class PortalError(RuntimeError):
@@ -196,6 +200,50 @@ def timetable_labs(settings: Settings) -> dict[str, LabSlot]:
 
 def timetable_docs(settings: Settings) -> list[PortalDoc]:
     return []  # the timetable adds no tasks, only lab times (timetable_labs)
+
+
+def course_records(settings: Settings) -> dict[str, dict]:
+    """Per course: pass rules from MAIS, points from the Moodle gradebook, open exam terms."""
+    enrollments = _get(settings, "/mais/api/enrollments")
+    terms = _get(settings, "/mais/api/exam-terms")
+    records: dict[str, dict] = {}
+    for e in enrollments if isinstance(enrollments, list) else []:
+        current = graded_max = 0.0
+        if e.get("moodle_course_id"):
+            report = _moodle(
+                settings,
+                "gradereport_user_get_grade_items",
+                courseid=e["moodle_course_id"],
+                userid=MOODLE_USER,
+            )
+            for user in report.get("usergrades", []) if isinstance(report, dict) else []:
+                for g in user.get("gradeitems", []):
+                    if g.get("itemtype") != "course" and g.get("graderaw") is not None:
+                        current += float(g["graderaw"])
+                        graded_max += float(g.get("grademax") or 0)
+        records[e["course_code"]] = {
+            "credits": int(e.get("credits") or 0),
+            "points_current": current,
+            "points_max_so_far": graded_max,
+            "points_needed": float(e.get("points_needed") or 0),
+            "points_max": float(e.get("points_max") or 0),
+            "pass_rules_text": e.get("pass_rules") or "",
+            "exam_terms": [
+                {
+                    "id": f"ext_{t['id']}",
+                    "date": t["date"],
+                    "room": t.get("room") or "",
+                    "capacity": int(t.get("capacity") or 0),
+                    "registered": int(t.get("registered") or 0),
+                    "registration_open": t.get("registration_state") == "open",
+                    "registration_closes": t["registration_close"],
+                    "is_registered": bool(t.get("is_registered")),
+                }
+                for t in (terms if isinstance(terms, list) else [])
+                if t.get("course_code") == e["course_code"]
+            ],
+        }
+    return records
 
 
 FETCHERS = {

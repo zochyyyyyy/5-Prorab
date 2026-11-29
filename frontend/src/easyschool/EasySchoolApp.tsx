@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { connectApi } from './api'
-import { SubscriptionsPanel, type Me } from './Auth'
+import { PortalsPanel, SubscriptionsPanel, type Me } from './Auth'
 import { appNow } from './clock'
 import { createDemoApi, resetDemoStorage } from './demo'
 import {
@@ -1025,6 +1025,7 @@ export default function EasySchoolApp({
                   }
                 />
               )}
+              {view === 'sources' && me && <PortalsPanel onChanged={reloadWorkspace} />}
               {view === 'sources' && me && <SubscriptionsPanel onSaved={reloadWorkspace} />}
               {view === 'sources' && (
                 <SourcesView

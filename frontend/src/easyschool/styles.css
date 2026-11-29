@@ -3586,3 +3586,9 @@ body:has(.r-task-dialog[open]) {
 .r-subscriptions em {
   color: var(--r-muted);
 }
+.r-portals button {
+  margin-top: 4px;
+}
+.r-portals .r-portals-note {
+  font-size: 0.85em;
+}

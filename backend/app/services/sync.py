@@ -33,11 +33,13 @@ from app.storage.db import connect, loads, transaction
 from app.storage.repositories import changes as changes_repo
 from app.storage.repositories import documents as documents_repo
 from app.storage.repositories import extractions as extractions_repo
+from app.storage.repositories import kv
 from app.storage.repositories import sources as sources_repo
 from app.storage.repositories import syncs as syncs_repo
 from app.storage.repositories import tasks as tasks_repo
 
 log = logging.getLogger(__name__)
+PORTAL_COURSES_KEY = "portal_courses"
 
 Extractor = Callable[[str, dict, date], list[dict]]
 
@@ -192,6 +194,11 @@ def _refresh_portal(
                 extractions_repo.save(conn, source["id"], d.url, digest, d.items)
         documents_repo.forget_unvisited(conn, source["id"], {d.url for d in docs})
         sources_repo.set_status(conn, source["id"], "ok", None, now)
+    if source["type"] == "mais":
+        try:
+            kv.put(conn, PORTAL_COURSES_KEY, portals.course_records(settings))
+        except portals.PortalError as exc:
+            log.warning("MAIS course records unavailable: %s", exc)
     return None
 
 

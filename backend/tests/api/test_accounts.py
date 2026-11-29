@@ -133,3 +133,19 @@ def test_admin_only(make_student, method, path, body):
     kwargs = {"json": body} if body is not None else {}
     r = getattr(eva, method)(path, **kwargs)
     assert (r.status_code, r.json()["code"]) == (403, "forbidden")
+
+
+def test_portals_are_personal(client, make_student, db):
+    from app.storage.repositories import sources as sources_repo
+
+    sources_repo.ensure_portals(db, "http://localhost:8100")
+    insert_task(db, "tsk_page")
+    insert_task(db, "tsk_moodle", title="Moodle only")
+    db.execute("UPDATE tasks SET source_ids = '[\"src_moodle\"]' WHERE id = 'tsk_moodle'")
+    eva = make_student("eva@tuke.sk")
+    assert eva.get("/api/auth/me").json()["portals_connected"] is False
+    assert [t["id"] for t in eva.get("/api/tasks").json()["tasks"]] == ["tsk_page"]
+
+    assert eva.put("/api/portals").json()["portals_connected"] is True
+    assert len(eva.get("/api/tasks").json()["tasks"]) == 2
+    assert eva.delete("/api/portals").json()["portals_connected"] is False

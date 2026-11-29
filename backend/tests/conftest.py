@@ -40,9 +40,10 @@ def anonymous(app):
 
 @pytest.fixture
 def client(anonymous):
-    """Logged in as the admin seeded from settings."""
+    """Logged in as the admin seeded from settings, with the (simulated) portals connected."""
     r = anonymous.post("/api/auth/login", json={"email": "admin", "password": "admin"})
     assert r.status_code == 200, r.text
+    anonymous.put("/api/portals")
     return anonymous
 
 

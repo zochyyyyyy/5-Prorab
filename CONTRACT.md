@@ -146,7 +146,9 @@ mock data until the backend is ready; the backend must return exactly these shap
 | POST | `/api/auth/register` | `{ "email", "password" }` | `201` `Me` + session cookie; subscribed to every course with a source. `409 email_taken`, `403 signup_closed` |
 | POST | `/api/auth/login` | `{ "email", "password" }` | `Me` + session cookie; `401 invalid_credentials` |
 | POST | `/api/auth/logout` | – | `204` |
-| GET | `/api/auth/me` | – | `Me` = `{ "id": 1, "email": "eva@tuke.sk", "is_admin": false, "courses": ["UX"] }` |
+| GET | `/api/auth/me` | – | `Me` = `{ "id": 1, "email": "eva@tuke.sk", "is_admin": false, "courses": ["UX"], "portals_connected": false }` |
+| PUT | `/api/portals` | – | `Me` with `portals_connected: true` – connects Moodle, MAIS and mail (SIMULATION: the demo student). Without it a user sees only public course pages: no portal tasks/evidence, `submission_status: "unknown"`, no points |
+| DELETE | `/api/portals` | – | `Me` with `portals_connected: false` |
 | GET | `/api/subscriptions` | – | `{ "courses": [{ "code": "UX", "name": "...", "has_source": true, "subscribed": true }] }` |
 | PUT | `/api/subscriptions` | `{ "courses": ["UX", "KP"] }` | same as GET; `422 unknown_course` |
 | GET | `/api/clock` | – | `{ "now", "real_now", "offset_seconds", "frozen", "current_week", "weeks" }` – `current_week` = calendar week of the semester, Mon–Sun |
