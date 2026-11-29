@@ -5,6 +5,7 @@ import { PortalsPanel } from './account/PortalsPanel'
 import { SubscriptionsPanel } from './account/SubscriptionsPanel'
 import type { Me } from './api/account'
 import { appNow } from './lib/clock'
+import { notifyNewChanges } from './lib/notifications'
 import { createDemoApi, resetDemoStorage } from './api/demo'
 import { download, inWeek, localDate, needsReview, sortTasks, weekStart } from './lib/domain'
 import { Icon } from './components/Icon'
@@ -167,6 +168,22 @@ export default function EasySchoolApp({
       active = false
     }
   }, [api, loadKey])
+  useEffect(() => {
+    if (!loading) notifyNewChanges(workspace.changes, workspace.tasks)
+  }, [loading, workspace.changes, workspace.tasks])
+  useEffect(() => {
+    // background syncs (crawler, a teammate's sync) reach this tab within a minute
+    if (!api || api.mode !== 'live') return
+    const timer = setInterval(async () => {
+      try {
+        const [changes, tasks] = await Promise.all([api.changes(), api.tasks()])
+        setWorkspace((current) => ({ ...current, changes, tasks }))
+      } catch {
+        /* the next full reload shows the error */
+      }
+    }, 60000)
+    return () => clearInterval(timer)
+  }, [api])
   useEffect(() => {
     if (toast) {
       const timer = setTimeout(() => setToast(''), 5500)
@@ -653,20 +670,6 @@ export default function EasySchoolApp({
                       sourceAction(async () => {
                         const saved = await api!.saveReminders(settings)
                         setWorkspace((current) => ({ ...current, settings: saved }))
-                      })
-                    }
-                    onTest={() =>
-                      sourceAction(async () => {
-                        const result = await api!.notify()
-                        if (!result.sent)
-                          throw new Error(
-                            'The notification was not sent. Check the channel configuration.',
-                          )
-                        setToast(
-                          demo
-                            ? 'Demo notification simulated. Nothing was sent to Discord.'
-                            : 'Test notification sent to the configured Discord channel.',
-                        )
                       })
                     }
                   />

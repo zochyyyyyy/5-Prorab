@@ -3,11 +3,19 @@ import sqlite3
 from fastapi import APIRouter, Depends
 
 from app.api.deps import current_user, get_db, get_settings
-from app.api.schemas.notify import DiscordConnect, DiscordStatus, NotifyResult, NotifyTest
+from app.api.schemas.notify import (
+    DiscordConnect,
+    DiscordStatus,
+    ExampleReminder,
+    NotifyResult,
+    NotifyTest,
+)
+from app.core import clock
 from app.core.config import Settings
 from app.core.errors import ApiError
-from app.notifications import WEBHOOK_RE, set_webhook, webhook
+from app.notifications import WEBHOOK_RE, example_reminder, set_webhook, webhook
 from app.notifications.channels import discord
+from app.services import tasks as task_views
 from app.services.accounts import User
 
 router = APIRouter(tags=["notify"])
@@ -68,3 +76,23 @@ def notify_test(
     except discord.NotifyError as exc:
         raise ApiError(502, "notify_failed", str(exc)) from exc
     return {"sent": True}
+
+
+@router.post("/notify/example", response_model=ExampleReminder)
+def notify_example(
+    user: User = Depends(current_user),
+    conn: sqlite3.Connection = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+) -> dict:
+    """A reminder for the user's next deadline, sent now (demo: no need to wait for its time)."""
+    text = example_reminder(settings.app_name, task_views.list_tasks(conn, user), clock.now())
+    if text is None:
+        raise ApiError(409, "nothing_due", "no open task with a deadline ahead")
+    url = webhook(conn, user.id)
+    if url is None:
+        return {"sent": False, "text": text}
+    try:
+        discord.send(url, text)
+    except discord.NotifyError as exc:
+        raise ApiError(502, "notify_failed", str(exc)) from exc
+    return {"sent": True, "text": text}

@@ -1281,3 +1281,16 @@ body:has(.easyschool-app) {
 .r-change-heading strong {
   color: var(--r-ink);
 }
+.r-discord-preview {
+  margin: 8px 0 0;
+  padding: 12px 14px;
+  border-left: 3px solid #5865f2;
+  border-radius: 4px;
+  background: #161a23;
+  color: var(--r-ink);
+  font:
+    13px/1.5 'Segoe UI',
+    Inter,
+    sans-serif;
+  white-space: pre-wrap;
+}

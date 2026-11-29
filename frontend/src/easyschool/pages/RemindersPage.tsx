@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { kindNames } from '../lib/domain'
+import { BrowserNotifications } from '../components/BrowserNotifications'
 import { Icon } from '../components/Icon'
 import { PageTitle } from '../components/common'
 import type { Course, ReminderRule, ReminderSettings, TaskKind } from '../api/types'
@@ -13,14 +14,12 @@ export function RemindersView({
   busy,
   demo,
   onSave,
-  onTest,
 }: {
   settings: ReminderSettings
   courses: Course[]
   busy: boolean
   demo: boolean
   onSave(settings: ReminderSettings): Promise<void>
-  onTest(): Promise<void>
 }) {
   const [draft, setDraft] = useState(() => structuredClone(settings))
   const [error, setError] = useState('')
@@ -361,44 +360,17 @@ export function RemindersView({
             <Icon name="wifi" />
             Where reminders arrive
           </h2>
-          <label className="r-toggle-line">
-            <span>
-              <strong>Discord</strong>
-              <small>Use the team-configured notification channel.</small>
-            </span>
-            <input
-              type="checkbox"
-              checked={draft.channels.discord}
-              onChange={(event) =>
-                setDraft((current) => ({
-                  ...current,
-                  channels: { ...current.channels, discord: event.target.checked },
-                }))
-              }
-            />
-          </label>
           <div className="r-toggle-line">
             <span>
-              <strong>Web push</strong>
-              <small>Not connected in this version.</small>
+              <strong>Discord</strong>
+              <small>
+                {demo
+                  ? 'Available with the live workspace.'
+                  : 'Connect your channel at the top of this page.'}
+              </small>
             </span>
-            <span className="r-badge">Not available</span>
           </div>
-          <button
-            type="button"
-            className="r-button r-small"
-            disabled={busy || !draft.channels.discord}
-            onClick={async () => {
-              setError('')
-              try {
-                await onTest()
-              } catch (err) {
-                setError(err instanceof Error ? err.message : 'Notification failed.')
-              }
-            }}
-          >
-            {demo ? 'Simulate a test notification' : 'Send a Discord test'}
-          </button>
+          <BrowserNotifications />
         </section>
         <div className="r-settings-save">
           {error && (
