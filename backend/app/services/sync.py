@@ -288,6 +288,27 @@ def _candidates(
     return out, fresh
 
 
+def _stored_candidates(
+    conn: sqlite3.Connection,
+    skip: set[str],
+    week: int | None,
+    labs: dict[str, LabSlot],
+    semester: Semester,
+) -> list[Candidate]:
+    """What the sources outside a partial sync said last time, from their stored extractions.
+
+    A task can be shared by several sources (Moodle, mail, course page). Re-merging it from
+    only the synced ones would drop the others' evidence and conflicts until the next full sync.
+    """
+    out: list[Candidate] = []
+    for source in sources_repo.rows(conn):
+        if source["id"] in skip or source["type"] == "timetable":
+            continue
+        docs = [d for d in documents_repo.relevant(conn, source["id"]) if _published(d, week)]
+        out += _candidates(conn, source, docs, labs, semester)[0]
+    return out
+
+
 # ---------------------------------------------------------------- candidates -> tasks
 
 
@@ -420,6 +441,8 @@ def _run(
         results.append(
             {"source_id": source["id"], "status": status, "items": len(cands), "error": error}
         )
+    if source_ids:
+        candidates += _stored_candidates(conn, synced, week, labs, semester)
 
     now = clock.iso(clock.now())
     with transaction(conn):
