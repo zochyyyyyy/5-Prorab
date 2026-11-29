@@ -42,7 +42,8 @@ test('missing or unverified course rules never become a satisfied threshold', ()
 })
 
 test('low confidence and unmatched evidence require review even when a producer omits the flag', () => {
-  const task = createFixtures(now).tasks.find((task) => task.status === 'confirmed')!
+  const confirmed = createFixtures(now).tasks.find((task) => task.status === 'confirmed')!
+  const task = { ...confirmed, status: 'proposed' as const }
   assert.equal(needsReview({ ...task, confidence: 0.4, flags: [] }), true)
   assert.equal(needsReview({ ...task, evidence: [], flags: [] }), true)
   assert.equal(
@@ -53,7 +54,14 @@ test('low confidence and unmatched evidence require review even when a producer 
     }),
     true,
   )
-  assert.equal(needsReview({ ...task, flags: [] }), false)
+  assert.equal(needsReview({ ...confirmed, flags: [] }), false)
+})
+
+test('a confirmed task needs review only while it has a conflict', () => {
+  const task = createFixtures(now).tasks.find((task) => task.status === 'confirmed')!
+  const low = { ...task, confidence: 0.3, evidence: [], deadline: null }
+  assert.equal(needsReview({ ...low, flags: ['uncertain'] }), false)
+  assert.equal(needsReview({ ...low, flags: ['conflict'] }), true)
 })
 
 test('Bratislava dates keep the local date and correct winter/summer offset', () => {
